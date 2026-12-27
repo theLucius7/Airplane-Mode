@@ -1,0 +1,54 @@
+% 与 main.tex 放在同一目录，用 XeLaTeX 编译两遍。中文用 TeX Live 的 Fandol。
+\documentclass[UTF8,a4paper,zihao=5,fontset=fandol]{ctexart}
+\usepackage[left=21mm,right=21mm,top=23mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xltabular,array,graphicx,needspace,fancyhdr,fancyvrb}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{1D3040}
+\definecolor{acc}{HTML}{165683}
+\definecolor{muted}{HTML}{516673}
+\definecolor{paper}{HTML}{F1F6F8}
+\definecolor{done}{HTML}{126B54}
+\definecolor{part}{HTML}{8D5811}
+\definecolor{miss}{HTML}{A53531}
+\color{ink}
+\ctexset{
+ section={format=\Large\bfseries\sffamily\color{acc},beforeskip=2.2ex,afterskip=.9ex},
+ subsection={format=\large\bfseries\sffamily,beforeskip=1.8ex,afterskip=.5ex}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.4em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.38}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{.3pt}
+\fancyhead[L]{\small\sffamily\color{muted}团队训练\quad /\quad VP 复盘}
+\fancyhead[R]{\small\sffamily\color{muted}\shortname}
+\fancyfoot[L]{\small\sffamily\color{muted}\sessiondate}
+\fancyfoot[R]{\sffamily\thepage}
+\newcommand{\fillin}[1]{\textcolor{muted}{〈#1〉}}
+\newcommand{\note}[1]{{\small\color{muted}#1\par}}
+\newcommand{\stY}[1]{\textcolor{done}{\bfseries\sffamily #1}}
+\newcommand{\stP}[1]{\textcolor{part}{\bfseries\sffamily #1}}
+\newcommand{\stN}[1]{\textcolor{miss}{\bfseries\sffamily #1}}
+\newcommand{\plink}[2]{\href{#1}{\textcolor{acc}{\underline{#2}}}}
+\newtcolorbox{key}{enhanced,breakable,colback=paper,colframe=acc,boxrule=0pt,
+ leftrule=2.5pt,arc=0pt,left=8pt,right=7pt,top=5pt,bottom=5pt}
+\newtcolorbox{hint}[1]{enhanced,breakable,colback=paper,colframe=acc!35,
+ boxrule=.4pt,arc=2pt,colbacktitle=paper,coltitle=acc,titlerule=0pt,
+ title={#1},fonttitle=\bfseries\sffamily,left=7pt,right=7pt,top=3pt,bottom=4pt}
+\newtcolorbox{databox}{enhanced,breakable,colback=paper,colframe=muted!25,
+ boxrule=.4pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt}
+\fvset{fontsize=\small,baselinestretch=1.05}
+% 跨页表头。参数内容不含末尾的换行命令。
+\newcommand{\tablehead}[1]{\toprule #1\\\midrule\endfirsthead
+  \toprule #1\\\midrule\endhead\bottomrule\endfoot}
+% 每位队员一段，可将第二个参数换为 \plink{题面地址}{题名}。
+\newcommand{\task}[5]{%
+ \needspace{6\baselineskip}
+ \textbf{#1}\quad #2\par
+ \textbf{本场表现}\quad #3\par
+ \textbf{下一场前}\quad #4\par
+ \textbf{验收与复查}\quad #5\par\smallskip}
