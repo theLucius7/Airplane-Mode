@@ -58,6 +58,26 @@ python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --json local.json --markdow
 
 `PROJECT_ROOT` 是本机已挂载的项目目录。输出文件放在同步目录外，使用新文件名。退出码 0 表示当前检查通过，1 表示存在差异，2 表示参数或读写失败。未传 `--cloud` 时仅检查本机。缺 ID 时先确认挂载和扩展属性。内容一致性另用校验值或读回确认。脚本不修改同步设置，不自动改名或删除文件。
 
+## 离线依赖与 GitHub 协作
+
+GitHub 保存流程、模板、工具、校验值和合成测试。队伍 Drive 保存比赛材料、成果和获授权的共享资源。专有字体、语音模型、题面、个人数据及实际目录链接不提交到公开仓库。
+
+清理前确认重新构建要用什么。凡是需要重新下载或重新提取的资源，保留一个可复用原件或本机持久缓存。不要把它们与编译日志、预览图一起清理。多个场次可共用同一份。需要更新版本时先核对来源，保留仍有旧报告依赖的版本。
+
+### 首次准备和后续复用
+
+1. 将队伍有权使用的 `Kaiti.ttc` 在本机设为离线可用。已存在的 `场次/复盘/fonts/Kaiti.ttc` 可以原地复用。新项目也可在根目录 `fonts/` 存一份。不必每场都复制。
+2. 把 `REPO` 设为仓库路径，`PROJECT_ROOT` 设为本机挂载的项目根目录，`BUILD` 指向已复制模板的私有编译目录。编译目录放在同步盘和仓库之外。
+3. 在编译前运行下方命令。[prepare_fonts.py](tools/prepare_fonts.py) 优先检查编译目录已存在的文件，再按项目目录查找。只在 SHA-256 匹配时创建本地符号链接。可用 `--source` 指定另一个本机离线副本。
+
+```sh
+python3 "$REPO/tools/prepare_fonts.py" "$BUILD" --project "$PROJECT_ROOT"
+```
+
+模板按文件加载楷体，不按系统字体名触发下载。缺少指定版本时脚本返回非零并保留原文件。需要原字形时先解决依赖问题。只需通用版时可直接在没有 `fonts/Kaiti.ttc` 的新目录使用 TeX Live 自带的 Fandol。无挂载的云环境只能使用该环境中已提供的资源。归档排版源码时排除本地链接和字体文件，记下依赖的版本和位置。
+
+目录核对仅跳过本机无 Drive ID 的 Finder 元数据文件 `.DS_Store`，其他隐藏目录、云端同名项和缺失 ID 的资料仍会报告。
+
 ## 排版
 
 在装有 ctex、TikZ、tcolorbox、xltabular 和 Fandol 字体的 TeX Live 环境中，将 [main.tex](templates/latex/main.tex) 和 [preamble.tex](templates/latex/preamble.tex) 复制到同一空目录，填好内容后在该目录运行两遍。

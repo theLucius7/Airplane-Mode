@@ -27,3 +27,20 @@ private/
 提交记录/
 赛时代码/
 复盘/
+
+# Reusable offline dependencies belong in authorized storage.
+fonts/
+*.ttc
+*.ttf
+*.otf
+*.woff
+*.woff2
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.bin
+.cache/
+models/

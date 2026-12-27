@@ -54,6 +54,9 @@ def scan(root, issues):
                     issues["跳过特殊文件"].append(name)
                     continue
                 key = drive_id(child)
+                # Finder 浏览目录时生成的本地元数据。已同步的同名文件仍参与比对。
+                if child.name == ".DS_Store" and stat.S_ISREG(info.st_mode) and key is None:
+                    continue
             except (OSError, subprocess.TimeoutExpired):
                 issues["元数据不可读或超时"].append(name)
                 continue

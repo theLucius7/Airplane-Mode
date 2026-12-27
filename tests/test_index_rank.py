@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
@@ -23,6 +24,31 @@ def diff(local, cloud):
 
 
 class Files(unittest.TestCase):
+    def test_finder_metadata_only_skips_local_regular_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / ".DS_Store").touch()
+            issues = defaultdict(list)
+            with patch.object(idx, "drive_id", return_value=None):
+                rows = idx.scan(root, issues)
+            self.assertEqual(rows, [])
+            self.assertFalse(issues)
+            cloud = [item("synced", ".DS_Store", 0)]
+            self.assertEqual(diff(rows, cloud)["仅云端有此 ID"], [".DS_Store"])
+            with patch.object(idx, "drive_id", return_value="synced"):
+                self.assertEqual(idx.scan(root, issues), cloud)
+
+    def test_hidden_directories_and_missing_business_ids_are_retained(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / ".vscode" / ".DS_Store").mkdir(parents=True)
+            (root / ".vscode" / "tasks.json").touch()
+            (root / "review.md").touch()
+            with patch.object(idx, "drive_id", return_value=None):
+                rows = idx.scan(root, defaultdict(list))
+            self.assertEqual(diff(rows, [])["本机缺失或无效 ID"],
+                             [".vscode", ".vscode/.DS_Store", ".vscode/tasks.json", "review.md"])
+
     def test_local_renamed(self):
         issues = diff([item(path="file (1).zip")], [item(path="file.zip")])
         self.assertEqual(list(issues.values()), [["file (1).zip → file.zip"]])
