@@ -1,0 +1,111 @@
+{
+  "team": {
+    "name": "飞行模式",
+    "name_en": "Airplane Mode",
+    "members": ["Lucius7", "xiandehuangyu", "imper0r"],
+    "vp_account": "Lucius7"
+  },
+  "targets": {
+    "first_try": "六成以上",
+    "rejected": "3 以内",
+    "longest_gap": "60 以内",
+    "occupancy": "连续 30 以内",
+    "first_board_look": "0:30 以内"
+  },
+  "upsolves_as_of": "2026-12-29",
+  "contests": [
+    {
+      "id": "2026-12-13-ucup-s5-stage10",
+      "date": "2026-12-13",
+      "name": "UCup 第 5 赛季第 10 站",
+      "code": "",
+      "problems": 14,
+      "minutes": 300,
+      "source": "manual",
+      "recorded": {"solved": "F I D H J E", "penalty": 1053, "rejected": 14, "first_try": 2, "longest_gap": 108},
+      "manual": {
+        "basis": "不在 Codeforces 上，没有逐条提交。过题、罚时、被拒和三个人的拆分是 Lucius7 在 2026-12-25 确认的；首交通过、最长无通过和折合名次取自当时的队伍 README，没有另外核对。",
+        "members": {
+          "Lucius7": {"solved": ["D", "H", "E", "J"], "rejected": 6},
+          "xiandehuangyu": {"solved": ["F"], "rejected": 0},
+          "imper0r": {"solved": ["I"], "rejected": 8}
+        }
+      },
+      "boards": [
+        {"name": "正式榜", "rank": 33, "teams": 63, "zone": "", "note": "取数方式没有留档"}
+      ],
+      "screen": {"occupancy": null, "first_board_look": null, "note": "这一场的文件夹里没有录屏"}
+    },
+    {
+      "id": "2026-12-15-cf2296",
+      "date": "2026-12-15",
+      "name": "NERC 2026 决赛镜像赛",
+      "code": "CF 2296",
+      "problems": 13,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {"solved": "D E F", "penalty": 343, "rejected": 10, "first_try": 1, "longest_gap": 181},
+      "boards": [
+        {"name": "Codeforces 镜像赛榜", "rank": 168, "teams": 386, "zone": "", "note": ""}
+      ],
+      "screen": {"occupancy": {"minutes": 184, "kind": "累计", "problem": "A"}, "first_board_look": "3:28", "note": ""}
+    },
+    {
+      "id": "2026-12-17-gym105941",
+      "date": "2026-12-17",
+      "name": "2025 CCPC 郑州邀请赛",
+      "code": "Gym 105941",
+      "problems": 13,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {"solved": "D J H M G E F", "penalty": 705, "rejected": 11, "first_try": 3, "longest_gap": 89},
+      "boards": [
+        {"name": "正式榜（algoux 榜单合集）", "rank": 118, "teams": 433, "zone": "银牌区", "note": "金牌线第 44 名（8 题 / 891），银牌线第 130 名（7 题 / 769）"}
+      ],
+      "screen": {"occupancy": {"minutes": 150, "kind": "累计", "problem": "F"}, "first_board_look": null, "note": "录屏里没有看到看榜"}
+    },
+    {
+      "id": "2026-12-19-gym105143",
+      "date": "2026-12-19",
+      "name": "2024 ICPC 武汉邀请赛",
+      "code": "Gym 105143",
+      "problems": 13,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {"solved": "I K B F M", "penalty": 777, "rejected": 10, "first_try": 1, "longest_gap": 103},
+      "boards": [
+        {"name": "正式榜（algoux 榜单合集）", "rank": 46, "teams": 220, "zone": "银牌区（估）", "note": "榜单没有给奖牌数，奖牌区是估的"}
+      ],
+      "screen": {"occupancy": {"minutes": 88, "kind": "连续", "problem": "F"}, "first_board_look": "3:31", "note": ""}
+    },
+    {
+      "id": "2026-12-24-gym105158",
+      "date": "2026-12-24",
+      "name": "2024 CCPC 郑州邀请赛暨河南省赛",
+      "code": "Gym 105158",
+      "problems": 13,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {"solved": "F M J B A H L K C", "penalty": 910, "rejected": 6, "first_try": 5, "longest_gap": 125},
+      "boards": [
+        {"name": "正式榜（algoux 榜单合集）", "rank": 30, "teams": 424, "zone": "金牌区", "note": "金牌线第 43 名（9 题 / 1224）；再过一题最差第 16 名"}
+      ],
+      "screen": {"occupancy": {"minutes": 42, "kind": "累计", "problem": "L"}, "first_board_look": "0:42", "note": ""}
+    },
+    {
+      "id": "2026-12-27-gym106550",
+      "date": "2026-12-27",
+      "name": "2026 江苏省赛、广东省赛",
+      "code": "Gym 106550",
+      "problems": 12,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {"solved": "C I F A L", "penalty": 595, "rejected": 11, "first_try": 1, "longest_gap": 206},
+      "boards": [
+        {"name": "江苏榜", "rank": 62, "teams": 178, "zone": "铜牌区", "note": ""},
+        {"name": "广东榜", "rank": 73, "teams": 233, "zone": "", "note": ""}
+      ],
+      "screen": {"occupancy": {"minutes": 108, "kind": "累计", "problem": "B"}, "first_board_look": "1:34", "note": "B 连续最长 25 分钟"}
+    }
+  ]
+}

@@ -13,7 +13,7 @@ import sys
 import tempfile
 from typing import NamedTuple
 
-FLAGS = ["-std=gnu++17", "-O2", "-Wall", "-Wextra"]
+FLAGS = ["-std=gnu++23", "-O2", "-Wall", "-Wextra"]
 LIMIT = 16 * 1024 * 1024
 
 

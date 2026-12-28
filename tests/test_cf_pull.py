@@ -62,6 +62,10 @@ class PullTests(unittest.TestCase):
         self.assertIn("owner：B 已过", log)
         self.assertIn("mate：E 已过", log)
         self.assertEqual([r[6] for r in self.data()], ["1", "2", "5", "7"])
+        self.assertEqual([r[1] for r in self.data()], ["0:01:00", "0:02:00", "0:05:00", "0:07:00"])
+        with (self.dest / "赛后练习.csv").open(encoding="utf-8-sig", newline="") as f:
+            self.assertEqual(list(csv.reader(f))[1:], [["owner", "B", "已过", "2020-09-13", "0"],
+                                                       ["mate", "E", "已过", "2020-09-13", "0"]])
         self.assertTrue(all(not r[-1] for r in self.data()))
         self.assertEqual(api.call_count, 2)
         self.assertTrue(all("credentials" not in c.kwargs for c in api.call_args_list))
@@ -72,7 +76,8 @@ class PullTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(api.call_args.kwargs["handle"], "owner")
         self.assertEqual((self.dest / self.data()[0][-1]).read_bytes(), b"print(1)")
-        self.assertEqual(len(list(self.dest.iterdir())), 2)
+        self.assertEqual(sorted(f.name for f in self.dest.iterdir()),
+                         ["01_A_AC_00-05.py", "提交记录.csv", "赛后练习.csv"])
 
     def test_missing_credentials_or_source_failure(self):
         with patch.dict(os.environ, {}, clear=True):
