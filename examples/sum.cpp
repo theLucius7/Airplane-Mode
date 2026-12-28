@@ -2,6 +2,9 @@
 
 #define int long long
 
+using i64 = long long;
+using u64 = unsigned long long;
+
 void solve() {
     int n;
     if (!(std::cin >> n)) {
@@ -26,7 +29,6 @@ signed main() {
 
     int t = 1;
     // std::cin >> t;
-
     while (t--) {
         solve();
     }

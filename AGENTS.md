@@ -29,6 +29,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | `vp/<场次>/` | 每场的成果：复盘 PDF、短复盘、事实页 |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向 |
+| `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
 | `tools/`、`tests/`、`templates/` | 脚本、测试、复盘和排版的模板 |
 | Google Drive 的 `飞行模式` 文件夹 | 原始材料：题面、题解、赛时代码、提交源码、录屏、转写。只读 |
