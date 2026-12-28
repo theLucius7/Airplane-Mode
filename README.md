@@ -1,82 +1,90 @@
-# Airplane Mode · 团队 VP 复盘
+# 飞行模式 · Airplane Mode
 
-给共用一台电脑、一个提交账号的队伍使用。**Agent 先读[工作指南](AGENTS.md)**，再按任务取用模板。队伍成绩、账号、原始材料和产物只放在获授权的私有位置。
+Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 VP 训练：三个人、一台电脑、一个团队账号，把往年的正式赛按 5 小时打一遍，打完做复盘。
 
-| 任务 | 入口 |
-| --- | --- |
-| 记录分工、交接和时间锚点 | [分工记录](templates/assignment.md) |
-| 对账、复现错交、核对七条守则 | [复盘提纲](templates/review.md) |
-| 约定下场动作和验收方式 | [个人清单](templates/checklist.md) |
-| 输出可重建的 PDF | [正文](templates/latex/main.tex) · [排版设置](templates/latex/preamble.tex) |
+这个仓库是我们的复盘 Agent。把它交给任意一个 AI，它读 [AGENTS.md](AGENTS.md) 就知道怎么帮我们做四件事：每次打完做总结，看每个人的状态，推下一次的题，记住以前的事。原始材料（代码、录屏、题面）在我们自己的 Google Drive 里，AI 用连着的 Drive 去读；做出来的成果放在这里。
 
-## 离线自检与对拍
+仓库里的守则、码风和数字都是我们自己的，不是通用模板。想拿去用，自己改。
 
-工具只用 Python 3.9+ 标准库。在仓库根目录运行以下命令。对拍支持 macOS 和 Linux，C++ 示例需要能使用 `<bits/stdc++.h>` 的 C++17 编译器。
+## 成绩
 
-```sh
-REPO="$PWD"
-python3 -B -m unittest discover -s tests
-python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -i examples/sample.in
-python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -g examples/gen.py -n 100 --seed 1 --timeout 2
-```
+<!-- ledger:begin results -->
+| 日期 | 比赛 | 过题，按通过先后 | 罚时 | 折合正式榜 | 这一场 |
+|---|---|---|---|---|---|
+| 12-13 | UCup 第 5 赛季第 10 站 | 6/14：F I D H J E | 1053 | 33/63，前 52% | [目录](vp/2026-12-13-ucup-s5-stage10/) |
+| 12-15 | NERC 2026 决赛镜像赛（CF 2296） | 3/13：D E F | 343 | 168/386，前 44% | [目录](vp/2026-12-15-cf2296/) |
+| 12-17 | 2025 CCPC 郑州邀请赛（Gym 105941） | 7/13：D J H M G E F | 705 | 118/433，前 27%，银牌区 | [目录](vp/2026-12-17-gym105941/) |
+| 12-19 | 2024 ICPC 武汉邀请赛（Gym 105143） | 5/13：I K B F M | 777 | 46/220，前 21%，银牌区（估） | [目录](vp/2026-12-19-gym105143/) |
+| 12-24 | 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） | 9/13：F M J B A H L K C | 910 | 30/424，前 7%，金牌区 | [目录](vp/2026-12-24-gym105158/) |
+| 12-27 | 2026 江苏省赛、广东省赛（Gym 106550） | 5/12：C I F A L | 595 | 江苏榜 62/178，前 35%，铜牌区 | [目录](vp/2026-12-27-gym106550/) |
 
-[stress.py](tools/stress.py) 的前两个参数为待测程序和参考程序。`-i` 读取单组输入，`-g` 调用生成器，首个参数为递增种子。可用 `--cxx` 选编译器。只运行可信代码，失败数据按提示从 `/tmp` 另存。
+12-27 同一套题还有广东榜 73/233，前 31%。
+<!-- ledger:end results -->
 
-以下命令在仓库和同步盘之外的**私有工作区**运行。`REPO` 为仓库绝对路径，`PROJECT_ROOT` 为本机挂载的队伍项目根目录。
+折合正式榜是把我们的题数和罚时放回原比赛的榜单，只和正式队比，别的队成绩不变。VP 和现场不一样，各场对手强弱也不同，只看方向。
 
-## 导出提交
+<!-- ledger:begin metrics -->
+| 场次 | 首交通过 | 被拒（发） | 最长无通过（分钟） | 单题最长占机（分钟） | 第一次看榜 |
+|---|---|---|---|---|---|
+| 目标 | 六成以上 | 3 以内 | 60 以内 | 连续 30 以内 | 0:30 以内 |
+| 12-13 | 2/6 | 14 | 108 | — | — |
+| 12-15 | 1/3 | 10 | 181 | 184（A，累计） | 3:28 |
+| 12-17 | 3/7 | 11 | 89 | 150（F，累计） | — |
+| 12-19 | 1/5 | 10 | 103 | 88（F，连续） | 3:31 |
+| 12-24 | 5/9 | 6 | 125 | 42（L，累计） | 0:42 |
+| 12-27 | 1/5 | 11 | 206 | 108（B，累计） | 1:34 |
+<!-- ledger:end metrics -->
 
-```sh
-python3 "$REPO/tools/cf_pull.py" "$CONTEST" "$VP_HANDLE"
-```
+首交通过指过的题里第一发就过的。被拒是通过前被拒的加上没过的题上被拒的。占机是屏幕上同一道题的代码的时间。“—”表示那一场没有能算它的材料。
 
-[cf_pull.py](tools/cf_pull.py) 接受比赛编号和 VP 账号，后面可追加队友账号。只导出首个账号的 `VIRTUAL`，各账号的 `PRACTICE` 按 UTC+8 单列。新建 `比赛编号/提交记录/提交记录.csv`，作者留空，已有目录不覆盖。罚时按每错 20 分钟估算，详见[计分口径](AGENTS.md#核算成绩)。
+## 三个人
 
-仅在明确获准下载本人源码时，首次导出加 `--sources`，从私有环境读取 `CF_API_KEY` 和 `CF_API_SECRET`。缺任一变量即停止。源码不完整时保留 CSV 与已取得的源码，返回 `3`。
+<!-- ledger:begin members -->
+| 账号 | 主写通过（其中确认） | 被拒，发（其中确认） | 一发过 | 赛后补过 |
+|---|---|---|---|---|
+| Lucius7 | 17（9） | 24（8） | 6/13 | 1 |
+| xiandehuangyu | 11（6） | 9（2） | 5/10 | 7 |
+| imper0r | 7（4） | 28（20） | 0/6 | 11 |
 
-## 折算名次
+括号里是 Lucius7 或本人确认过归属的，其余是按写法推断的。另有 1 发被拒只计入团队（12-19 的 B）。一发过只统计有逐条提交的 5 场，分母是这几场里主写通过的题数。赛后补过按各人自己账号在 Codeforces 上的赛后提交算，截至 2026-12-29。主写多的人被拒自然多，这张表只看走势。
+<!-- ledger:end members -->
 
-```sh
-python3 "$REPO/tools/srk_rank.py" rank.srk.json 4 360
-```
+三个人用同一个团队账号交题，哪一发是谁写的靠确认和码风认，办法见 [team/attribution.md](team/attribution.md)。每个人每一场的明细在 [data/summary.md](data/summary.md)，训练情况和方向在 [training/](training/README.md)，分工和赛时守则在 [team/](team/README.md)。
 
-[srk_rank.py](tools/srk_rank.py) 的参数依次为 [SRK 终榜](https://github.com/algoux/srk-collection)、过题数和罚时分钟数。适用于逐题向下取整到分钟、每错罚时为整分钟的 ICPC 榜单。示例按 4 题、360 分钟静态折算。
+## 成果示例
 
-## 核对 Drive 目录
+每场复盘的 PDF 在 [vp/](vp/README.md) 下按场次放，文件名写了日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
-[drive_index.py](tools/drive_index.py) 只读 macOS 挂载目录的元数据。云端清单 `cloud.json` 用相对路径、ID 和字节数，不列根目录，文件夹大小为 `null`。
+一场 VP 结束之后要学会什么，见 [playbook/after-vp.md](playbook/after-vp.md)。
 
-```json
-[
-  {"path": "round", "id": "folder_example", "size": null},
-  {"path": "round/notes.md", "id": "file_example", "size": 100}
-]
-```
+## 怎么用
 
-```sh
-python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --cloud cloud.json --details
-python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --json local.json --markdown index.md
-```
+1. 让 AI 能读到这个仓库，并连上放着 `飞行模式` 文件夹的 Google Drive。
+2. 对它说要做什么。Claude Code、Codex 这类会自己读 `AGENTS.md`（`CLAUDE.md` 只有一行，指向它）；别的工具第一句话让它先读 `AGENTS.md`。
 
-不传 `--cloud` 时只查本机。清单和导航须用同步盘外的新文件名。仅跳过没有 Drive ID 的本机 `.DS_Store` 普通文件。缺 ID 时检查挂载和扩展属性。退出码 `0` 表示所查项通过，`1` 表示有差异，`2` 表示参数或读写失败。
+   > 读 AGENTS.md，然后复盘 12-27 这一场。
+   >
+   > 读 AGENTS.md，看看三个人现在的状态。
+   >
+   > 读 AGENTS.md，推下一场打什么，每个人补哪几道。
+   >
+   > 读 AGENTS.md，12-19 的 F 是谁写的，错在哪？
 
-## 排版与重建
+3. 它在分支上干活，开 PR。Lucius7 看过再合并。
 
-把 `templates/latex/` 的两个源文件复制到空的私有编译目录 `BUILD`，填好正文。TeX Live 需包含 ctex、TikZ、tcolorbox、xltabular 和 Fandol。
+## 仓库里有什么
 
-- **通用版**　空目录默认使用 Fandol。模板不会按系统字体名触发下载。
-- **离线楷体版**　先将获授权的 `Kaiti.ttc` 设为离线可用。运行下方命令后再编译。若需原字形，校验失败时先解决依赖问题。
+| 目录 | 内容 |
+|---|---|
+| [AGENTS.md](AGENTS.md) | AI 的入口：这支队伍、四件事、底线、怎么干活 |
+| [data/](data/README.md) | 台账。成绩、每一发提交和作者、赛后补题。上面三张表由它生成 |
+| [vp/](vp/README.md) | 每场的成果 |
+| [team/](team/README.md) | 分工、赛时守则、怎么认人、码风、定过的事 |
+| [training/](training/README.md) | 三个人的训练情况和方向 |
+| [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
+| [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查 |
+| `templates/`、`tests/`、`examples/` | 复盘和 LaTeX 模板、测试、对拍的例子 |
 
-```sh
-python3 "$REPO/tools/prepare_fonts.py" "$BUILD" --project "$PROJECT_ROOT"
-```
+## 不在这里的东西
 
-[prepare_fonts.py](tools/prepare_fonts.py) 依次检查编译目录、项目根目录和各场 `复盘/` 下的 `fonts/Kaiti.ttc`。也可用 `--source` 替代 `--project` 指定本机原件。仅在 SHA-256 匹配时建立链接，失败不覆盖。保留旧报告依赖的版本，字体和本机链接不进源码包。
-
-```sh
-cd "$BUILD" &&
-  xelatex -no-shell-escape -halt-on-error main.tex &&
-  xelatex -no-shell-escape -halt-on-error main.tex
-```
-
-将 `main.pdf` 按场次约定命名，按[交付清单](AGENTS.md#交付与交接)逐页检查并试编源码包。
+录屏、音频、逐字稿、提交的源码、题面和 Drive 的链接不放进这个仓库。每次提交都会跑检查，把这些和密钥拦在外面，并核对成绩表和逐条提交对不对得上。

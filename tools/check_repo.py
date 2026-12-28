@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""提交前检查：不该公开的东西有没有混进仓库。只读，不改任何文件。
+
+查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
+录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；vp/ 下的目录和 PDF 的命名；
+PDF 里的链接；Markdown 的相对链接；文件大小。查不到 PDF 正文和图片里的字。
+"""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import zlib
+
+ROOT = Path(__file__).resolve().parents[1]
+LIMIT = 20 * 1024 * 1024
+BANNED = {
+    "录屏或音频": {".mov", ".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".aac", ".flac"},
+    "压缩包": {".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".xz"},
+    "字体": {".ttf", ".ttc", ".otf", ".woff", ".woff2"},
+    "模型或二进制": {
+        ".safetensors",
+        ".gguf",
+        ".onnx",
+        ".pt",
+        ".pth",
+        ".ckpt",
+        ".bin",
+        ".exe",
+        ".o",
+        ".so",
+        ".dylib",
+    },
+}
+SOURCE = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".py", ".java", ".rs", ".go", ".kt"}
+CODE_DIRS = {"参考代码", "对拍"}
+PDF_HOMES = ("vp", "training", "playbook")
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+VERDICTS = "AC|WA|TLE|MLE|RE|CE|PE|ILE"
+# 另外几条分支正在提交的文件。合并前链接到它们不算错，只提示。
+PENDING = {"vp/README.md", "training/README.md", "playbook/after-vp.md"}
+
+HEX40 = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{40}(?![0-9A-Fa-f])")
+DRIVE_ID = re.compile(
+    r"(?<![A-Za-z0-9_-])1[A-Za-z0-9_-]{32}(?:[A-Za-z0-9_-]{11})?(?![A-Za-z0-9_-])"
+)
+PATTERNS = [
+    (
+        "Drive 或 Google 文档的链接",
+        re.compile(
+            r"(?:drive|docs)\.google\.com/[^\s)\"'<>]*(?:/d/|/folders/|[?&]id=)[A-Za-z0-9_-]{10,}"
+        ),
+    ),
+    ("私钥", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    (
+        "像访问令牌",
+        re.compile(r"\b(?:ghp_|gho_|github_pat_|hf_|sk-ant-|sk-|AIza)[A-Za-z0-9_-]{24,}"),
+    ),
+    (
+        "写死的 Codeforces 密钥",
+        re.compile(r"CF_API_(?:KEY|SECRET)[\"']?\s*[=:]\s*[\"']?[A-Za-z0-9]{16,}"),
+    ),
+    ("带签名的接口地址", re.compile(r"apiSig=[0-9A-Fa-f]{16,}")),
+    ("本机路径", re.compile(r"(?:/Users|[A-Za-z]:\\Users)[/\\][^/\\\s\"'<>|()\[\]]+[/\\]")),
+]
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
+EMAIL_OK = re.compile(r"noreply|@example\.|^git@github\.com$")
+LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
+FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
+
+
+def tracked(root):
+    try:
+        out = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ],
+            capture_output=True,
+            check=True,
+        ).stdout
+        names = [n for n in out.decode("utf-8").split("\0") if n]
+    except (OSError, subprocess.CalledProcessError):
+        names = [
+            str(p.relative_to(root))
+            for p in root.rglob("*")
+            if p.is_file() and ".git" not in p.parts
+        ]
+    return sorted(n for n in names if (root / n).is_file())
+
+
+def contest_ids(root):
+    try:
+        meta = json.loads((root / "data/contests.json").read_text(encoding="utf-8"))
+        return {c["id"] for c in meta["contests"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def check_name(name, ids):
+    parts = Path(name).parts
+    suffix, stem = Path(name).suffix.lower(), Path(name).name
+    for label, group in BANNED.items():
+        if suffix in group:
+            yield f"{label}不进仓库"
+    if re.search(r"逐字稿|转写|transcript", stem, re.I):
+        yield "逐字稿和转写不进仓库"
+    if (
+        re.match(rf"\d{{2}}_[A-Za-z0-9]{{1,3}}_(?:{VERDICTS})(?:[_.-]|$)", stem)
+        or re.search(r"_\d{9}\.[A-Za-z0-9]+$", stem)
+        or {"提交记录", "赛时代码", "submissions"} & set(parts[:-1])
+    ):
+        yield "像提交源码或赛时代码的原件，原件留在 Drive"
+    if parts[0] == "vp" and len(parts) > 2:
+        if ids is not None and parts[1] not in ids:
+            yield f"vp/{parts[1]} 不是台账里的场次，先在 data/contests.json 登记"
+        if suffix in SOURCE and not CODE_DIRS & set(parts[2:-1]):
+            yield "vp/ 下的代码只放在 参考代码/ 或 对拍/ 里"
+        if suffix == ".pdf" and not stem.startswith(parts[1][:10] + "_"):
+            yield f"PDF 的文件名要以这一场的日期开头：{parts[1][:10]}_…"
+    if suffix == ".pdf" and (parts[0] not in PDF_HOMES or len(parts) < 2):
+        yield "PDF 只放在 vp/、training/ 或 playbook/ 下"
+    if suffix in IMAGES and (parts[0] not in PDF_HOMES or len(parts) < 2):
+        yield "图片只放在 vp/、training/ 或 playbook/ 下"
+
+
+def check_text(text):
+    for label, pattern in PATTERNS:
+        if pattern.search(text):
+            yield f"里面有{label}"
+    if HEX40.search(text):
+        yield "里面有 40 位十六进制串，像密钥"
+    for m in DRIVE_ID.finditer(text):
+        token = m.group(0)
+        if (
+            re.search(r"[a-z]", token)
+            and re.search(r"[A-Z]", token)
+            and re.search(r"\d", token)
+            and not re.fullmatch(r"[0-9A-Fa-f]+", token)
+        ):
+            yield "里面有像 Drive 文件 ID 的字符串"
+            break
+    for m in EMAIL.finditer(text):
+        if not EMAIL_OK.search(m.group(0)):
+            yield "里面有邮箱地址"
+            break
+
+
+def check_pdf(data):
+    chunks = [data]
+    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
+        try:
+            chunks.append(zlib.decompressobj().decompress(m.group(1)))
+        except zlib.error:
+            pass
+    if any(b"drive.google.com" in c or b"docs.google.com" in c for c in chunks):
+        yield "PDF 里有指向 Drive 或 Google 文档的链接"
+
+
+def check_links(root, name, text, names):
+    here = (root / name).parent
+    for target in LINK.findall(FENCE.sub("", text)):
+        target = target.split("#", 1)[0].split("?", 1)[0]
+        if not target or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
+            continue
+        path = (here / target).resolve()
+        try:
+            rel = path.relative_to(root.resolve()).as_posix()
+        except ValueError:
+            yield "error", f"链接指到了仓库外面：{target}"
+            continue
+        if path.exists() or rel in names:
+            continue
+        if rel in PENDING or rel.rstrip("/") + "/README.md" in PENDING:
+            yield "note", f"链接的 {rel} 还没合并进来"
+        else:
+            yield "error", f"链接指向不存在的文件：{target}"
+
+
+def scan(root):
+    root = Path(root)
+    names = tracked(root)
+    known, ids = set(names), contest_ids(root)
+    errors, notes = [], []
+    for name in names:
+        path = root / name
+        problems = list(check_name(name, ids))
+        size = path.stat().st_size
+        if size > LIMIT:
+            problems.append(
+                f"{size // (1024 * 1024)} MB，单个文件不超过 {LIMIT // (1024 * 1024)} MB"
+            )
+        data = path.read_bytes() if size <= 4 * LIMIT else b""
+        if name.lower().endswith(".pdf"):
+            problems += check_pdf(data)
+        elif Path(name).suffix.lower() in IMAGES:
+            # 图片里的字查不了，只提醒一句。录屏截图和原件一样不公开。
+            notes.append(f"{name}：图片，公开前确认不是录屏截图，里面没有姓名和聊天内容")
+        else:
+            try:
+                text = data.decode("utf-8")
+            except UnicodeDecodeError:
+                text = None
+                if not any(Path(name).suffix.lower() in group for group in BANNED.values()):
+                    problems.append("不是文本，也不是 PDF：二进制文件不进仓库")
+            if text is not None:
+                problems += check_text(text)
+                if name.lower().endswith(".md"):
+                    for level, message in check_links(root, name, text, known):
+                        (problems if level == "error" else notes).append(
+                            message if level == "error" else f"{name}：{message}"
+                        )
+        errors += [f"{name}：{p}" for p in dict.fromkeys(problems)]
+    return names, errors, notes
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    parser.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    names, errors, notes = scan(args.root)
+    for note in dict.fromkeys(notes):
+        print("提示", note)
+    for error in errors:
+        print("✗", error)
+    if errors:
+        print(f"{len(errors)} 处要处理。规则见 AGENTS.md 的“底线”。")
+        return 1
+    print(f"检查通过：{len(names)} 个文件里没有发现不该公开的东西。")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

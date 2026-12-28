@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""按首个账号导出 Codeforces VP 提交。其他账号仅参与单列的 PRACTICE 统计。"""
+"""按首个账号导出 Codeforces VP 提交。所有账号的赛后 PRACTICE 另存一张表。"""
 
 import argparse
 import base64
@@ -39,6 +39,7 @@ HEADER = [
     "内存 KB",
     "源码文件",
 ]
+PRACTICE = ["账号", "题号", "状态", "通过日期", "通过前被拒"]
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -101,11 +102,11 @@ def problem(s):
     return index
 
 
-def report(vp, code):
+def report(vp, code, practiced=()):
     table, files, solved, wrong, marks, penalty = [HEADER], {}, [], {}, [0], 0
     for i, s in enumerate(vp, 1):
         p, sid = problem(s), int(s["id"])
-        minute = int(s["relativeTimeSeconds"]) // 60
+        minute, second = divmod(int(s["relativeTimeSeconds"]), 60)
         h, m = divmod(minute, 60)
         verdict = s.get("verdict") or "TESTING"
         res = SHORT.get(verdict, verdict)
@@ -122,7 +123,7 @@ def report(vp, code):
         table.append(
             [
                 i,
-                f"{h}:{m:02d}",
+                f"{h}:{m:02d}:{second:02d}",
                 p,
                 res,
                 test,
@@ -144,6 +145,9 @@ def report(vp, code):
     buf = io.StringIO(newline="")
     csv.writer(buf).writerows(table)
     files["提交记录.csv"] = buf.getvalue().encode("utf-8-sig")
+    buf = io.StringIO(newline="")
+    csv.writer(buf).writerows([PRACTICE, *practiced])
+    files["赛后练习.csv"] = buf.getvalue().encode("utf-8-sig")
     gap = max((b - a for a, b in zip(marks, marks[1:])), default=0)
     print(f"VP 提交 {len(vp)} 次，源码 {len(code)} 份，过题 {len(solved)}（{' '.join(solved)}）")
     print(
@@ -164,12 +168,13 @@ def practice(handle, rows):
             continue
         if s.get("verdict") == "OK":
             ok[p] = time.strftime("%Y-%m-%d", time.gmtime(int(s["creationTimeSeconds"]) + 28800))
-            bad.pop(p, None)
-        else:
+        elif SHORT.get(s.get("verdict")) in REJECTED:
             bad[p] = bad.get(p, 0) + 1
     items = [f"{p} 已过（{day}）" for p, day in ok.items()]
-    items += [f"{p} 交了 {count} 次未过" for p, count in bad.items()]
+    items += [f"{p} 交了 {count} 次未过" for p, count in bad.items() if p not in ok]
     print(f"PRACTICE 单列（UTC+8） · {handle}：" + ("，".join(items) or "没有提交"))
+    done = [[handle, p, "已过", day, bad.get(p, 0)] for p, day in ok.items()]
+    return done + [[handle, p, "未过", "", count] for p, count in bad.items() if p not in ok]
 
 
 def save(parent, files):
@@ -215,8 +220,7 @@ def main(argv=None):
             )
         owner = args.handles[0]
         vp = [s for s in rows[owner] if s["author"]["participantType"] == "VIRTUAL"]
-        for handle, entries in rows.items():
-            practice(handle, entries)
+        practiced = [row for handle, entries in rows.items() for row in practice(handle, entries)]
         if not vp:
             print("首账号没有 VIRTUAL 提交，未创建目录。", file=sys.stderr)
             return 1
@@ -226,7 +230,7 @@ def main(argv=None):
                 code = sources(owner, vp, credentials)
             except (RuntimeError, KeyError, TypeError, ValueError):
                 pass
-        save(parent, report(vp, code))
+        save(parent, report(vp, code, practiced))
         if credentials and len(code) != len(vp):
             print("源码未全部取得，CSV 已保存，缺失项留空。", file=sys.stderr)
             return 3
