@@ -1,34 +1,37 @@
-# Local credentials, generated data and build products
+# 密钥和本机环境
 .env
 .env.*
 *.key
 *.pem
+.DS_Store
+__pycache__/
+*.py[cod]
+*.dSYM/
+
+# 编译中间文件
 *.log
 *.aux
 *.out
 *.xdv
 *.toc
 *.synctex.gz
-*.pdf
-*.zip
-*.csv
-*.json
+*.fls
+*.fdb_latexmk
+build/
+
+# 原始材料留在 Drive，不进仓库。规则见 AGENTS.md 的“底线”，tools/check_repo.py 会再查一遍
 *.mov
 *.mp4
+*.mkv
 *.m4a
 *.mp3
 *.wav
-*.dSYM/
-*.py[cod]
-__pycache__/
-.DS_Store
-build/
+*.zip
 private/
 提交记录/
 赛时代码/
-复盘/
 
-# Reusable offline dependencies belong in authorized storage.
+# 可以重复使用的离线依赖放在本机或 Drive
 fonts/
 *.ttc
 *.ttf
@@ -44,3 +47,15 @@ fonts/
 *.bin
 .cache/
 models/
+
+# PDF 只收成果
+*.pdf
+!vp/**/*.pdf
+!training/**/*.pdf
+!playbook/**/*.pdf
+
+# 表格和 JSON 只收台账，别处的多半是导出的原始数据
+*.csv
+*.json
+!data/*.csv
+!data/*.json

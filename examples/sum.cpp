@@ -1,12 +1,35 @@
 #include <bits/stdc++.h>
 
-int main() {
+#define int long long
+
+void solve() {
     int n;
-    if (!(std::cin >> n)) return 1;
-    long long sum = 0, x;
-    for (int i = 0; i < n; ++i) {
-        if (!(std::cin >> x)) return 1;
+    if (!(std::cin >> n)) {
+        std::exit(1);
+    }
+
+    int sum = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        if (!(std::cin >> x)) {
+            std::exit(1);
+        }
         sum += x;
     }
-    std::cout << sum << '\n';
+
+    std::cout << sum << "\n";
+}
+
+signed main() {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
+    int t = 1;
+    // std::cin >> t;
+
+    while (t--) {
+        solve();
+    }
+
+    return 0;
 }
