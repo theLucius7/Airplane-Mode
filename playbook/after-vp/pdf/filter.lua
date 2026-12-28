@@ -1,4 +1,4 @@
--- 把 after-vp.md 和各场学习单排成一份 PDF 时用的 pandoc 过滤器。
+-- 把总览（README.md）和各场学习单排成一份 PDF 时用的 pandoc 过滤器。
 --   1. 第一个一级标题当作书名；正文的标题各升一级，学习单的标题不动，每张另起一页。
 --   2. 表格按各列内容分配列宽，取让整张表最矮的分法，表头加粗。
 --   3. 引用块换成 note 框，代码块换成可断行的等宽块。
@@ -274,7 +274,7 @@ end
 
 function Link(el)
   if not is_local(el.target) then return nil end
-  local card = el.target:match('after%-vp/%d%d%d%d%-(%d%d%-%d%d)[^/]*%.md$')
+  local card = el.target:match('^%d%d%d%d%-(%d%d%-%d%d)[^/]*%.md$')
   if card then
     el.target = '#card-' .. card
     return el

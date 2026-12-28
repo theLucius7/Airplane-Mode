@@ -1,5 +1,5 @@
 #!/bin/sh
-# 把 playbook/after-vp.md 和 playbook/after-vp/ 下的学习单排成一份 PDF。
+# 把 playbook/after-vp/ 下的总览（README.md）和各场学习单排成一份 PDF。
 # 用法：sh playbook/after-vp/pdf/build.sh <日期> <输出.pdf>
 # 例子：sh playbook/after-vp/pdf/build.sh 2026-12-29 "playbook/after-vp/2026-12-29_六场VP_赛后要学会什么.pdf"
 # 需要 pandoc、XeLaTeX 和 Noto CJK SC 字体。中间文件写在临时目录，不留在仓库里。
@@ -19,7 +19,7 @@ cat >"$tmp/meta.yaml" <<META
 date: "$date"
 subtitle: "总览和 $count 场的学习单　·　$date"
 META
-pandoc "$src/../after-vp.md" "$src"/[0-9]*.md \
+pandoc "$src/README.md" "$src"/[0-9]*.md \
   --from gfm --to latex-smart --standalone --no-highlight \
   --lua-filter "$here/filter.lua" --template "$here/template.tex" \
   --metadata-file "$tmp/meta.yaml" \
