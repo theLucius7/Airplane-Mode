@@ -17,7 +17,7 @@
 \begin{xltabular}{\linewidth}{@{}L{.35\linewidth}Y Y@{}}
   \tablehead{指标 & 本场 & 与上场同口径对照}
   过题数 / 总题数、罚时 & \fillin{题数、分钟} & \fillin{变化与原因}\\
-  总提交、首次 AC、计罚错误 & \fillin{三项分列} & \fillin{注明未过题错误}\\
+  总提交、首次 AC、被拒 & \fillin{三项分列} & \fillin{被拒含未过题}\\
   CE、过题后再交、其余状态 & \fillin{三项分列} & \fillin{与总数核对}\\
   首交通过题数 / 过题数 & \fillin{分数} & \fillin{只计第一发即 AC}\\
   最长无通过间隔、末次 AC 至终场 & \fillin{分别列起止时间} & \fillin{变化与原因}\\
@@ -33,25 +33,27 @@
 % 赛况图与正文共用赛时零点。
 % \includegraphics[width=\linewidth]{timeline.pdf}
 \begin{xltabular}{\linewidth}{@{}l Y l l Y Y@{}}
-  \tablehead{题 & 思路、主写与接手 & 首 AC & 计罚错误 & 占机时长 & 终榜通过数}
+  \tablehead{题 & 思路、主写与接手 & 首 AC & 被拒 & 占机时长 & 终榜通过数}
   \fillin{题} & \fillin{账号及依据} & \fillin{赛时} & \fillin{次数} & \fillin{累计与连续} & \fillin{队数}\\
 \end{xltabular}
-\textbf{罚时核算}\quad \fillin{逐题通过分钟、计罚次数和合计，解释平台差异。}
+\textbf{罚时核算}\quad \fillin{逐题通过分钟、计罚次数和合计。未过题的被拒不计罚时，平台规则有差异时注明。}
 
-\textbf{热门漏题}\quad \fillin{对照终榜通过数，确认赛时读到、想到或写到哪一步。}
+\textbf{热门漏题}\quad \fillin{对照终榜通过数，写最后进展、卡点和谁接下一步。没提交也查纸面和草稿。}
+
+\textbf{已过题}\quad \fillin{挑一道慢过或配合好的题，写能复用的做法、可省的步骤或仍需验证的风险。}
 
 \section{证据与时间对齐}
 \fillin{材料与缺项、赛时零点、录屏偏移、取样误差及中断。区分确认、推断和待确认的归属。}
 
 \clearpage
 \section{七条守则核对}
-\note{按本场约定调整阈值。结论选\stY{做到}、\stP{部分}、\stN{没做到}、看不出。无机会则记“未触发”。}
+\note{以仓库 team/rules.md 为准。结论选\stY{做到}、\stP{部分}、\stN{没做到}、看不出。无机会则记“未触发”。}
 \begin{xltabular}{\linewidth}{@{}L{.17\linewidth}Y L{.11\linewidth}L{.21\linewidth}@{}}
   \tablehead{检查项 & 可观察的动作 & 结论 & 赛时与证据}
   1\quad 读题与看榜 & 前 30 分钟分工覆盖全题，记题意、范围和初判。之后每 30 分钟看榜查热门漏题。 & \fillin{结论} & \fillin{读题纸、看榜}\\
   2\quad 上机前说明 & 向队友讲清算法、复杂度和两组边界答案。 & \fillin{结论} & \fillin{讨论片段}\\
   3\quad 交前检查 & 核对最小、最大、相等或整除、样例遗漏的分支、题号与文件。 & \fillin{结论} & \fillin{测试与提交}\\
-  4\quad 被拒处置 & 先找反例再改。同题第二次被拒后让出键盘，指定队友对拍，定位后再交。 & \fillin{结论} & \fillin{失败与复测}\\
+  4\quad 被拒处置 & 先找反例再改。同题第二次被拒后让出键盘，由 imper0r 对拍，找到反例再交。 & \fillin{结论} & \fillin{失败与复测}\\
   5\quad 占机与止损 & 30 分钟未交或卡住 20 分钟时让出键盘，记录触发与切换时刻。 & \fillin{结论} & \fillin{触发与切换}\\
   6\quad 通过后重排 & 每次 AC 后两分钟内定下一题、主写和止损点。 & \fillin{结论} & \fillin{决定与执行}\\
   7\quad 最后一小时 & 集中一题，正解、暴力与数据、纸面验证并行。已过题不再交。 & \fillin{结论} & \fillin{分工与交题}\\
@@ -77,7 +79,7 @@
 \task{\fillin{账号}}{\fillin{题目链接或任务}}
   {\fillin{上次任务进度、确认的贡献和做得好的一点，结合题量与难度说明变化。}}
   {\fillin{新增至多一项动作，注明触发条件、独立尝试边界和期限。}}
-  {\fillin{检查人、完成标准、当前状态及验收证据。}}
+  {\fillin{检查人、完成标准、当前状态、实际提示级别、独立完成的部分及验收证据。}}
 
 \section{未过题的分层提示}
 \begin{hint}{\fillin{题号与卡点}}
