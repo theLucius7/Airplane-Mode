@@ -16,12 +16,29 @@ import time
 import urllib.parse
 import urllib.request
 
-SHORT = {"OK": "AC", "WRONG_ANSWER": "WA", "TIME_LIMIT_EXCEEDED": "TLE",
-         "MEMORY_LIMIT_EXCEEDED": "MLE", "RUNTIME_ERROR": "RE", "COMPILATION_ERROR": "CE",
-         "PRESENTATION_ERROR": "PE", "IDLENESS_LIMIT_EXCEEDED": "ILE"}
+SHORT = {
+    "OK": "AC",
+    "WRONG_ANSWER": "WA",
+    "TIME_LIMIT_EXCEEDED": "TLE",
+    "MEMORY_LIMIT_EXCEEDED": "MLE",
+    "RUNTIME_ERROR": "RE",
+    "COMPILATION_ERROR": "CE",
+    "PRESENTATION_ERROR": "PE",
+    "IDLENESS_LIMIT_EXCEEDED": "ILE",
+}
 REJECTED = {"WA", "TLE", "MLE", "RE", "PE", "ILE"}
-HEADER = ["序号", "赛时", "题号", "结果", "失败测试点", "作者", "提交编号",
-          "用时 ms", "内存 KB", "源码文件"]
+HEADER = [
+    "序号",
+    "赛时",
+    "题号",
+    "结果",
+    "失败测试点",
+    "作者",
+    "提交编号",
+    "用时 ms",
+    "内存 KB",
+    "源码文件",
+]
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -55,8 +72,14 @@ def sources(handle, vp, credentials):
     wanted = {s["id"] for s in vp}
     files, start, previous = {}, 1, None
     while wanted:
-        page = api("user.status", credentials=credentials, handle=handle, includeSources="true",
-                   count=100, **{"from": start})
+        page = api(
+            "user.status",
+            credentials=credentials,
+            handle=handle,
+            includeSources="true",
+            count=100,
+            **{"from": start},
+        )
         if not page:
             break
         for s in page:
@@ -96,8 +119,20 @@ def report(vp, code):
             tag = f"_test{test}" if test else ""
             name = f"{i:02d}_{p}_{res}{tag}_{h:02d}-{m:02d}{ext}"
             files[name] = code[sid]
-        table.append([i, f"{h}:{m:02d}", p, res, test, "", sid, int(s.get("timeConsumedMillis", 0)),
-                      int(s.get("memoryConsumedBytes", 0)) // 1024, name])
+        table.append(
+            [
+                i,
+                f"{h}:{m:02d}",
+                p,
+                res,
+                test,
+                "",
+                sid,
+                int(s.get("timeConsumedMillis", 0)),
+                int(s.get("memoryConsumedBytes", 0)) // 1024,
+                name,
+            ]
+        )
         if p in solved:
             continue
         if res == "AC":
@@ -111,9 +146,11 @@ def report(vp, code):
     files["提交记录.csv"] = buf.getvalue().encode("utf-8-sig")
     gap = max((b - a for a, b in zip(marks, marks[1:])), default=0)
     print(f"VP 提交 {len(vp)} 次，源码 {len(code)} 份，过题 {len(solved)}（{' '.join(solved)}）")
-    print(f"ICPC 估算罚时 {penalty} 分钟，判错 {sum(wrong.values())} 次，"
-          f"首次 AC 前无计罚错交  {sum(p not in wrong for p in solved)}/{len(solved)}，"
-          f"开赛至末次 AC 内最长无通过 {gap} 分钟")
+    print(
+        f"ICPC 估算罚时 {penalty} 分钟，判错 {sum(wrong.values())} 次，"
+        f"首次 AC 前无计罚错交  {sum(p not in wrong for p in solved)}/{len(solved)}，"
+        f"开赛至末次 AC 内最长无通过 {gap} 分钟"
+    )
     return files
 
 
@@ -152,8 +189,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("contest", type=int, help="比赛编号")
     parser.add_argument("handles", nargs="+", help="首个为 VP 账号，其余为队友")
-    parser.add_argument("--sources", action="store_true",
-                        help="另拉首账号本人的源码，需同时配置 CF_API_KEY 与 CF_API_SECRET")
+    parser.add_argument(
+        "--sources",
+        action="store_true",
+        help="另拉首账号本人的源码，需同时配置 CF_API_KEY 与 CF_API_SECRET",
+    )
     args = parser.parse_args(argv)
     if args.contest <= 0 or any(not re.fullmatch(r"[A-Za-z0-9_.-]{1,64}", h) for h in args.handles):
         parser.error("请提供正整数比赛编号与合法账号")
@@ -170,8 +210,9 @@ def main(argv=None):
         rows = {}
         for handle in dict.fromkeys(args.handles):
             entries = api("contest.status", contestId=args.contest, handle=handle)
-            rows[handle] = sorted((s for s in entries if s.get("contestId") == args.contest),
-                                  key=lambda s: s["id"])
+            rows[handle] = sorted(
+                (s for s in entries if s.get("contestId") == args.contest), key=lambda s: s["id"]
+            )
         owner = args.handles[0]
         vp = [s for s in rows[owner] if s["author"]["participantType"] == "VIRTUAL"]
         for handle, entries in rows.items():

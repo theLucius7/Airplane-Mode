@@ -29,11 +29,21 @@ def limit_output():
 
 def run(command, data, timeout):
     # 每次独立工作目录。将输出写入有大小限制的文件，防止死循环耗尽内存。
-    with tempfile.TemporaryDirectory() as cwd, tempfile.TemporaryFile() as out, \
-            tempfile.TemporaryFile() as err:
+    with (
+        tempfile.TemporaryDirectory() as cwd,
+        tempfile.TemporaryFile() as out,
+        tempfile.TemporaryFile() as err,
+    ):
         problem = ""
-        with subprocess.Popen(command, cwd=cwd, stdin=subprocess.PIPE, stdout=out,
-                              stderr=err, start_new_session=True, preexec_fn=limit_output) as proc:
+        with subprocess.Popen(
+            command,
+            cwd=cwd,
+            stdin=subprocess.PIPE,
+            stdout=out,
+            stderr=err,
+            start_new_session=True,
+            preexec_fn=limit_output,
+        ) as proc:
             try:
                 proc.communicate(data, timeout=timeout)
                 if proc.returncode:
@@ -61,8 +71,12 @@ def compiler(build, requested):
     # macOS 的 /usr/bin/g++ 可能指向 Apple Clang。先实际编译并运行探针。
     dirs = [Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
     dirs += [Path(d) for d in os.get_exec_path() if d]
-    versions = {p.absolute() for d in dirs for p in d.glob("g++-[0-9]*")
-                if p.name[4:].isdigit() and os.access(p, os.X_OK)}
+    versions = {
+        p.absolute()
+        for d in dirs
+        for p in d.glob("g++-[0-9]*")
+        if p.name[4:].isdigit() and os.access(p, os.X_OK)
+    }
     options = sorted(versions, key=lambda p: (-int(p.name[4:]), str(p)))
     if shutil.which("g++"):
         options.append(Path(shutil.which("g++")).absolute())
@@ -147,9 +161,13 @@ def check(args, programs):
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__, epilog=(
-        "适用于 macOS / Linux。程序使用 Python 或 C++17，输入从 stdin 读取，"
-        "输出按空白分词后逐项精确比较。失败时保存反例到 /tmp，重要反例请另行归档。"))
+    p = argparse.ArgumentParser(
+        description=__doc__,
+        epilog=(
+            "适用于 macOS / Linux。程序使用 Python 或 C++17，输入从 stdin 读取，"
+            "输出按空白分词后逐项精确比较。失败时保存反例到 /tmp，重要反例请另行归档。"
+        ),
+    )
     p.add_argument("candidate", type=Path, help="待测程序")
     p.add_argument("oracle", type=Path, help="参考程序")
     group = p.add_mutually_exclusive_group(required=True)

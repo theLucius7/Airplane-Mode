@@ -23,7 +23,9 @@ def drive_id(path):
     # -s 不跟随末级符号链接。单文件调用不会混淆带空格、冒号的路径。
     result = subprocess.run(
         ["/usr/bin/xattr", "-sp", ATTR, str(path)],
-        capture_output=True, timeout=10, check=False,
+        capture_output=True,
+        timeout=10,
+        check=False,
     )
     value = result.stdout.strip().decode("ascii", errors="replace")
     return value if result.returncode == 0 and ID.fullmatch(value) else None
@@ -121,12 +123,17 @@ def compare(local, cloud, issues):
                 issues["同 ID 类型不同"].append(a["path"])
             elif a["size"] != b["size"]:
                 issues["同 ID 大小不同（本机 → 云端）"].append(
-                    f'{a["path"]} ({a["size"]} → {b["size"]})'
+                    f"{a['path']} ({a['size']} → {b['size']})"
                 )
 
 
 def markdown(rows):
-    lines = ["# Google Drive 项目导航", "", "本机目录快照。链接按 Drive ID 定位，仍需原访问权限。", ""]
+    lines = [
+        "# Google Drive 项目导航",
+        "",
+        "本机目录快照。链接按 Drive ID 定位，仍需原访问权限。",
+        "",
+    ]
     for row in rows:
         path, key = row["path"], row["id"]
         label = re.sub(r"([\\\[\]*_`<>~&|])", r"\\\1", " ".join(path.splitlines()))
@@ -155,7 +162,11 @@ def main():
     )
     parser.add_argument("-h", "--help", action="help", help="显示帮助并退出")
     parser.add_argument("root", type=Path, help="已挂载的项目根目录")
-    parser.add_argument("--cloud", type=Path, help="云端 JSON 数组，每项含 id、相对 path、字节 size（目录为 null），不含根")
+    parser.add_argument(
+        "--cloud",
+        type=Path,
+        help="云端 JSON 数组，每项含 id、相对 path、字节 size（目录为 null），不含根",
+    )
     parser.add_argument("--details", action="store_true", help="显示差异的相对路径")
     parser.add_argument("--markdown", type=Path, help="在本机新建 Markdown 导航，不覆盖现有文件")
     parser.add_argument("--json", type=Path, help="在本机新建同格式 JSON 清单，不覆盖现有文件")
@@ -171,7 +182,7 @@ def main():
         if cloud is not None:
             compare(local, index(cloud, "云端", issues), issues)
         folders = sum(r["size"] is None for r in rows)
-        print(f"本机 {folders} 个子目录，{len(rows)-folders} 个文件，{len(local[0])} 个不同 ID。")
+        print(f"本机 {folders} 个子目录，{len(rows) - folders} 个文件，{len(local[0])} 个不同 ID。")
         if cloud is not None:
             print(f"云端 {len(cloud)} 项。")
         for kind, values in sorted(issues.items()):
@@ -180,13 +191,20 @@ def main():
                 for value in sorted(values):
                     print("  " + json.dumps(value, ensure_ascii=False))
         if not issues:
-            print("ID、路径、类型、大小一致。未核验文件内容。" if cloud is not None else "本机未发现异常。未比对云端。")
+            print(
+                "ID、路径、类型、大小一致。未核验文件内容。"
+                if cloud is not None
+                else "本机未发现异常。未比对云端。"
+            )
         if args.markdown:
             save(args.markdown, root, markdown(rows))
         if args.json:
             save(args.json, root, json.dumps(rows, ensure_ascii=False, indent=2) + "\n")
     except (OSError, ValueError, RuntimeError) as exc:
-        print(f"操作失败（{type(exc).__name__}）。检查挂载、清单格式和输出位置。输出须为项目和 CloudStorage 外的新文件。", file=sys.stderr)
+        print(
+            f"操作失败（{type(exc).__name__}）。检查挂载、清单格式和输出位置。输出须为项目和 CloudStorage 外的新文件。",
+            file=sys.stderr,
+        )
         return 2
     return int(bool(issues))
 

@@ -50,7 +50,9 @@ def prepare(build, project=None, source=None):
         if local_file(target) and digest(target) == DIGEST:
             return "已有字体校验通过"
         raise ValueError("编译目录已有其他版本、占位文件或失效链接，未覆盖")
-    if "CloudStorage" in build.parts or (project and (project == build or project in build.parents)):
+    if "CloudStorage" in build.parts or (
+        project and (project == build or project in build.parents)
+    ):
         raise ValueError("请在同步目录外编译")
     if source is not None:
         paths = [source.expanduser()]
@@ -88,7 +90,10 @@ def main():
         print(prepare(args.build, root, args.source))
         return 0
     except (ValueError, OSError, RuntimeError) as exc:
-        print(str(exc) if isinstance(exc, ValueError) else "本地路径或链接不可用，检查权限与文件系统", file=sys.stderr)
+        print(
+            str(exc) if isinstance(exc, ValueError) else "本地路径或链接不可用，检查权限与文件系统",
+            file=sys.stderr,
+        )
         return 1
 
 

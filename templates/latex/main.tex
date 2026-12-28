@@ -1,109 +1,101 @@
-% 将本目录复制到私有工作区。替换尖括号内的提示，删除不适用的示意行。
-% 使用 xelatex -no-shell-escape -halt-on-error main.tex 编译两遍。
+% 在私有工作副本中替换尖括号内的提示。编译命令见仓库 README。
 \input{preamble.tex}
 \newcommand{\shortname}{赛事简称}
 \newcommand{\sessiondate}{训练日期}
 \hypersetup{pdftitle={VP 复盘 · \shortname},pdfauthor={}}
+
 \begin{document}
 {\huge\sffamily\bfseries VP 复盘\quad \fillin{比赛名称}\par}
-\note{\sessiondate\qquad \fillin{平台与赛制}\qquad \fillin{开赛时间、时区与实际赛长}}
+\note{\sessiondate\qquad \fillin{平台与赛制}\qquad \fillin{开赛时间、时区与赛长}}
 \begin{key}
-\textbf{本场结论}\quad \fillin{影响结果的关键决定、可核实的代价和做得好的一个动作。}
+  \textbf{本场结论}\quad \fillin{保留的做法、最可惜的决定与可核实的代价。}
 
-\textbf{下一场优先做}\quad \fillin{列出至多三项。明确触发条件、执行者和检查方式。}
+  \textbf{下一场}\quad \fillin{至多三项。逐项写触发条件、执行者和验收方式。}
 \end{key}
 
 \section{结果与定位}
-\begin{xltabular}{\linewidth}{@{}L{.33\linewidth}Y Y@{}}
-\tablehead{指标 & 本场 & 与上一场同口径对照}
-通过题数 / 总题数、罚时 & \fillin{题数、分钟} & \fillin{变化与原因}\\
-计罚错误、编译错误、过题后再交 & \fillin{三项分列} & \fillin{未过题错误另注}\\
-首交通过题数 / 过题数 & \fillin{分数} & \fillin{核查真正的第一发}\\
-最长无通过间隔、末段空窗 & \fillin{分别列起止时间} & \fillin{变化与原因}\\
-单题连续最长、全场累计最长 & \fillin{题号和时长} & \fillin{注明录屏覆盖范围}\\
-静态名次 / 正式队、占比 & \fillin{分榜计算} & \fillin{同题罚时位置}\\
+\begin{xltabular}{\linewidth}{@{}L{.35\linewidth}Y Y@{}}
+  \tablehead{指标 & 本场 & 与上场同口径对照}
+  过题数 / 总题数、罚时 & \fillin{题数、分钟} & \fillin{变化与原因}\\
+  总提交、首次 AC、计罚错误 & \fillin{三项分列} & \fillin{注明未过题错误}\\
+  CE、过题后再交、其余状态 & \fillin{三项分列} & \fillin{与总数核对}\\
+  首交通过题数 / 过题数 & \fillin{分数} & \fillin{只计第一发即 AC}\\
+  最长无通过间隔、末次 AC 至终场 & \fillin{分别列起止时间} & \fillin{变化与原因}\\
+  最长连续占机、最长累计占机 & \fillin{题号与时长} & \fillin{录屏覆盖范围}\\
+  首次看榜、开场读题覆盖 & \fillin{赛时与题数} & \fillin{证据与缺口}\\
+  静态名次 / 正式队数、占比 & \fillin{分榜计算} & \fillin{同题数罚时位置}\\
 \end{xltabular}
-\textbf{榜单依据}\quad \fillin{来源、取数日期、赛区、终榜或封榜、是否含打星队。}
+\textbf{榜单依据}\quad \fillin{来源、取数时间、赛区、终榜或封榜、是否含打星队。}
 
-\textbf{再过一题}\quad \fillin{保守位置、奖牌线及其依据。说明静态估计的局限。}
+\textbf{再过一题}\quad \fillin{保守位置、奖牌线及依据，注明估算假设。}
 
 \section{每题进展}
-% 可在此插入本地赛况图。图表和正文使用相同的赛时零点。
+% 赛况图与正文共用赛时零点。
 % \includegraphics[width=\linewidth]{timeline.pdf}
 \begin{xltabular}{\linewidth}{@{}l Y l l Y Y@{}}
-\tablehead{题 & 思路、主写与接手 & 首次 AC & 被拒 & 屏幕时长 & 赛后状态}
-\fillin{题} & \fillin{账号及依据} & \fillin{赛时} & \fillin{次数} & \fillin{累计与连续} & \fillin{已过或卡点}\\
+  \tablehead{题 & 思路、主写与接手 & 首 AC & 计罚错误 & 占机时长 & 终榜通过数}
+  \fillin{题} & \fillin{账号及依据} & \fillin{赛时} & \fillin{次数} & \fillin{累计与连续} & \fillin{队数}\\
 \end{xltabular}
-\textbf{罚时核算}\quad \fillin{逐题写首次通过分钟数与计罚次数，说明与平台的差异。}
+\textbf{罚时核算}\quad \fillin{逐题通过分钟、计罚次数和合计，解释平台差异。}
 
-\textbf{下一道机会}\quad \fillin{按终榜通过数找遗漏题，确认当时读到、想到或写到哪一步。}
+\textbf{热门漏题}\quad \fillin{对照终榜通过数，确认赛时读到、想到或写到哪一步。}
 
 \section{证据与时间对齐}
-\fillin{列出提交表、代码、分工、录屏、讨论和缺项。注明录屏位置与赛时的偏移、取样误差及中断。将确认、推断和待确认的归属分开。}
+\fillin{材料与缺项、赛时零点、录屏偏移、取样误差及中断。区分确认、推断和待确认的归属。}
 
 \clearpage
 \section{七条守则核对}
-\note{按赛前约定调整各项阈值。结论可选\stY{做到}、\stP{部分}、\stN{没做到}、看不出。没有触发机会时注明未触发。}
-\begin{xltabular}{\linewidth}{@{}L{.19\linewidth}Y L{.13\linewidth}L{.23\linewidth}@{}}
-\tablehead{检查项 & 可观察的动作 & 结论 & 赛时与证据}
-1\quad 读题与看榜 & 前 30 分钟分工覆盖全题，之后每半小时查榜复核热门漏题。 & \fillin{结论} & \fillin{读题纸、首次看榜}\\
-2\quad 上机前说明 & 对队友说清做法、复杂度和两组边界的答案。 & \fillin{结论} & \fillin{讨论片段}\\
-3\quad 交前检查 & 核对极值、相等或整除、样例遗漏的分支、题号和文件。 & \fillin{结论} & \fillin{测试与提交}\\
-4\quad 被拒处置 & 先找反例再改。第二次被拒后让出键盘，由队友对拍。 & \fillin{结论} & \fillin{失败与复测}\\
-5\quad 占机与止损 & 30 分钟未交或卡住 20 分钟时换人。 & \fillin{结论} & \fillin{触发与切换时刻}\\
-6\quad 通过后重排 & 用两分钟确定下一题、主写和止损点。 & \fillin{结论} & \fillin{决定与执行}\\
-7\quad 最后一小时 & 聚焦一题，正解、暴力与数据、纸面检查并行。过题后不再交。 & \fillin{结论} & \fillin{分工与交题记录}\\
+\note{按本场约定调整阈值。结论选\stY{做到}、\stP{部分}、\stN{没做到}、看不出。无机会则记“未触发”。}
+\begin{xltabular}{\linewidth}{@{}L{.17\linewidth}Y L{.11\linewidth}L{.21\linewidth}@{}}
+  \tablehead{检查项 & 可观察的动作 & 结论 & 赛时与证据}
+  1\quad 读题与看榜 & 前 30 分钟分工覆盖全题，记题意、范围和初判。之后每 30 分钟看榜查热门漏题。 & \fillin{结论} & \fillin{读题纸、看榜}\\
+  2\quad 上机前说明 & 向队友讲清算法、复杂度和两组边界答案。 & \fillin{结论} & \fillin{讨论片段}\\
+  3\quad 交前检查 & 核对最小、最大、相等或整除、样例遗漏的分支、题号与文件。 & \fillin{结论} & \fillin{测试与提交}\\
+  4\quad 被拒处置 & 先找反例再改。同题第二次被拒后让出键盘，指定队友对拍，定位后再交。 & \fillin{结论} & \fillin{失败与复测}\\
+  5\quad 占机与止损 & 30 分钟未交或卡住 20 分钟时让出键盘，记录触发与切换时刻。 & \fillin{结论} & \fillin{触发与切换}\\
+  6\quad 通过后重排 & 每次 AC 后两分钟内定下一题、主写和止损点。 & \fillin{结论} & \fillin{决定与执行}\\
+  7\quad 最后一小时 & 集中一题，正解、暴力与数据、纸面验证并行。已过题不再交。 & \fillin{结论} & \fillin{分工与交题}\\
 \end{xltabular}
 
 \section{关键转折}
 \begin{xltabular}{\linewidth}{@{}l Y Y Y@{}}
-\tablehead{赛时 & 当时掌握的信息 & 提议、回应和决定 & 结果与可选动作}
-\fillin{区间} & \fillin{屏幕和纸面工作} & \fillin{有出处的讨论节选} & \fillin{避免重复计算代价}\\
+  \tablehead{赛时 & 当时掌握的信息 & 提议、回应和决定 & 结果与替代动作}
+  \fillin{区间} & \fillin{屏幕与场外工作} & \fillin{讨论节选与出处} & \fillin{扣除重叠时间}\\
 \end{xltabular}
-\fillin{提炼一次有效协作，再写一次需要调整的决定及可行的替代动作。}
+\fillin{对照一次有效协作和一次需要调整的决定。}
 
 \section{逐发复现}
 \begin{xltabular}{\linewidth}{@{}l Y Y Y@{}}
-\tablehead{序号、题与赛时 & 判定、归属与主因 & 预期、实际与依据 & 最早能拦下的步骤}
-\fillin{逐发列出} & \fillin{当次提交版本} & \fillin{反例或诊断} & \fillin{可执行的检查}\\
+  \tablehead{序号、题与赛时 & 判定、归属与主因 & 预期、实际与依据 & 最早拦截点}
+  \fillin{逐发列出} & \fillin{当次提交版本} & \fillin{反例或诊断} & \fillin{可执行的检查}\\
 \end{xltabular}
-\note{记录编译参数、参考算法、种子、测试范围和回归结果。未复现的提交写明尝试范围。较长反例引用附件，保留原始换行。}
+\note{保留编译参数、参考算法、种子、范围和回归结果。未复现写明已试范围，长反例另附。}
 
 \clearpage
 \section{到下一场 VP 前的清单}
-\note{每个账号一段。按题量和难度解释变化，先检查上次任务，再安排一项可以验收的新动作。}
-% 复制或删减下列段落。给题名添加真实链接，格式见 preamble.tex。
+% 每人复制一段。可用 \plink{题面地址}{题名} 填写第二个参数。
 \task{\fillin{账号}}{\fillin{题目链接或任务}}
- {\fillin{可确认的贡献、做得好的一处和上一场的变化。}}
- {\fillin{独立尝试到哪一级提示、何时交付、下场怎样执行。}}
- {\fillin{检查人和提交记录、讲解或复现证据。}}
-\vspace{2mm}\hrule height .25pt\vspace{3mm}
-\task{\fillin{账号}}{\fillin{题目链接或任务}}
- {\fillin{本场依据，可能的合写与接手单列。}}
- {\fillin{任务、期限和下一场动作的触发条件。}}
- {\fillin{检查人、完成标准与当前状态。}}
-\vspace{2mm}\hrule height .25pt\vspace{3mm}
-\task{\fillin{账号}}{\fillin{题目链接或任务}}
- {\fillin{本场贡献及具体进步。}}
- {\fillin{任务、期限与可观察的动作。}}
- {\fillin{检查人、完成标准与当前状态。}}
+  {\fillin{上次任务进度、确认的贡献和做得好的一点，结合题量与难度说明变化。}}
+  {\fillin{新增至多一项动作，注明触发条件、独立尝试边界和期限。}}
+  {\fillin{检查人、完成标准、当前状态及验收证据。}}
 
 \section{未过题的分层提示}
 \begin{hint}{\fillin{题号与卡点}}
-\textbf{第一层}\quad \fillin{指出探索方向，留出独立思考空间。}
+  \textbf{方向}\quad \fillin{留出独立思考空间。}
 
-\textbf{第二层}\quad \fillin{一个关键观察，搭配可手算的例子。}
+  \textbf{关键观察}\quad \fillin{搭配一个可手算的例子。}
 
-\textbf{第三层}\quad \fillin{连接到算法的步骤和复杂度，完整解法另附并标注剧透。}
+  \textbf{进一步提示}\quad \fillin{算法步骤与复杂度。完整解法和代码另附并标明剧透。}
 \end{hint}
 \begin{databox}
-\textbf{自检}\quad \fillin{分别填入多行输入、预期输出和验证范围。}
-% 数据块可直接使用如下环境。删除示意说明，保留输入输出原有空格。
-% \begin{Verbatim}
-% ...
-% \end{Verbatim}
+  \textbf{自检}\quad \fillin{输入、预期输出与验证范围。}
+  % 多行数据使用 Verbatim 环境，保留原始空格与换行。
 \end{databox}
 
-\section{全队待讨论}
-\fillin{列出需要队员共同决定的调整、证据尚缺的归属、已回写的成绩和补题状态。}
+\section{待讨论与依据}
+\textbf{全队待定}\quad \fillin{需共同决定的守则调整及依据。}
+
+\textbf{仍需核实}\quad \fillin{存疑归属、材料缺口与勘误。}
+
+\textbf{队伍记录}\quad \fillin{已回写的成绩、补题进度与成品链接。}
 \end{document}
