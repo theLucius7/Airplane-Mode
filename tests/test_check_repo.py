@@ -81,6 +81,14 @@ class CheckTests(unittest.TestCase):
         self.put("vp/README.md", "索引\n")
         self.assertEqual(self.errors(), [])
 
+    def test_images_only_with_results(self):
+        png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+        self.assert_flagged("tools/截图.png", png, "图片只放在")
+        self.put("training/走势.png", png)
+        names, errors, notes = check.scan(self.root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("training/走势.png：图片" in n for n in notes), notes)
+
     def test_links_hidden_inside_pdf(self):
         uri = ("/URI (" + DRIVE + FAKE_ID + ")").encode()
         body = b"%PDF-1.5\n1 0 obj\n<< /Filter /FlateDecode >>\nstream\n" + zlib.compress(uri) + b"\nendstream\nendobj\n"

@@ -55,7 +55,7 @@ python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -g examples/gen.p
 python3 tools/check_repo.py
 ```
 
-查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次、PDF 的文件名有没有带这一场的日期；PDF 里的链接；Markdown 里的相对链接；单个文件的大小。它查不到 PDF 正文里的字，公开前自己再看一遍。
+查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次、PDF 的文件名有没有带这一场的日期；PDF 里的链接；Markdown 里的相对链接；单个文件的大小。PDF 和图片只收在 `vp/`、`training/`、`playbook/` 下。它查不到 PDF 正文和图片里的字，公开前自己再看一遍。
 
 ## 核对 Drive 目录（macOS）
 

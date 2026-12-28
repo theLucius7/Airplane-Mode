@@ -3,7 +3,7 @@
 
 查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
 录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；vp/ 下的目录和 PDF 的命名；
-PDF 里的链接；Markdown 的相对链接；文件大小。查不到 PDF 正文里的字。
+PDF 里的链接；Markdown 的相对链接；文件大小。查不到 PDF 正文和图片里的字。
 """
 
 import argparse
@@ -37,6 +37,7 @@ BANNED = {
 SOURCE = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".py", ".java", ".rs", ".go", ".kt"}
 CODE_DIRS = {"参考代码", "对拍"}
 PDF_HOMES = ("vp", "training", "playbook")
+IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 VERDICTS = "AC|WA|TLE|MLE|RE|CE|PE|ILE"
 # 另外几条分支正在提交的文件。合并前链接到它们不算错，只提示。
 PENDING = {"vp/README.md", "training/README.md", "playbook/after-vp.md"}
@@ -127,6 +128,8 @@ def check_name(name, ids):
             yield f"PDF 的文件名要以这一场的日期开头：{parts[1][:10]}_…"
     if suffix == ".pdf" and (parts[0] not in PDF_HOMES or len(parts) < 2):
         yield "PDF 只放在 vp/、training/ 或 playbook/ 下"
+    if suffix in IMAGES and (parts[0] not in PDF_HOMES or len(parts) < 2):
+        yield "图片只放在 vp/、training/ 或 playbook/ 下"
 
 
 def check_text(text):
@@ -198,6 +201,9 @@ def scan(root):
         data = path.read_bytes() if size <= 4 * LIMIT else b""
         if name.lower().endswith(".pdf"):
             problems += check_pdf(data)
+        elif Path(name).suffix.lower() in IMAGES:
+            # 图片里的字查不了，只提醒一句。录屏截图和原件一样不公开。
+            notes.append(f"{name}：图片，公开前确认不是录屏截图，里面没有姓名和聊天内容")
         else:
             try:
                 text = data.decode("utf-8")
