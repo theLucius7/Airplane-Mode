@@ -80,6 +80,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [data/](data/README.md) | 台账。成绩、每一发提交和作者、赛后补题。上面三张表由它生成 |
 | [vp/](vp/README.md) | 每场的成果 |
 | [team/](team/README.md) | 分工、赛时守则、怎么认人、码风、定过的事 |
+| [cp-templates/](cp-templates/) | 三个人的竞赛板子，按账号分目录 |
 | [training/](training/README.md) | 三个人的训练情况和方向 |
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
 | [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查 |
