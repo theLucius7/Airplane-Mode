@@ -74,7 +74,9 @@ python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --json local.json --markdow
 
 ## 排版
 
-需要装有 ctex、TikZ、tcolorbox、xltabular 和 Fandol 字体的 TeX Live。在放着 `main.tex` 和 `preamble.tex` 的目录里运行两遍：
+需要装有 ctex、TikZ、tcolorbox、xltabular 和 Fandol 字体的 TeX Live。按 [交付流程](../playbook/report.md) 在仓库和同步盘以外的空目录准备 `main.tex` 和 `preamble.tex`。
+
+在仓库根目录运行 `python3 tools/ledger.py show <场次 id> --tex`，输出的 `\scoreline` 整行替换进 `main.tex`。四项依次是通过题数 / 总题数、罚时、首交通过 / 通过、最长无通过分钟数。命令不读 Drive，不改历史报告。回排版目录编译两遍。
 
 ```sh
 xelatex -no-shell-escape -halt-on-error main.tex

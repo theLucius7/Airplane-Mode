@@ -25,17 +25,17 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 
 | 位置 | 放什么 |
 |---|---|
-| `data/` | 台账：每场的成绩、每一发提交和作者、赛后补题。数字只在这里改 |
+| [data/](data/README.md) | Agent 怎么处理材料，以及能公开的成绩、逐发归属和补题台账。数字只在这里改 |
 | `vp/<场次>/` | 每场的成果：复盘 PDF、短复盘、事实页 |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向 |
 | `playbook/` | 流程 |
 | `tools/`、`tests/`、`templates/` | 脚本、测试、复盘和排版的模板 |
-| Google Drive 的 `飞行模式` 文件夹 | 原始材料：题面、题解、赛时代码、提交源码、录屏、转写。只读 |
+| Google Drive 的 `飞行模式` 文件夹 | 题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读 |
 
 ### 读 Drive
 
-原始材料不在仓库里。用你自己连着的 Google Drive（连接器、插件或本机同步盘都行）找名叫 `飞行模式` 的文件夹：根目录有 `README.md`、`AGENTS.md`、`文件索引.md`，每场 VP 一个子文件夹，名字是“日期 · 简称（比赛全名）”。里面怎么找见 [playbook/materials.md](playbook/materials.md)。
+查历史先读仓库。需要查原件时，按 [data/README.md](data/README.md) 处理。用连着的 Google Drive 或本机同步盘找 `飞行模式`，按[材料目录](playbook/materials.md)定位场次。先用 Lucius7 整理的对话和已有时间线，缺证据再查对应时段的录屏。整理稿也留在 Drive。
 
 找不到，或者同名的不止一个，就问 Lucius7。没有连 Drive 时直说，只做仓库里的材料够做的部分。
 

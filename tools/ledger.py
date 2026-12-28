@@ -293,6 +293,19 @@ class Ledger:
 
     # ---------- 出表 ----------
 
+    def score_line(self, c):
+        """只把数字和固定文案交给 LaTeX，场次名和备注不拼进命令。"""
+        t = self.result(c)
+        passed = len(t["solved"])
+        for value in (c["problems"], t["penalty"], t["first_try"], t["gap"]):
+            if value is not None and (type(value) is not int or value < 0):
+                raise ValueError("首页指标应为非负整数，缺失项用 null")
+        total = c["problems"] if c["problems"] is not None else "—"
+        penalty = t["penalty"] if t["penalty"] is not None else "—"
+        first = f"{t['first_try']}/{passed}" if passed and t["first_try"] is not None else "—"
+        gap = gap_text(t) if not passed or t["gap"] is not None else "—"
+        return rf"\scoreline{{{passed}/{total}}}{{{penalty}}}{{{first}}}{{{gap}}}"
+
     def board(self, c, index=0):
         boards = c.get("boards") or []
         if index >= len(boards):
@@ -588,12 +601,24 @@ def cmd_render(args):
 
 def cmd_show(args):
     ledger = Ledger(args.root)
+    if args.tex and not args.contest:
+        print("排版首页需要场次 id，运行 show <场次 id> --tex。", file=sys.stderr)
+        return 1
     if args.contest:
         found = [c for c in ledger.contests if c["id"] == args.contest]
         if not found:
-            print("没有这一场。可选：" + "、".join(c["id"] for c in ledger.contests))
+            print(
+                "没有这一场。可选：" + "、".join(c["id"] for c in ledger.contests), file=sys.stderr
+            )
             return 1
-        print(ledger.contest_page(found[0]))
+        if args.tex:
+            errors = ledger.errors()
+            if errors:
+                print("先运行 python3 tools/ledger.py check 处理台账差异。", file=sys.stderr)
+                return 1
+            print(ledger.score_line(found[0]))
+        else:
+            print(ledger.contest_page(found[0]))
     else:
         print(ledger.summary_page())
     return 0
@@ -690,6 +715,7 @@ def main(argv=None):
     ).set_defaults(run=cmd_render)
     show = sub.add_parser("show", help="打印汇总；带场次 id 时打印那一场")
     show.add_argument("contest", nargs="?")
+    show.add_argument("--tex", action="store_true", help="打印这一场 PDF 首页的成绩行")
     show.set_defaults(run=cmd_show)
     add = sub.add_parser("add", help="把 cf_pull.py 导出的 提交记录.csv 并进台账")
     add.add_argument("contest")

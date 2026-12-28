@@ -4,10 +4,10 @@
 \usepackage[skins,breakable]{tcolorbox}
 \usepackage[hidelinks,bookmarksnumbered=true]{hyperref}
 
-\definecolor{ink}{HTML}{1D3040}
-\definecolor{acc}{HTML}{165683}
-\definecolor{muted}{HTML}{516673}
-\definecolor{paper}{HTML}{F1F6F8}
+\definecolor{ink}{HTML}{172D42}
+\definecolor{acc}{HTML}{076561}
+\definecolor{muted}{HTML}{465E70}
+\definecolor{paper}{HTML}{EFF6F5}
 \definecolor{done}{HTML}{126B54}
 \definecolor{part}{HTML}{8D5811}
 \definecolor{miss}{HTML}{A53531}
@@ -22,7 +22,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{.3pt}
-\fancyhead[L]{\small\sffamily\color{muted}团队训练\quad /\quad VP 复盘}
+\fancyhead[L]{\small\sffamily\color{acc}飞行模式\quad /\quad VP 复盘}
 \fancyhead[R]{\small\sffamily\color{muted}\shortname}
 \fancyfoot[L]{\small\sffamily\color{muted}\sessiondate}
 \fancyfoot[R]{\sffamily\thepage}
@@ -39,6 +39,28 @@
 \newcommand{\stP}[1]{\textcolor{part}{\bfseries\sffamily #1}}
 \newcommand{\stN}[1]{\textcolor{miss}{\bfseries\sffamily #1}}
 \newcommand{\plink}[2]{\href{#1}{\textcolor{acc}{\underline{#2}}}}
+
+% 结论页不另做封面。长赛名可换行，页眉只用简称。
+\newcommand{\reviewtitle}[2]{%
+  \pdfbookmark[1]{本场结论}{overview}%
+  {\sffamily\bfseries\huge #1\par}
+  {\sffamily\small\color{muted}\sessiondate\quad #2\par}
+}
+\newcommand{\scoreitem}[2]{%
+  \begin{minipage}[c]{.25\linewidth}
+    \centering\sffamily
+    {\small\color{muted}#1\par}\vspace{3pt}
+    {\LARGE\bfseries\color{acc}#2\par}
+  \end{minipage}%
+}
+\newcommand{\scoreline}[4]{%
+  \par\smallskip{\color{acc}\hrule height .8pt}\vspace{4pt}
+  \noindent\scoreitem{通过 / 总题数}{#1}%
+  \scoreitem{罚时（分钟）}{#2}%
+  \scoreitem{首交通过 / 通过}{#3}%
+  \scoreitem{最长无通过（分钟）}{#4}\par
+  \vspace{8pt}{\color{acc}\hrule height .4pt}\medskip
+}
 
 % 跨页时沿用相同表头。
 \setlength{\tabcolsep}{5pt}
@@ -59,10 +81,15 @@
 \fvset{fontsize=\small,baselinestretch=1.05}
 
 \newcommand{\task}[5]{%
-  \needspace{6\baselineskip}
+  \Needspace{7\baselineskip}
   \smallskip
-  {\sffamily\bfseries\color{acc}#1}\quad #2\par
+  {\sffamily\bfseries\large\color{acc}#1}\quad #2\par
   \textbf{本场表现}\quad #3\par
   \textbf{下一场前}\quad #4\par
   \textbf{验收与复查}\quad #5\par\smallskip
+}
+% 每道必做或选做题各一行，需要时可跨页。
+\newcommand{\practice}[3]{%
+  \Needspace{2\baselineskip}
+  \(\square\)\enspace\textbf{#1}\quad #2\quad #3\par
 }

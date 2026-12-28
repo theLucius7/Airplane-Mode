@@ -1,30 +1,36 @@
 # 对时间、算成绩、记台账
 
-一场比赛的事实只记在 `data/` 里，别处的数字都从这里生成。台账的结构见 [data/README.md](../data/README.md)。
+成绩和个人合计只在 `data/` 里改。事实页由脚本生成，报告引用同一份数字。台账的结构见 [data/README.md](../data/README.md)。
 
 ## 时间
 
 - 以平台开赛为零点，全文写赛时 `h:mm`，台账里保留到秒。别把文件保存时间当交题时间。
-- 录屏、转写各有自己的时钟。找至少两处能同时定位的事件（比如按下提交和判题记录），写清“录屏位置 = 赛时 + 偏移”，写在复盘开头。开头和结尾的偏移不一致时，检查剪辑、暂停、丢帧，分段校时并注明缺口。
+- 先看每份材料标的是赛时、录屏位置还是本地钟点。录屏、对话、屏幕时间线分别用前后至少两个能对应到平台的事件核对。已经是赛时的别再加偏移。写明“材料位置 = 赛时 + 偏移”。例如录屏早开 3 分钟，片中 1:23 对应赛时 1:20。
+- 开头和结尾的偏移不一致时，查剪辑、暂停和丢帧，分段校时。只有一个对应点就标暂估。无时间戳的整理稿只用来找线索，不能据此计算时长或给发言补时刻。
 - 平台事件和屏幕显示之间可能有网络延迟，秒级的先后不要硬下结论。
 
 ## 把一场记进台账
 
-1. 在仓库和同步盘以外的空目录里拉提交记录：
+**没有逐发记录时**，在 `data/contests.json` 里仿照 12-13 登记，`source` 写 `manual`。核对成绩、每人的通过题和被拒数、只计团队的被拒数。`manual.basis` 注明谁确认了哪些数字、哪些没验证。只有总数、拆分还不齐，先列缺项，别把未知分给某个人。材料齐了直接做第 6、7 步。
+
+**有逐发记录时**，按下面的顺序做。
+
+1. 先核对已有提交表。缺记录或需要刷新时，在仓库和同步盘以外的空目录里拉取。
 
    ```sh
    python3 "$REPO/tools/cf_pull.py" <比赛编号> Lucius7 xiandehuangyu imper0r
    ```
 
-   它写出 `<比赛编号>/提交记录/提交记录.csv` 和 `赛后练习.csv`。只统计 Lucius7 账号的 VIRTUAL 提交；三个人各自账号的赛后 PRACTICE 单列。公开记录不用密钥。不在 Codeforces 上的场，请 Lucius7 确认数字后按 12-13 的样子手填。
-2. 在 `data/contests.json` 里加上这一场：id 写成 `日期-平台编号`（比如 `2026-12-27-gym106550`），`source` 写 `submissions`，`recorded` 先留空对象。
-3. 并入台账：`python3 tools/ledger.py add <场次 id> <提交记录.csv>`，再 `python3 tools/ledger.py upsolves <场次 id> <赛后练习.csv>`。
+   它写出 `<比赛编号>/提交记录/提交记录.csv` 和 `赛后练习.csv`。只统计 Lucius7 账号的 VIRTUAL 提交，三个人各自账号的赛后 PRACTICE 单列。公开记录不用密钥。
+
+2. 在 `data/contests.json` 里加上这一场。id 写成 `日期-平台编号`（比如 `2026-12-27-gym106550`），`source` 写 `submissions`，`recorded` 先留空对象。
+3. 回仓库运行 `python3 tools/ledger.py add <场次 id> <提交记录.csv>`。有完整的赛后记录时再运行 `python3 tools/ledger.py upsolves <场次 id> <赛后练习.csv>`。两个输入都指向工作目录里的文件。
 4. 在 `data/submissions.csv` 里逐条填“作者”和“依据”，办法见 [team/attribution.md](../team/attribution.md)。认不出的留空，依据写“待确认”，集中问 Lucius7。
 5. 把脚本算出来的题数和罚时，同 Codeforces 榜上显示的对一下，对得上再写进 `recorded`；对不上就查，写明差在哪。
 6. 折合名次（[ranking.md](ranking.md)）写进 `boards`，从录屏得到的占机和看榜写进 `screen`。没有材料的填 `null`，页面上会显示“—”。
 7. `python3 tools/ledger.py render`，再 `python3 tools/ledger.py check`。
 
-几天后想刷新补题进度：在另一个空目录再拉一次，只跑第 3 步的 `upsolves`，把 `upsolves_as_of` 改成当天。
+几天后想刷新补题进度，在另一个空目录再拉一次。先看[整场替换的注意事项](../data/README.md#upsolvescsv)，只跑第 3 步的 `upsolves`。核对差异和统计截止日期，再更新 `upsolves_as_of` 并运行第 7 步。
 
 ## 计分口径
 

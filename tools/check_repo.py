@@ -2,7 +2,7 @@
 """提交前检查：不该公开的东西有没有混进仓库。只读，不改任何文件。
 
 查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
-录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；vp/ 下的目录和 PDF 的命名；
+录屏、音频、字体、模型、压缩包；提交源码、字幕和整理稿；data/ 下的表和 vp/ 下的命名；
 PDF 里的链接；Markdown 的相对链接；文件大小。查不到 PDF 正文和图片里的字。
 """
 
@@ -16,8 +16,10 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 20 * 1024 * 1024
+LEDGER = {"data/contests.json", "data/submissions.csv", "data/upsolves.csv"}
 BANNED = {
     "录屏或音频": {".mov", ".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".aac", ".flac"},
+    "字幕": {".srt", ".vtt"},
     "压缩包": {".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".xz"},
     "字体": {".ttf", ".ttc", ".otf", ".woff", ".woff2"},
     "模型或二进制": {
@@ -111,8 +113,12 @@ def check_name(name, ids):
     for label, group in BANNED.items():
         if suffix in group:
             yield f"{label}不进仓库"
-    if re.search(r"逐字稿|转写|transcript", stem, re.I):
-        yield "逐字稿和转写不进仓库"
+    if parts[0] == "data" and suffix in {".csv", ".json"} and name not in LEDGER:
+        yield "data/ 下的 CSV 和 JSON 只收三份公开台账，导出表留在工作目录"
+    if {"赛场讨论", "VP记录"} & set(parts[:-1]) or re.search(
+        r"逐字稿|转写|赛场讨论|讨论节选|对话记录|对话整理稿|transcript", stem, re.I
+    ):
+        yield "逐字稿、转写和对话整理稿不进仓库"
     if (
         re.match(rf"\d{{2}}_[A-Za-z0-9]{{1,3}}_(?:{VERDICTS})(?:[_.-]|$)", stem)
         or re.search(r"_\d{9}\.[A-Za-z0-9]+$", stem)

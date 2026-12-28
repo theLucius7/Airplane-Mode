@@ -73,6 +73,35 @@ class LedgerTests(unittest.TestCase):
             status = ledger.main(["--root", str(self.root), *argv])
         return status, log.getvalue()
 
+    def test_report_score_line(self):
+        self.good()
+        self.assertEqual(
+            self.run_tool("show", "2000-01-02-b", "--tex"), (0, "\\scoreline{2/5}{120}{0/2}{60}\n")
+        )
+        self.assertEqual(
+            self.run_tool("show", "2000-01-01-a", "--tex"), (0, "\\scoreline{2/4}{100}{1/2}{70}\n")
+        )
+        self.assertIn("逐条提交", self.run_tool("show")[1])
+        self.assertNotIn("\\scoreline", self.run_tool("show", "2000-01-02-b")[1])
+        self.assertNotEqual(self.run_tool("show", "--tex")[0], 0)
+        self.assertNotEqual(self.run_tool("show", "unknown", "--tex")[0], 0)
+
+    def test_report_unknown_and_no_ac(self):
+        book = ledger.Ledger(self.root)
+        c = book.contests[0]
+        c["recorded"].update(first_try=None, longest_gap=None)
+        self.assertEqual(book.score_line(c), r"\scoreline{2/4}{100}{—}{—}")
+        book.subs = [r for r in book.subs if r["结果"] != "AC"]
+        self.assertEqual(book.score_line(book.contests[1]), r"\scoreline{0/5}{0}{—}{全场未过}")
+        c["problems"] = "数字以外的内容"
+        with self.assertRaises(ValueError):
+            book.score_line(c)
+
+    def test_report_rejects_inconsistent_records(self):
+        status, out = self.run_tool("show", "2000-01-02-b", "--tex")
+        self.assertNotEqual(status, 0)
+        self.assertNotIn("\\scoreline", out)
+
     def test_icpc_rules_and_groups(self):
         book = ledger.Ledger(self.root)
         t = book.result(book.contests[1])

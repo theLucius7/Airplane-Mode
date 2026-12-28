@@ -71,6 +71,26 @@ class CheckTests(unittest.TestCase):
             self.assert_flagged(name, b"\xff\xfe\x00binary" if name.endswith((".mov", ".dat", ".ttc", ".zip")) else "x\n",
                                 reason)
 
+    def test_dialogue_exports_stay_out(self):
+        for name in ["notes.srt", "clip.VTT"]:
+            self.assert_flagged(name, "x", "字幕")
+        for name in [
+            "赛场讨论/notes.txt",
+            "VP记录/摘录.md",
+            "2000_赛场讨论.html",
+            "对话记录.txt",
+            "vp/2000-01-02-b/latex/对话整理稿.md",
+        ]:
+            self.assert_flagged(name, "x", "对话整理稿")
+
+    def test_data_tables_are_limited_to_the_ledger(self):
+        self.put("data/submissions.csv", "合成记录")
+        self.put("data/upsolves.csv", "合成记录")
+        self.put("data/README.md", "说明整理稿如何使用")
+        self.assertEqual(self.errors(), [])
+        for name in ["data/屏幕时间线.csv", "data/导出.JSON", "data/临时/submissions.csv"]:
+            self.assert_flagged(name, "x", "公开台账")
+
     def test_vp_layout_and_pdf_names(self):
         self.assert_flagged("vp/1999-01-01-z/复盘.md", "x\n", "不是台账里的场次")
         self.assert_flagged("vp/2000-01-02-b/B.cpp", "int main() {}\n", "参考代码/ 或 对拍/")
