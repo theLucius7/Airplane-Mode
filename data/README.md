@@ -19,7 +19,7 @@ python3 tools/ledger.py check                # 对账
 python3 tools/ledger.py render               # 重新生成各页
 ```
 
-新的一场怎么记进来，见 [playbook/facts.md](../playbook/facts.md)。`show <场次 id> --head` 只打印一行，不写文件，不需要访问 Drive。把这一行放在[复盘的开头](../templates/review.md)，台账改过就重新取。
+新的一场怎么记进来，见 [playbook/facts.md](../playbook/facts.md)。`show <场次 id> --head` 只打印一行，不写文件，不需要访问 Drive。把这一行放在[复盘的开头](../templates/review.tex)，台账改过就重新取。
 
 ## 对账查什么
 

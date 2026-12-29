@@ -6,7 +6,7 @@ Lucius7 问“某个人现在怎么样”“三个人各自该注意什么”时
 
 1. [data/summary.md](../data/summary.md) 里这个人的一节：每场主写通过了哪些题、几发被拒、赛后补了什么。
 2. 各场 `vp/<场次>/README.md` 的提交表：这个人每一发的结果、依据是“确认”还是“推断”。
-3. 各场的复盘 `vp/<场次>/review.md`：每一发被拒的错因和归类（五类，见 [diagnosis.md](diagnosis.md)），键盘时间和沟通。
+3. 各场的复盘 `vp/<场次>/review.tex`：每一发被拒的错因和归类（五类，见 [diagnosis.md](diagnosis.md)），键盘时间和沟通。
 4. `training/` 里现有的记录：老问题和训练方向。
 5. [team/README.md](../team/README.md) 的分工：这个人场上该做什么。
 

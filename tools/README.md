@@ -1,6 +1,6 @@
 # 工具
 
-只用 Python 3.9+ 标准库，在仓库根目录运行。只有 `web.py` 另外要装 pandoc。处理原始材料（源码、录屏、榜单）时，工作目录放在仓库和同步盘以外，下面用 `REPO` 表示仓库的绝对路径。
+只用 Python 3.9+ 标准库，在仓库根目录运行。只有 `web.py` 另外要装 pandoc，出 PDF 还要 XeLaTeX 和 Chrome。处理原始材料（源码、录屏、榜单）时，工作目录放在仓库和同步盘以外，下面用 `REPO` 表示仓库的绝对路径。
 
 | 脚本 | 做什么 |
 |---|---|
@@ -9,7 +9,8 @@
 | [srk_rank.py](srk_rank.py) | 把成绩放回原赛榜单：折合名次、奖牌线、各题通过数、榜上的下一题 |
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
-| [web.py](web.py) | 把仓库里的 Markdown 生成网页，再把每一页导出成 PDF |
+| [web.py](web.py) | 把仓库里的 tex 和 Markdown 生成网页，再给每一页出 PDF |
+| [texdoc.py](texdoc.py) | 读成果的 tex、用 XeLaTeX 编译它。`web.py`、`ledger.py` 和 `check_repo.py` 用它，平时不单独运行 |
 
 改完脚本先用 `python3 -m py_compile tools/*.py` 检查语法，再跑 `python3 tools/ledger.py check` 和 `python3 tools/check_repo.py`。
 
@@ -52,24 +53,50 @@ python3 -B tools/stress.py sol.cpp brute.py -g gen.py -n 100 --seed 1 --timeout 
 python3 tools/check_repo.py
 ```
 
-查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次；PDF 和 LaTeX 源文件（成果只留 Markdown）；Markdown 里的相对链接；单个文件的大小。图片只收在 `vp/`、`training/`、`playbook/` 下，SVG 里不能嵌位图、脚本和外链。它查不到图片里的字，也认不出真实姓名，公开前自己再看一遍。
+查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次；PDF 和编译留下的中间文件（成果的源文件是 tex，PDF 由网页编出来）；tex 是不是放在 `vp/`、`training/`、`playbook/`、`templates/` 下，版式是不是在 `tex/` 下；Markdown 和 tex 里的相对链接，tex 用到的图在不在；单个文件的大小。图片只收在 `vp/`、`training/`、`playbook/` 下，SVG 里不能嵌位图、脚本和外链。它查不到图片里的字，也认不出真实姓名，公开前自己再看一遍。
 
 ## 网页和 PDF
 
 ```sh
 python3 tools/web.py build                                    # 生成 _site/
 python3 -m http.server -d _site 8000                          # 在本机看
-python3 tools/web.py pdf                                      # 每一页导出一份 PDF，放在网页旁边
-python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只导出一页
+python3 tools/web.py pdf                                      # 给每一页出 PDF，放在网页旁边
+python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只出一页
 ```
 
-- `build` 把仓库里的每一份 Markdown 生成一页，目录里的 `README.md` 是那个目录的首页。只读仓库，结果写在 `_site/`，这个目录不进仓库。每次生成前会清空输出目录；目录里要是有别的东西（不是上次生成的网页），它会停下不动。
+网页上有两种页面。成果（复盘、题解）的源文件是 tex，说明、流程、台账这些页是 Markdown。tex 怎么写见 [playbook/report.md](../playbook/report.md#tex-的写法)。
+
+- `build` 把仓库里每一份用 `\documentclass{airplane}` 的 tex 和每一份 Markdown 各生成一页，目录里的 `README.md` 是那个目录的首页。画图用的 `fig-*.tex` 不是页面。只读仓库，结果写在 `_site/`，这个目录不进仓库。每次生成前会清空输出目录；目录里要是有别的东西（不是上次生成的网页），它会停下不动。
+- tex 的页面在标题下面有三个按钮：“正文”是网页排的，“PDF”把编好的 PDF 嵌在页面里，“tex”是源文件。网址后面加 `#pdf`、`#tex` 可以直接打开那一栏。
 - 每页的“更新于”是这一页最后一次提交的日期，按北京时间算，不看提交里记的是哪个时区。
-- 需要 pandoc（`apt install pandoc` 或 `brew install pandoc`）。有 node 和 npm 时公式用 KaTeX 排，第一次会联网装到 `.cache/web/`；没有就交给浏览器自带的 MathML。
-- `build` 顺便检查：链接指向不存在的文件，页内和跨页的 `#位置` 对不上，公式排不出来。有一处就返回 1，先修好再导出或查看。
-- `pdf` 需要 Chrome 或 Chromium，也可以用环境变量 `CHROME` 指到它。PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。折叠的提示在 PDF 里全部展开，站内链接写成网站上的完整地址。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
-- PDF 用的字体是 Inter、Noto Sans / Serif CJK SC 和 JetBrains Mono（Ubuntu 上是 `fonts-inter`、`fonts-noto-cjk`、`fonts-jetbrains-mono`）。本机没有就用系统字体，分页会略有出入。这几种里都没有的字由系统挑字体，现在只有 12-13 复盘图例里的叉号（U+2715），Ubuntu 上落在 DejaVu Sans。
-- 样式和脚本在 `web/`。网页认得哪些写法，见 [playbook/report.md](../playbook/report.md#网页认得的写法)。
+- 需要 pandoc（`apt install pandoc` 或 `brew install pandoc`）。有 node 和 npm 时公式用 KaTeX 排，第一次会联网装到 `.cache/web/`；没有就交给浏览器自带的 MathML。成果里有 tex 画的图时，`build` 还要 XeLaTeX 和 `pdftocairo`。
+- `build` 顺便检查：链接指向不存在的文件，页内和跨页的 `#位置` 对不上，公式排不出来，tex 里有网页排不出来的命令、找不到的 `\label`。有一处就返回 1，先修好再导出或查看。
+- `pdf` 对两种页面做的事不一样。
+  - tex 的成果用 XeLaTeX 编译，版式是 [tex/airplane.cls](../tex/airplane.cls)。站内链接写成完整的网址（前面是 `--url` 给的地址，默认是原来 GitHub Pages 的地址），折叠的提示全部展开。编不过、缺字、`\label` 找不到、有内容排到页面外面，都算没出来，返回 1。有一行字伸出版心 12pt 以上时照样出，另外打印一行“！”开头的提示。
+  - Markdown 的页面用 Chrome 打印。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
+- PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。
+- 编译用的临时文件在 `.cache/web/tex/` 和 `.cache/web/fig/`，按内容起名：tex、版式和图都没变时，下次直接用上次编好的。这个目录不进仓库，删掉只是下次重编。
+- XeLaTeX 用 TeX Live。Ubuntu 上装 `texlive-xetex texlive-lang-chinese texlive-fonts-recommended fonts-lmodern poppler-utils`，macOS 上装 MacTeX。Chrome 或 Chromium 也要有，也可以用环境变量 `CHROME` 指到它：Markdown 的页面靠它打印，成果里的 SVG 图靠它转成 PDF。
+- 字体：成果的 PDF 用 Noto Serif / Sans CJK SC、Latin Modern 和 JetBrains Mono，这几种里没有的符号用 DejaVu Sans（Ubuntu 上是 `fonts-noto-cjk`、`fonts-lmodern`、`fonts-jetbrains-mono`、`fonts-dejavu-core`）。没有 Noto 时版式改用 TeX Live 自带的 Fandol，分页会不一样。Markdown 页面的 PDF 用 Inter、Noto CJK 和 JetBrains Mono（另装 `fonts-inter`）。
+- 样式和脚本在 `web/`。Markdown 页面认得哪些写法，见下面的“Markdown 页面的写法”。
 - 网页与 PDF 均在本机通过 `tools/web.py` 按需生成，不再通过 GitHub Actions 自动构建或部署到 GitHub Pages。
 
 凡是清理后要重新下载的东西（语音模型、榜单快照、`.cache/` 里装好的 KaTeX）都留一份可复用的原件或本机缓存，别和中间文件一起清掉。
+
+### Markdown 页面的写法
+
+说明、流程和台账这些页写的是 GitHub 认得的 Markdown，在 GitHub 上直接看也是对的。
+
+| 要什么 | 怎么写 |
+|---|---|
+| 带颜色的提示框 | `> [!NOTE]`、`> [!TIP]`、`> [!IMPORTANT]`、`> [!WARNING]`、`> [!CAUTION]`，下一行起写内容。第一行是一句加粗的话时，它就是框的标题 |
+| 折叠的内容 | `<details>`、`<summary>标题</summary>`，空一行再写内容。导出的 PDF 里全部展开 |
+| 公式 | `$n \le 10^5$`，独占一行的用 `$$`。汉字和 `$` 之间留一个空格 |
+| 代码和输入输出 | 三个反引号的代码块，写上语言（`cpp`、`python`、`sh`、`text`） |
+| 图 | `![替代文字](fig-timeline.svg)`，下面一行 `<small>图 1　图注</small>`。图自己画成 SVG，深色和浅色底上都要看得清 |
+| 小一号的说明 | `<small>…</small>` |
+| PDF 里另起一页 | 单独一行 `<!-- pagebreak -->` |
+| 台账画的图 | 单独一行 `<!-- web:trend -->`（走势）、`<!-- web:tiles -->`（首页的数字）、`<!-- web:timeline -->`（这一场的提交时间线）。网页照台账画，GitHub 上不显示 |
+| 表格里的判定 | 一格以 `AC`、`WA`、`TLE` 这些词开头，网页会加上颜色，不用自己标 |
+
+加粗的两个星号里面不要以标点结尾再紧跟文字，GitHub 认不出来：写成 `**结论**：后面的话`。指到成果的链接写它的源文件（`vp/<场次>/review.tex`），网页上会换成那一页。

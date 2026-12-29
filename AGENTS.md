@@ -26,18 +26,24 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | 位置 | 放什么 |
 |---|---|
 | [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。数字只在这里改 |
-| `vp/<场次>/` | 每场的成果：复盘 `review.md` 和事实页。全部场次的目录在 [vp/README.md](vp/README.md) |
+| `vp/<场次>/` | 每场的成果：复盘 `review.tex` 和事实页。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向 |
 | `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
 | `tools/`、`templates/` | 脚本、复盘的模板 |
-| `web/` | 网页的样式和脚本。网页的内容就是仓库里的 Markdown，见下面的“网页” |
+| `tex/` | 成果的 tex 版式 `airplane.cls`。PDF 的版面只在这里改 |
+| `web/` | 网页的样式和脚本。网页的内容就是仓库里的 tex 和 Markdown，见下面的“网页” |
 | Google Drive 的 `飞行模式` 文件夹 | 题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读 |
 
 ### 网页
 
-仓库里的每一份 Markdown 都可以用 `tools/web.py` 在本机按需生成静态网页和 PDF：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。成果只写这一份，本机生成的网页能看排版，需要 PDF 用脚本导出或在本地网页点“导出 PDF”，不再通过 GitHub Actions 自动部署。怎么写、怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。
+网页和 PDF 用 `tools/web.py` 在本机按需生成，不再通过 GitHub Actions 自动部署：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。
+
+- 成果（复盘、题解）写成 tex，一份一个文件。网页用它排出正文，同一页上能打开 XeLaTeX 用同一份 tex 编出来的 PDF，也能看 tex 源文件。
+- 说明、流程、台账这些页是 Markdown，每一份是网页上的一页，需要 PDF 用脚本导出或在本地网页点“导出 PDF”。
+
+怎么写、怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。
 
 ### 读 Drive
 
@@ -54,7 +60,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 - **结论跟着证据走。**能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。**没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
 - **数字只有一个来源。**成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
-- **成果只有一份。**复盘和各页只写 Markdown，在 GitHub 和网页上看，PDF 从网页导出。仓库里不放 PDF，也不放 LaTeX 源文件。
+- **成果只有一份。**复盘这类成果只写 tex，在本机生成的网页上看正文，也能在同一页看它编出来的 PDF。仓库里不放 PDF，也不把同一份成果另存一份 Markdown。说明、流程和台账这些页只写 Markdown。
 - **不另立规则和计划。**守则只有 [team/rules.md](team/rules.md) 一份，改它要三个人都同意。你可以提建议。
 
 ## 怎么干活
@@ -68,7 +74,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
   python3 tools/check_repo.py
   ```
 
-- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接和排不出来的公式。
+- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接、排不出来的公式和网页认不得的 tex 写法。动了 tex，再跑 `python3 tools/web.py pdf` 把 PDF 编出来逐页看（要装 XeLaTeX）。
 - 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、口径照流程来，不用问。
 - 工具的用法和环境见 [tools/README.md](tools/README.md)。
 
