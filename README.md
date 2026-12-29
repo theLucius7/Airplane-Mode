@@ -55,7 +55,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 每场复盘的 PDF 在 [vp/](vp/README.md) 下按场次放，文件名写了日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
-一场 VP 结束之后要学会什么，见 [playbook/after-vp.md](playbook/after-vp.md)。
+一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题，打过的六场各一张学习单。刚打完该留下什么，见 [playbook/after-vp.md](playbook/after-vp.md)，附一张双面打印的整理单。
 
 ## 怎么用
 
