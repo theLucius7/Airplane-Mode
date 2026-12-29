@@ -8,7 +8,7 @@
 | [after-vp.md](after-vp.md) | 刚打完一场，按时间看要留什么、查什么、怎么补和验收。可[双面打印整理单](VP赛后整理单.pdf) |
 | [materials.md](materials.md) | 去 Drive 找材料；材料不全时做到哪一步；赛后 5 分钟该留下什么 |
 | [facts.md](facts.md) | 对时间、算成绩和指标、把一场记进台账 |
-| [recording.md](recording.md) | 要用录屏和录音时：抽帧、转写、分人 |
+| [recording.md](recording.md) | 从整理稿找决定，按需用录屏和音轨补证 |
 | [ranking.md](ranking.md) | 折合名次、奖牌线、榜上的下一题 |
 | [diagnosis.md](diagnosis.md) | 逐发找被拒的原因，归类 |
 | [report.md](report.md) | 写短复盘、排 PDF、交付前检查 |

@@ -77,7 +77,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | 目录 | 内容 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | AI 的入口：这支队伍、四件事、底线、怎么干活 |
-| [data/](data/README.md) | 台账。成绩、每一发提交和作者、赛后补题。上面三张表由它生成 |
+| [data/](data/README.md) | Agent 如何从 Drive 取证、核对、写进公开台账。上面三张表由台账生成 |
 | [vp/](vp/README.md) | 每场的成果 |
 | [team/](team/README.md) | 分工、赛时守则、怎么认人、码风、定过的事 |
 | [cp-templates/](cp-templates/) | 三个人的竞赛板子，按账号分目录 |
@@ -88,4 +88,4 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 ## 不在这里的东西
 
-录屏、音频、逐字稿、提交的源码、题面和 Drive 的链接不放进这个仓库。每次提交都会跑检查，把这些和密钥拦在外面，并核对成绩表和逐条提交对不对得上。
+录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，发布前还要逐页看 PDF。

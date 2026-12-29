@@ -1,18 +1,38 @@
-% 复制到 vp/<场次>/latex/ 后替换尖括号内的提示。编译命令见 tools/README.md。
+% 在空白工作目录排版，替换所有占位提示。编译和交付见 playbook/report.md。
 \input{preamble.tex}
 \newcommand{\shortname}{赛事简称}
 \newcommand{\sessiondate}{训练日期}
 \hypersetup{pdftitle={VP 复盘 · \shortname},pdfauthor={}}
 
 \begin{document}
-{\huge\sffamily\bfseries VP 复盘\quad \fillin{比赛名称}\par}
-\note{\sessiondate\qquad \fillin{平台与赛制}\qquad \fillin{开赛时间、时区与赛长}}
+\reviewtitle{比赛名称}{平台编号、开赛时间、时区与赛长}
+% 用 python3 tools/ledger.py show <场次 id> --tex 的输出替换下一行。
+\scoreline{过题数}{罚时}{首交通过}{最长间隔}
 \begin{key}
-  \textbf{本场结论}\quad \fillin{保留的做法、最可惜的决定与可核实的代价。}
+  \textbf{\fillin{本场最值得记住的一句话。}}
 
-  \textbf{下一场}\quad \fillin{至多三项。逐项写触发条件、执行者和验收方式。}
+  \fillin{用一个赛时、题号和结果说明为什么。}
 \end{key}
 
+\section*{这一场留下什么}
+\textbf{上次约定}\quad \fillin{是否触发，执行得怎样。}
+
+\textbf{值得保留}\quad \fillin{哪次配合起了作用，后来发生了什么。}
+
+\textbf{最可惜}\quad \fillin{当时已知的线索、可替代的决定和能核实的代价。}
+
+\section*{下一场怎么验}
+% 按证据保留一至三行。优先压缩文字，让结论和动作在第一页读完。
+\begin{xltabular}{\linewidth}{@{}L{.22\linewidth}Y L{.31\linewidth}@{}}
+  \tablehead{什么时候 & 谁做什么 & 回看什么}
+  \fillin{触发条件} & \fillin{账号与动作} & \fillin{证据与验收标准}\\
+\end{xltabular}
+
+\section*{依据和缺口}
+\note{\fillin{材料种类和覆盖，录屏、对话如何对齐。缺了哪一段，影响哪些结论。}}
+\note{\fillin{确认、推断、待确认的归属。只概述决定，省去对话原文与私有定位信息。}}
+
+\clearpage
 \section{结果与定位}
 \begin{xltabular}{\linewidth}{@{}L{.35\linewidth}Y Y@{}}
   \tablehead{指标 & 本场 & 与上场同口径对照}
@@ -43,7 +63,7 @@
 \textbf{已过题}\quad \fillin{挑一道慢过或配合好的题，写能复用的做法、可省的步骤或仍需验证的风险。}
 
 \section{证据与时间对齐}
-\fillin{材料与缺项、赛时零点、录屏偏移、取样误差及中断。区分确认、推断和待确认的归属。}
+\fillin{赛时零点、对齐事件、各段偏移、取样误差和中断。图上区分未覆盖和确实空闲。}
 
 \clearpage
 \section{七条守则核对}
@@ -51,7 +71,7 @@
 \begin{xltabular}{\linewidth}{@{}L{.17\linewidth}Y L{.11\linewidth}L{.21\linewidth}@{}}
   \tablehead{检查项 & 可观察的动作 & 结论 & 赛时与证据}
   1\quad 读题与看榜 & 前 30 分钟分工覆盖全题，记题意、范围和初判。之后每 30 分钟看榜查热门漏题。 & \fillin{结论} & \fillin{读题纸、看榜}\\
-  2\quad 上机前说明 & 向队友讲清算法、复杂度和两组边界答案。 & \fillin{结论} & \fillin{讨论片段}\\
+  2\quad 上机前说明 & 向队友讲清算法、复杂度和两组边界答案。 & \fillin{结论} & \fillin{赛时与要点}\\
   3\quad 交前检查 & 核对最小、最大、相等或整除、样例遗漏的分支、题号与文件。 & \fillin{结论} & \fillin{测试与提交}\\
   4\quad 被拒处置 & 先找反例再改。同题第二次被拒后让出键盘，由 imper0r 对拍，找到反例再交。 & \fillin{结论} & \fillin{失败与复测}\\
   5\quad 占机与止损 & 30 分钟未交或卡住 20 分钟时让出键盘，记录触发与切换时刻。 & \fillin{结论} & \fillin{触发与切换}\\
@@ -61,10 +81,10 @@
 
 \section{关键转折}
 \begin{xltabular}{\linewidth}{@{}l Y Y Y@{}}
-  \tablehead{赛时 & 当时掌握的信息 & 提议、回应和决定 & 结果与替代动作}
-  \fillin{区间} & \fillin{屏幕与场外工作} & \fillin{讨论节选与出处} & \fillin{扣除重叠时间}\\
+  \tablehead{赛时与题号 & 当时已知与决定 & 实际进展 & 依据与限制}
+  \fillin{区间} & \fillin{提议和回应} & \fillin{屏幕或纸面变化} & \fillin{材料种类、提交序号与缺口}\\
 \end{xltabular}
-\fillin{对照一次有效协作和一次需要调整的决定。}
+\fillin{对照一次有效协作和一次可调整的决定。写出当时能做的替代动作，损失扣掉重叠区间。}
 
 \section{逐发复现}
 \begin{xltabular}{\linewidth}{@{}l Y Y Y@{}}
@@ -75,12 +95,28 @@
 
 \clearpage
 \section{到下一场 VP 前的清单}
-% 每人复制一段。可用 \plink{题面地址}{题名} 填写第二个参数。
-\task{\fillin{账号}}{\fillin{题目链接或任务}}
+% 每人一段，每道题重复一行 \practice，题名用 \plink{公开题面地址}{题名}。
+\task{Lucius7}{\fillin{本场职责与上次进度}}
   {\fillin{上次任务进度、确认的贡献和做得好的一点，结合题量与难度说明变化。}}
   {\fillin{新增至多一项动作，注明触发条件、独立尝试边界和期限。}}
   {\fillin{检查人、完成标准、当前状态、实际提示级别、独立完成的部分及验收证据。}}
 
+\practice{必做 · \fillin{题名}}{\fillin{选题依据与可用提示}}{\fillin{期限、检查人、证据和实际所用提示}}
+
+\task{xiandehuangyu}{\fillin{本场职责与上次进度}}
+  {\fillin{做得好的一处、变化与依据。}}
+  {\fillin{一个动作及触发条件。}}
+  {\fillin{完成标准、独立完成的部分和复查结果。}}
+\practice{必做 · \fillin{题名}}{\fillin{选题依据与可用提示}}{\fillin{期限、检查人、证据和实际所用提示}}
+
+\task{imper0r}{\fillin{本场职责与上次进度}}
+  {\fillin{做得好的一处、变化与依据。}}
+  {\fillin{一个动作及触发条件。}}
+  {\fillin{完成标准、独立完成的部分和复查结果。}}
+\practice{必做 · \fillin{题名}}{\fillin{选题依据与可用提示}}{\fillin{期限、检查人、证据和实际所用提示}}
+
+% 提示另起一页，清单可以单独打印。
+\clearpage
 \section{未过题的分层提示}
 \begin{hint}{\fillin{题号与卡点}}
   \textbf{方向}\quad \fillin{留出独立思考空间。}

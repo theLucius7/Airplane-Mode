@@ -26,10 +26,14 @@ build/
 *.m4a
 *.mp3
 *.wav
+*.srt
+*.vtt
 *.zip
 private/
 提交记录/
 赛时代码/
+赛场讨论/
+VP记录/
 
 # 可以重复使用的离线依赖放在本机或 Drive
 fonts/
@@ -57,5 +61,6 @@ models/
 # 表格和 JSON 只收台账，别处的多半是导出的原始数据
 *.csv
 *.json
-!data/*.csv
-!data/*.json
+!/data/contests.json
+!/data/submissions.csv
+!/data/upsolves.csv
