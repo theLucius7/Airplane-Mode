@@ -52,11 +52,8 @@ fonts/
 .cache/
 models/
 
-# PDF 只收成果
+# 成果只留 Markdown，PDF 从网页导出
 *.pdf
-!vp/**/*.pdf
-!training/**/*.pdf
-!playbook/**/*.pdf
 
 # 表格和 JSON 只收台账，别处的多半是导出的原始数据
 *.csv
@@ -64,3 +61,6 @@ models/
 !/data/contests.json
 !/data/submissions.csv
 !/data/upsolves.csv
+
+# 网页是生成出来的，见 tools/web.py
+_site/

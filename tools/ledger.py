@@ -293,18 +293,32 @@ class Ledger:
 
     # ---------- 出表 ----------
 
-    def score_line(self, c):
-        """只把数字和固定文案交给 LaTeX，场次名和备注不拼进命令。"""
+    def score_head(self, c):
+        """复盘开头那一行数字：过题、罚时、首交通过、最长无通过。照台账算，缺的写“—”。"""
         t = self.result(c)
         passed = len(t["solved"])
         for value in (c["problems"], t["penalty"], t["first_try"], t["gap"]):
             if value is not None and (type(value) is not int or value < 0):
-                raise ValueError("首页指标应为非负整数，缺失项用 null")
+                raise ValueError("开头的四项数字应为非负整数，缺失项用 null")
         total = c["problems"] if c["problems"] is not None else "—"
         penalty = t["penalty"] if t["penalty"] is not None else "—"
         first = f"{t['first_try']}/{passed}" if passed and t["first_try"] is not None else "—"
         gap = gap_text(t) if not passed or t["gap"] is not None else "—"
-        return rf"\scoreline{{{passed}/{total}}}{{{penalty}}}{{{first}}}{{{gap}}}"
+        gap = f"{gap} 分钟" if str(gap).isdigit() else gap
+        return f"{passed}/{total} · 罚时 {penalty} · 首交通过 {first} · 最长无通过 {gap}"
+
+    def docs(self, c):
+        """这一场目录里手写的页面：文件名，和标题最后一段（“VP 复盘”“题解”）。复盘排在前面。"""
+        out = []
+        folder = self.root / "vp" / c["id"]
+        for path in sorted(folder.glob("*.md"), key=lambda p: (p.name != "review.md", p.name)):
+            if path.name != "README.md":
+                first = path.read_text(encoding="utf-8").split("\n", 1)[0]
+                out.append((path.name, first.lstrip("# ").split(" · ")[-1].strip() or path.stem))
+        return out
+
+    def doc_links(self, c, prefix=""):
+        return "、".join(f"[{label}]({prefix}{name})" for name, label in self.docs(c))
 
     def board(self, c, index=0):
         boards = c.get("boards") or []
@@ -324,9 +338,10 @@ class Ledger:
         notes = []
         for c in self.contests:
             t = self.result(c)
+            links = [f"[事实页](vp/{c['id']}/README.md)", self.doc_links(c, f"vp/{c['id']}/")]
             lines.append(
                 f"| {day(c)} | {title(c)} | {len(t['solved'])}/{c['problems']}：{' '.join(t['solved'])} "
-                f"| {t['penalty']} | {self.board(c)} | [目录](vp/{c['id']}/) |"
+                f"| {t['penalty']} | {self.board(c)} | {'、'.join(x for x in links if x)} |"
             )
             extra = "；".join(self.board(c, i) for i in range(1, len(c.get("boards") or [])))
             if extra:
@@ -465,10 +480,16 @@ class Ledger:
             f"- 单题最长占机（分钟）：{occupancy}；第一次看榜：{look}"
             + (f"。{c['screen']['note']}" if (c.get("screen") or {}).get("note") else "")
         )
+        docs = self.doc_links(c)
         out += [
             "",
-            "复盘成品是本目录下的 PDF，全部场次的索引在 [上一级](../README.md)。",
+            (f"这一场的复盘：{docs}。" if docs else "这一场还没有复盘。")
+            + "全部场次在 [上一级](../README.md)。",
             "",
+        ]
+        if t["detailed"]:
+            out += ["<!-- web:timeline -->", ""]
+        out += [
             "## 每个人",
             "",
             "| 账号 | 主写通过 | 被拒 | 赛后补过 |",
@@ -540,19 +561,24 @@ class Ledger:
         files = {"data/summary.md": self.summary_page()}
         for c in self.contests:
             files[f"vp/{c['id']}/README.md"] = self.contest_page(c)
-        readme = self.root / "README.md"
-        if readme.exists():
-            text = readme.read_text(encoding="utf-8")
-            for name, block in (
-                ("results", self.results_block()),
-                ("metrics", self.metrics_block()),
-                ("members", self.members_block()),
-            ):
+        blocks = {
+            "results": self.results_block(),
+            "metrics": self.metrics_block(),
+            "members": self.members_block(),
+        }
+        # 首页和 vp/ 的首页是手写的，只换标记之间的表。vp/ 里的链接少一层目录。
+        for path, cut in (("README.md", ""), ("vp/README.md", "vp/")):
+            page = self.root / path
+            if not page.exists():
+                continue
+            text = page.read_text(encoding="utf-8")
+            for name, block in blocks.items():
                 begin, end = MARK.format("begin", name), MARK.format("end", name)
                 if begin in text and end in text:
                     head, rest = text.split(begin, 1)
+                    block = block.replace("](vp/", "](") if cut else block
                     text = f"{head}{begin}\n{block}\n{end}{rest.split(end, 1)[1]}"
-            files["README.md"] = text
+            files[path] = text
         return files
 
     def stale(self):
@@ -601,8 +627,8 @@ def cmd_render(args):
 
 def cmd_show(args):
     ledger = Ledger(args.root)
-    if args.tex and not args.contest:
-        print("排版首页需要场次 id，运行 show <场次 id> --tex。", file=sys.stderr)
+    if args.head and not args.contest:
+        print("开头的数字要指定场次，运行 show <场次 id> --head。", file=sys.stderr)
         return 1
     if args.contest:
         found = [c for c in ledger.contests if c["id"] == args.contest]
@@ -611,12 +637,12 @@ def cmd_show(args):
                 "没有这一场。可选：" + "、".join(c["id"] for c in ledger.contests), file=sys.stderr
             )
             return 1
-        if args.tex:
+        if args.head:
             errors = ledger.errors()
             if errors:
                 print("先运行 python3 tools/ledger.py check 处理台账差异。", file=sys.stderr)
                 return 1
-            print(ledger.score_line(found[0]))
+            print(ledger.score_head(found[0]))
         else:
             print(ledger.contest_page(found[0]))
     else:
@@ -715,7 +741,7 @@ def main(argv=None):
     ).set_defaults(run=cmd_render)
     show = sub.add_parser("show", help="打印汇总；带场次 id 时打印那一场")
     show.add_argument("contest", nargs="?")
-    show.add_argument("--tex", action="store_true", help="打印这一场 PDF 首页的成绩行")
+    show.add_argument("--head", action="store_true", help="打印这一场复盘开头的那一行数字")
     show.set_defaults(run=cmd_show)
     add = sub.add_parser("add", help="把 cf_pull.py 导出的 提交记录.csv 并进台账")
     add.add_argument("contest")

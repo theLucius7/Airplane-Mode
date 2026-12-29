@@ -6,20 +6,26 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 仓库里的守则、码风和数字都是我们自己的，不是通用模板。想拿去用，自己改。
 
+**网页：<https://thelucius7.github.io/Airplane-Mode/>**。历次 VP 的结果和队伍记下来的东西都在上面，每一页都能导出 PDF。
+
+<!-- web:tiles -->
+
 ## 成绩
 
 <!-- ledger:begin results -->
 | 日期 | 比赛 | 过题，按通过先后 | 罚时 | 折合正式榜 | 这一场 |
 |---|---|---|---|---|---|
-| 12-13 | UCup 第 5 赛季第 10 站 | 6/14：F I D H J E | 1053 | 33/63，前 52% | [目录](vp/2026-12-13-ucup-s5-stage10/) |
-| 12-15 | NERC 2026 决赛镜像赛（CF 2296） | 3/13：D E F | 343 | 168/386，前 44% | [目录](vp/2026-12-15-cf2296/) |
-| 12-17 | 2025 CCPC 郑州邀请赛（Gym 105941） | 7/13：D J H M G E F | 705 | 118/433，前 27%，银牌区 | [目录](vp/2026-12-17-gym105941/) |
-| 12-19 | 2024 ICPC 武汉邀请赛（Gym 105143） | 5/13：I K B F M | 777 | 46/220，前 21%，银牌区（估） | [目录](vp/2026-12-19-gym105143/) |
-| 12-24 | 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） | 9/13：F M J B A H L K C | 910 | 30/424，前 7%，金牌区 | [目录](vp/2026-12-24-gym105158/) |
-| 12-27 | 2026 江苏省赛、广东省赛（Gym 106550） | 5/12：C I F A L | 595 | 江苏榜 62/178，前 35%，铜牌区 | [目录](vp/2026-12-27-gym106550/) |
+| 12-13 | UCup 第 5 赛季第 10 站 | 6/14：F I D H J E | 1053 | 33/63，前 52% | [事实页](vp/2026-12-13-ucup-s5-stage10/README.md)、[复盘与补题提示](vp/2026-12-13-ucup-s5-stage10/review.md) |
+| 12-15 | NERC 2026 决赛镜像赛（CF 2296） | 3/13：D E F | 343 | 168/386，前 44% | [事实页](vp/2026-12-15-cf2296/README.md)、[VP 复盘与题解](vp/2026-12-15-cf2296/review.md) |
+| 12-17 | 2025 CCPC 郑州邀请赛（Gym 105941） | 7/13：D J H M G E F | 705 | 118/433，前 27%，银牌区 | [事实页](vp/2026-12-17-gym105941/README.md)、[VP 复盘](vp/2026-12-17-gym105941/review.md) |
+| 12-19 | 2024 ICPC 武汉邀请赛（Gym 105143） | 5/13：I K B F M | 777 | 46/220，前 21%，银牌区（估） | [事实页](vp/2026-12-19-gym105143/README.md)、[VP 复盘](vp/2026-12-19-gym105143/review.md)、[题解](vp/2026-12-19-gym105143/solutions.md) |
+| 12-24 | 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） | 9/13：F M J B A H L K C | 910 | 30/424，前 7%，金牌区 | [事实页](vp/2026-12-24-gym105158/README.md)、[VP 复盘](vp/2026-12-24-gym105158/review.md) |
+| 12-27 | 2026 江苏省赛、广东省赛（Gym 106550） | 5/12：C I F A L | 595 | 江苏榜 62/178，前 35%，铜牌区 | [事实页](vp/2026-12-27-gym106550/README.md)、[VP 复盘](vp/2026-12-27-gym106550/review.md) |
 
 12-27 同一套题还有广东榜 73/233，前 31%。
 <!-- ledger:end results -->
+
+<!-- web:trend -->
 
 折合正式榜是把我们的题数和罚时放回原比赛的榜单，只和正式队比，别的队成绩不变。VP 和现场不一样，各场对手强弱也不同，只看方向。
 
@@ -51,11 +57,11 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 三个人用同一个团队账号交题，哪一发是谁写的靠确认和码风认，办法见 [team/attribution.md](team/attribution.md)。每个人每一场的明细在 [data/summary.md](data/summary.md)，训练情况和方向在 [training/](training/README.md)，分工和赛时守则在 [team/](team/README.md)。
 
-## 成果示例
+## 成果怎么看
 
-每场复盘的 PDF 在 [vp/](vp/README.md) 下按场次放，文件名写了日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
+每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 Markdown：在 GitHub 上直接看，或者在网页上看排好版的；要 PDF，在网页那一页点“导出 PDF”，文件名带日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
-一场 VP 结束之后要学会什么，见 [playbook/after-vp.md](playbook/after-vp.md)。
+一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题，打过的六场各一张学习单。刚打完该留下什么，见 [playbook/after-vp.md](playbook/after-vp.md)，附一张双面打印的[整理单](playbook/after-vp-sheet.md)。
 
 ## 怎么用
 
@@ -83,9 +89,10 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [cp-templates/](cp-templates/) | 三个人的竞赛板子，按账号分目录 |
 | [training/](training/README.md) | 三个人的训练情况和方向 |
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
-| [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查 |
-| `templates/`、`tests/`、`examples/` | 复盘和 LaTeX 模板、测试、对拍的例子 |
+| [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查、生成网页 |
+| `web/` | 网页的样式和脚本。内容就是上面这些目录里的 Markdown |
+| `templates/`、`tests/`、`examples/` | 复盘的模板、测试、对拍的例子 |
 
 ## 不在这里的东西
 
-录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，发布前还要逐页看 PDF。
+录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，发布前还要在网页上逐页看。

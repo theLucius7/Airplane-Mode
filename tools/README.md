@@ -1,6 +1,6 @@
 # 工具
 
-只用 Python 3.9+ 标准库，在仓库根目录运行。处理原始材料（源码、录屏、榜单）时，工作目录放在仓库和同步盘以外，下面用 `REPO` 表示仓库的绝对路径。
+只用 Python 3.9+ 标准库，在仓库根目录运行。只有 `web.py` 另外要装 pandoc。处理原始材料（源码、录屏、榜单）时，工作目录放在仓库和同步盘以外，下面用 `REPO` 表示仓库的绝对路径。
 
 | 脚本 | 做什么 |
 |---|---|
@@ -10,7 +10,7 @@
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
 | [drive_index.py](drive_index.py) | 在 macOS 上核对本机 Drive 同步目录和云端清单 |
-| [prepare_fonts.py](prepare_fonts.py) | 给 LaTeX 编译目录接上本机离线保留的楷体 |
+| [web.py](web.py) | 把仓库里的 Markdown 生成网页，再把每一页导出成 PDF |
 
 改完脚本跑测试：`python3 -B -m unittest discover -s tests`。测试只用合成数据，不联网。
 
@@ -55,7 +55,7 @@ python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -g examples/gen.p
 python3 tools/check_repo.py
 ```
 
-查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次、PDF 的文件名有没有带这一场的日期；PDF 里的链接；Markdown 里的相对链接；单个文件的大小。PDF 和图片只收在 `vp/`、`training/`、`playbook/` 下。它查不到 PDF 正文和图片里的字，公开前自己再看一遍。
+查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次；PDF 和 LaTeX 源文件（成果只留 Markdown）；Markdown 里的相对链接；单个文件的大小。图片只收在 `vp/`、`training/`、`playbook/` 下，SVG 里不能嵌位图、脚本和外链。它查不到图片里的字，也认不出真实姓名，公开前自己再看一遍。
 
 ## 核对 Drive 目录（macOS）
 
@@ -72,21 +72,23 @@ python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --json local.json --markdow
 
 `PROJECT_ROOT` 是本机挂载的 `飞行模式` 目录。不传 `--cloud` 时只查本机。只跳过没有 Drive ID 的本机 `.DS_Store`；别的文件缺 ID 时检查挂载和扩展属性。输出文件放在同步目录和仓库以外，用新文件名，里面有文件 ID，不要提交。退出码 0 表示所查的项通过，1 表示有差异，2 表示参数或读写失败。目录对上了不代表内容一致，重要的文件还要核对校验值或读回内容。脚本不改同步设置，不改名，不删文件。
 
-## 排版
-
-需要装有 ctex、TikZ、tcolorbox、xltabular 和 Fandol 字体的 TeX Live。按 [交付流程](../playbook/report.md) 在仓库和同步盘以外的空目录准备 `main.tex` 和 `preamble.tex`。
-
-在仓库根目录运行 `python3 tools/ledger.py show <场次 id> --tex`，输出的 `\scoreline` 整行替换进 `main.tex`。四项依次是通过题数 / 总题数、罚时、首交通过 / 通过、最长无通过分钟数。命令不读 Drive，不改历史报告。回排版目录编译两遍。
+## 网页和 PDF
 
 ```sh
-xelatex -no-shell-escape -halt-on-error main.tex
-xelatex -no-shell-escape -halt-on-error main.tex
+python3 tools/web.py build                                    # 生成 _site/
+python3 -m http.server -d _site 8000                          # 在本机看
+python3 tools/web.py pdf                                      # 每一页导出一份 PDF，放在网页旁边
+python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只导出一页
 ```
 
-模板默认用 TeX Live 自带的 Fandol。12-19 的两份报告用的是楷体 `Kaiti.ttc`，原件在 Drive 上 12-19 那一场的 `复盘/fonts/`，本机设成离线可用后这样接进编译目录：
+- `build` 把仓库里的每一份 Markdown 生成一页，目录里的 `README.md` 是那个目录的首页。只读仓库，结果写在 `_site/`，这个目录不进仓库。每次生成前会清空输出目录；目录里要是有别的东西（不是上次生成的网页），它会停下不动。
+- 需要 pandoc（`apt install pandoc` 或 `brew install pandoc`）。有 node 和 npm 时公式用 KaTeX 排，第一次会联网装到 `.cache/web/`；没有就交给浏览器自带的 MathML。
+- `build` 顺便检查：链接指向不存在的文件，页内和跨页的 `#位置` 对不上，公式排不出来。有一处就返回 1，网页先不要发布。
+- `pdf` 需要 Chrome 或 Chromium，也可以用环境变量 `CHROME` 指到它。PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。折叠的提示在 PDF 里全部展开，站内链接写成网站上的完整地址。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
+- PDF 用的字体是 Inter、Noto Sans / Serif CJK SC 和 JetBrains Mono（Ubuntu 上是 `fonts-inter`、`fonts-noto-cjk`、`fonts-jetbrains-mono`）。本机没有就用系统字体，分页会和网站上的略有出入。这几种里都没有的字由系统挑字体，现在只有 12-13 复盘图例里的叉号（U+2715），Ubuntu 上落在 DejaVu Sans。
+- 样式和脚本在 `web/`。网页认得哪些写法，见 [playbook/report.md](../playbook/report.md#网页认得的写法)。
+- 推到 `main` 以后，`.github/workflows/pages.yml` 会生成网页和全部 PDF，发布到 <https://thelucius7.github.io/Airplane-Mode/>。PR 上只生成不发布，用来查错。仓库设置里 Pages 的来源要选“GitHub Actions”，只用设一次。
+- 这个流程装 pandoc 和字体的安装包（94 MB）下过一次就留在 GitHub 的缓存里，以后不碰镜像站。没有缓存又碰上镜像站慢，它等几分钟就换 Ubuntu 的官方源重下。这一步出了问题，按日志里的那句话去看 `pages.yml` 里这一步的注释。
+- `tests/test_web.py` 里生成网页的测试要 pandoc，没装就跳过；上面这个流程装了 pandoc，会把它们跑一遍。
 
-```sh
-python3 "$REPO/tools/prepare_fonts.py" "$BUILD" --project "$PROJECT_ROOT"
-```
-
-脚本依次找编译目录、项目根目录和各场 `复盘/` 下的 `fonts/Kaiti.ttc`，也可以用 `--source` 代替 `--project` 指定本机的原件。只在 SHA-256 对得上时建立本地符号链接，找不到指定版本就返回非零，不覆盖已有文件。模板按文件加载字体，不会按系统字体名触发下载。字体不进仓库，也不要每场复制一份。凡是清理后要重新下载的东西（字体、语音模型、榜单快照）都留一份可复用的原件或本机缓存，别和编译日志一起清掉。没有挂载 Drive 的云端环境直接用 Fandol，并在报告里写明用的字体。
+凡是清理后要重新下载的东西（语音模型、榜单快照、`.cache/` 里装好的 KaTeX）都留一份可复用的原件或本机缓存，别和中间文件一起清掉。

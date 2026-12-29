@@ -73,34 +73,62 @@ class LedgerTests(unittest.TestCase):
             status = ledger.main(["--root", str(self.root), *argv])
         return status, log.getvalue()
 
-    def test_report_score_line(self):
+    def test_report_head_line(self):
         self.good()
         self.assertEqual(
-            self.run_tool("show", "2000-01-02-b", "--tex"), (0, "\\scoreline{2/5}{120}{0/2}{60}\n")
+            self.run_tool("show", "2000-01-02-b", "--head"),
+            (0, "2/5 · 罚时 120 · 首交通过 0/2 · 最长无通过 60 分钟\n"),
         )
         self.assertEqual(
-            self.run_tool("show", "2000-01-01-a", "--tex"), (0, "\\scoreline{2/4}{100}{1/2}{70}\n")
+            self.run_tool("show", "2000-01-01-a", "--head"),
+            (0, "2/4 · 罚时 100 · 首交通过 1/2 · 最长无通过 70 分钟\n"),
         )
         self.assertIn("逐条提交", self.run_tool("show")[1])
-        self.assertNotIn("\\scoreline", self.run_tool("show", "2000-01-02-b")[1])
-        self.assertNotEqual(self.run_tool("show", "--tex")[0], 0)
-        self.assertNotEqual(self.run_tool("show", "unknown", "--tex")[0], 0)
+        self.assertNotIn("最长无通过 60 分钟", self.run_tool("show", "2000-01-02-b")[1])
+        self.assertNotEqual(self.run_tool("show", "--head")[0], 0)
+        self.assertNotEqual(self.run_tool("show", "unknown", "--head")[0], 0)
 
     def test_report_unknown_and_no_ac(self):
         book = ledger.Ledger(self.root)
         c = book.contests[0]
         c["recorded"].update(first_try=None, longest_gap=None)
-        self.assertEqual(book.score_line(c), r"\scoreline{2/4}{100}{—}{—}")
+        self.assertEqual(book.score_head(c), "2/4 · 罚时 100 · 首交通过 — · 最长无通过 —")
         book.subs = [r for r in book.subs if r["结果"] != "AC"]
-        self.assertEqual(book.score_line(book.contests[1]), r"\scoreline{0/5}{0}{—}{全场未过}")
+        self.assertEqual(
+            book.score_head(book.contests[1]), "0/5 · 罚时 0 · 首交通过 — · 最长无通过 全场未过"
+        )
         c["problems"] = "数字以外的内容"
         with self.assertRaises(ValueError):
-            book.score_line(c)
+            book.score_head(c)
 
     def test_report_rejects_inconsistent_records(self):
-        status, out = self.run_tool("show", "2000-01-02-b", "--tex")
+        status, out = self.run_tool("show", "2000-01-02-b", "--head")
         self.assertNotEqual(status, 0)
-        self.assertNotIn("\\scoreline", out)
+        self.assertNotIn("罚时 90", out)
+
+    def test_pages_link_the_reports_in_each_folder(self):
+        self.good()
+        folder = self.root / "vp/2000-01-02-b"
+        folder.mkdir(parents=True)
+        (folder / "solutions.md").write_text("# 01-02 · 乙场 · 题解\n", encoding="utf-8")
+        (folder / "review.md").write_text("# 01-02 · 乙场 · VP 复盘\n", encoding="utf-8")
+        index = "<!-- ledger:begin results -->\n<!-- ledger:end results -->\n"
+        (self.root / "vp/README.md").write_text(index, encoding="utf-8")
+        self.assertEqual(self.run_tool("render")[0], 0)
+        page = (folder / "README.md").read_text(encoding="utf-8")
+        self.assertIn("这一场的复盘：[VP 复盘](review.md)、[题解](solutions.md)。", page)
+        self.assertIn("<!-- web:timeline -->", page)
+        other = (self.root / "vp/2000-01-01-a/README.md").read_text(encoding="utf-8")
+        self.assertIn("这一场还没有复盘。", other)
+        self.assertNotIn("web:timeline", other)  # 手填的场没有逐条提交，画不出时间线
+        links = "[事实页](vp/2000-01-02-b/README.md)、[VP 复盘](vp/2000-01-02-b/review.md)、[题解]"
+        self.assertIn(links, (self.root / "README.md").read_text(encoding="utf-8"))
+        index = (self.root / "vp/README.md").read_text(encoding="utf-8")
+        self.assertIn("[事实页](2000-01-02-b/README.md)、[VP 复盘](2000-01-02-b/review.md)", index)
+        self.assertIn("[事实页](2000-01-01-a/README.md) |", index)
+        self.assertEqual(self.run_tool("check")[0], 0)
+        (folder / "review.md").unlink()
+        self.assertIn("vp/README.md 不是最新的", self.run_tool("check")[1])
 
     def test_icpc_rules_and_groups(self):
         book = ledger.Ledger(self.root)
