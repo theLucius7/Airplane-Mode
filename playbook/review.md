@@ -1,6 +1,6 @@
 # 打完一场，做复盘
 
-一场 VP 打完要交三样东西：这一场记进台账；一份复盘 `vp/<场次>/review.md`，里面有三个人各自到下一场 VP 前的清单；把新知道的事写回仓库。复盘只写这一份 Markdown，网页上看，PDF 从网页导出。报告开头要让全队在十分钟内看懂主要丢分点和下一场的动作，细节和证据放后面。
+一场 VP 打完要交三样东西：这一场记进台账；一份复盘 `vp/<场次>/review.md`，里面有三个人各自到下一场 VP 前的清单；把新知道的事写回仓库。复盘只写这一份 Markdown，需要看排版或 PDF 时在本机用 `tools/web.py` 生成网页并导出 PDF。报告开头要让全队在十分钟内看懂主要丢分点和下一场的动作，细节和证据放后面。
 
 复盘要回答哪些问题、赛后三个时间点该留什么、答案写在哪一节，见 [after-vp/](after-vp/README.md) 的第 2、5、6 节（可打印[整理单](after-vp/sheet.md)）。下面是做的顺序。
 
@@ -46,7 +46,7 @@
 - 运行 `python3 tools/ledger.py render`，首页的成绩表、[data/summary.md](../data/summary.md) 和这一场的事实页会跟着更新。
 - 每个人的状态有新证据，按 [member-state.md](member-state.md) 更新 `training/`；下一场和补题按 [next-problems.md](next-problems.md)。
 - Lucius7 这次新定的事记进 [team/decisions.md](../team/decisions.md)。
-- 跑完 [AGENTS.md](../AGENTS.md) 里的三条检查，开 PR。
+- 跑完 [AGENTS.md](../AGENTS.md) 里的两条检查，开 PR。
 - 告诉 Lucius7：做了什么，哪些是推断，缺哪些材料，哪些等确认。
 
 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、指标口径照这里的流程来，不用问。

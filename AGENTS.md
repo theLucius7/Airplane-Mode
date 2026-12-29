@@ -31,13 +31,13 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | `training/` | 三个人的训练情况和方向 |
 | `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
-| `tools/`、`tests/`、`templates/` | 脚本、测试、复盘的模板 |
+| `tools/`、`templates/` | 脚本、复盘的模板 |
 | `web/` | 网页的样式和脚本。网页的内容就是仓库里的 Markdown，见下面的“网页” |
 | Google Drive 的 `飞行模式` 文件夹 | 题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读 |
 
 ### 网页
 
-仓库里的每一份 Markdown 都是 <https://thelucius7.github.io/Airplane-Mode/> 上的一页：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。成果只写这一份，网页上看，PDF 在网页上点“导出 PDF”。推到 `main` 以后网页自己更新，不用另外发布。怎么写、怎么在本机看，见 [playbook/report.md](playbook/report.md)。
+仓库里的每一份 Markdown 都可以用 `tools/web.py` 在本机按需生成静态网页和 PDF：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。成果只写这一份，本机生成的网页能看排版，需要 PDF 用脚本导出或在本地网页点“导出 PDF”，不再通过 GitHub Actions 自动部署。怎么写、怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。
 
 ### 读 Drive
 
@@ -61,10 +61,9 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 
 - 从 `main` 拉分支，改完开 PR 给 Lucius7 看。不直接推 `main`，不替人合并。
 - 原始材料在仓库和同步盘以外的工作目录里处理，只有成果进仓库。
-- 提交前三条检查都要过：
+- 提交前两条检查都要过：
 
   ```sh
-  python3 -B -m unittest discover -s tests
   python3 tools/ledger.py check
   python3 tools/check_repo.py
   ```

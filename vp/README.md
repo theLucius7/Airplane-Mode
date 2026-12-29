@@ -1,6 +1,6 @@
 # 各场 VP
 
-飞行模式每场 VP 的成绩和复盘。每场一个目录：事实页 `README.md` 由台账生成，复盘是 `review.md`。复盘只有这一份 Markdown，在 [网页](https://thelucius7.github.io/Airplane-Mode/vp/) 上看，要 PDF 就在那一页点“导出 PDF”。
+飞行模式每场 VP 的成绩和复盘。每场一个目录：事实页 `README.md` 由台账生成，复盘是 `review.md`。复盘只有这一份 Markdown，在 GitHub 上直接看，或用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机生成网页看排版并导出 PDF。
 
 <!-- web:trend -->
 

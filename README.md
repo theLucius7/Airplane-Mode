@@ -6,7 +6,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 仓库里的守则、码风和数字都是我们自己的，不是通用模板。想拿去用，自己改。
 
-**网页：<https://thelucius7.github.io/Airplane-Mode/>**。历次 VP 的结果和队伍记下来的东西都在上面，每一页都能导出 PDF。
+**网页与 PDF**：需要排好版的网页或 PDF 时，用 [tools/web.py](tools/README.md#网页和-pdf) 在本机按需生成（不再通过 GitHub Actions 自动部署），每一页都能导出 PDF。
 
 <!-- web:tiles -->
 
@@ -59,7 +59,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 ## 成果怎么看
 
-每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 Markdown：在 GitHub 上直接看，或者在网页上看排好版的；要 PDF，在网页那一页点“导出 PDF”，文件名带日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
+每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 Markdown：在 GitHub 上直接看，或者用 [tools/web.py](tools/README.md#网页和-pdf) 在本机生成网页看排好版的；要 PDF，用脚本导出或在本地网页点“导出 PDF”，文件名带日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
 一场 VP 打完要留下什么、学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题、赛后三个时间点的做法、打过的六场各一张学习单，以及一张双面打印的[整理单](playbook/after-vp/sheet.md)。
 
@@ -91,8 +91,8 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
 | [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查、生成网页 |
 | `web/` | 网页的样式和脚本。内容就是上面这些目录里的 Markdown |
-| `templates/`、`tests/` | 复盘的模板、脚本的测试 |
+| `templates/` | 复盘的模板 |
 
 ## 不在这里的东西
 
-录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，发布前还要在网页上逐页看。
+录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，需要看排版或导出 PDF 时在本机生成网页再逐页核对。
