@@ -119,10 +119,11 @@ class CheckTests(unittest.TestCase):
 
     def test_markdown_links(self):
         self.put("a/b.md", "[好](../README.md) [锚](../README.md#x) [目录](../data/)\n```\n[代码里的](nowhere.md)\n```\n")
-        self.put("a/c.md", "[没了](gone.md) [出界](../../etc/passwd) [等合并](../training/README.md)\n")
+        self.put("a/c.md", "[没了](gone.md) [出界](../../etc/passwd) [目录没了](../training/)\n")
         names, errors, notes = check.scan(self.root)
-        self.assertEqual(errors, ["a/c.md：链接指向不存在的文件：gone.md", "a/c.md：链接指到了仓库外面：../../etc/passwd"])
-        self.assertEqual(notes, ["a/c.md：链接的 training/README.md 还没合并进来"])
+        self.assertEqual(errors, ["a/c.md：链接指向不存在的文件：gone.md", "a/c.md：链接指到了仓库外面：../../etc/passwd",
+                                  "a/c.md：链接指向不存在的文件：../training/"])
+        self.assertEqual(notes, [])
 
     def test_size_limit(self):
         with patch.object(check, "LIMIT", 200):          # 夹在样例文件和下面这个文件之间

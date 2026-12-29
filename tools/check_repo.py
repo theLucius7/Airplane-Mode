@@ -41,8 +41,6 @@ CODE_DIRS = {"参考代码", "对拍"}
 PDF_HOMES = ("vp", "training", "playbook")
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 VERDICTS = "AC|WA|TLE|MLE|RE|CE|PE|ILE"
-# 另外几条分支正在提交的文件。合并前链接到它们不算错，只提示。
-PENDING = {"vp/README.md", "training/README.md", "playbook/after-vp.md"}
 
 HEX40 = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{40}(?![0-9A-Fa-f])")
 DRIVE_ID = re.compile(
@@ -183,11 +181,7 @@ def check_links(root, name, text, names):
         except ValueError:
             yield "error", f"链接指到了仓库外面：{target}"
             continue
-        if path.exists() or rel in names:
-            continue
-        if rel in PENDING or rel.rstrip("/") + "/README.md" in PENDING:
-            yield "note", f"链接的 {rel} 还没合并进来"
-        else:
+        if not path.exists() and rel not in names:
             yield "error", f"链接指向不存在的文件：{target}"
 
 
