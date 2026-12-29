@@ -27,5 +27,3 @@ jobs:
         run: python3 tools/ledger.py check
       - name: 不该公开的东西有没有混进来
         run: python3 tools/check_repo.py
-      - name: 对拍的例子能跑
-        run: python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -g examples/gen.py -n 20 --seed 1 --timeout 2

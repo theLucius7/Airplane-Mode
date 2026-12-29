@@ -25,7 +25,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 
 | 位置 | 放什么 |
 |---|---|
-| [data/](data/README.md) | Agent 怎么处理材料，以及能公开的成绩、逐发归属和补题台账。数字只在这里改 |
+| [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。数字只在这里改 |
 | `vp/<场次>/` | 每场的成果：复盘 `review.md` 和事实页。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向 |
@@ -41,7 +41,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 
 ### 读 Drive
 
-查历史先读仓库。需要查原件时，按 [data/README.md](data/README.md) 处理。用连着的 Google Drive 或本机同步盘找 `飞行模式`，按[材料目录](playbook/materials.md)定位场次。先用 Lucius7 整理的对话和已有时间线，缺证据再查对应时段的录屏。整理稿也留在 Drive。
+查历史先读仓库。需要查原件时，用连着的 Google Drive 或本机同步盘找 `飞行模式`，按[材料目录与处理规则](playbook/materials.md)定位场次并处理。先用 Lucius7 整理的对话和已有时间线，缺证据再查对应时段的录屏。整理稿也留在 Drive。
 
 找不到，或者同名的不止一个，就问 Lucius7。没有连 Drive 时直说，只做仓库里的材料够做的部分。
 
