@@ -4,8 +4,10 @@ import contextlib
 import csv
 import io
 import json
+import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -233,6 +235,43 @@ class HelperTests(Tree):
         self.assertIn('href="https://example.org/other"', got)
         self.assertEqual(got.count("<details open>"), 2)
         self.assertNotIn("<details>", got)
+
+
+@unittest.skipUnless(shutil.which("git"), "没有装 git")
+class DateTests(Tree):
+    """“更新于”按北京时间算，不看提交里记的是哪个时区。"""
+
+    def git(self, *args, when=None):
+        cmd = ["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        cmd += ["-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args]
+        env = {**os.environ, "GIT_AUTHOR_DATE": when, "GIT_COMMITTER_DATE": when} if when else None
+        subprocess.run(cmd, check=True, capture_output=True, env=env)
+
+    def commit(self, when, name):
+        self.git("add", "--", name)
+        self.git("commit", "-q", "-m", "x", when=when)
+
+    def test_the_day_is_the_one_in_beijing(self):
+        self.git("init", "-q")
+        self.commit("2000-01-01T12:00:00+0800", "README.md")
+        self.commit("2000-01-02T18:07:00+0000", "team/rules.md")  # 北京时间 3 日 02:07
+        self.commit("2000-01-05T07:30:00+0800", "vp/README.md")  # 这时 UTC 还是 4 日
+        self.commit("2000-01-06T20:00:00-0800", "vp/2000-01-02-b/README.md")  # 北京时间 7 日 12:00
+        self.put("README.md", HOME + "\n又改了一次。\n")
+        self.commit("2000-01-08T16:30:00+0000", "README.md")  # 北京时间 9 日 00:30
+        site = self.site()
+        site.dates()
+        days = {name: page.updated for name, page in site.pages.items()}
+        self.assertEqual(days["team/rules.md"], "2000-01-03")
+        self.assertEqual(days["vp/README.md"], "2000-01-05")
+        self.assertEqual(days["vp/2000-01-02-b/README.md"], "2000-01-07")
+        self.assertEqual(days["README.md"], "2000-01-09")  # 改过两次，取后一次
+        self.assertEqual(days["vp/2000-01-02-b/review.md"], "")  # 没提交过的页不写日期
+
+    def test_no_dates_outside_a_repository(self):
+        site = self.site()
+        site.dates()
+        self.assertEqual({page.updated for page in site.pages.values()}, {""})
 
 
 @unittest.skipUnless(shutil.which("pandoc"), "没有装 pandoc")

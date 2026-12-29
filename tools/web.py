@@ -49,6 +49,7 @@ ALERTS = {"NOTE": "说明", "TIP": "做法", "IMPORTANT": "要点", "WARNING": "
 READER = "gfm+tex_math_dollars+east_asian_line_breaks-emoji"
 FIGURE_ZOOM = 1.25  # 图里的字在纸上是小字，放到屏幕上放大这么多
 WIDE_FIGURE = 480  # 比这宽的图，在手机上不缩小，横着滑动看
+ZONE = datetime.timezone(datetime.timedelta(hours=8))  # 页面上的“更新于”按北京时间算
 KATEX_JS = r"""
 const katex = require(process.argv[1]);
 const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
@@ -764,10 +765,13 @@ class Site:
 """
 
     def dates(self):
-        """每一页最后一次改动的日期，从 git 里取。取不到就不写。"""
+        """每一页最后一次改动的日期，从 git 里取。取不到就不写。
+
+        提交里记的时区各不相同，云端做的提交记的是 UTC。所以只取提交的时刻，自己换成北京时间的日期。
+        """
         try:
             out = subprocess.run(
-                ["git", "-C", str(self.root), "log", "--format=%x00%cs", "--name-only", "-z"],
+                ["git", "-C", str(self.root), "log", "--format=%x00%ct", "--name-only", "-z"],
                 capture_output=True,
                 check=True,
             ).stdout.decode("utf-8")
@@ -776,8 +780,8 @@ class Site:
         day = ""
         for token in out.split("\0"):
             token = token.strip("\n")
-            if re.fullmatch(r"\d{4}-\d\d-\d\d", token):
-                day = token
+            if re.fullmatch(r"\d{9,}", token):
+                day = datetime.datetime.fromtimestamp(int(token), ZONE).date().isoformat()
             elif token in self.pages and not self.pages[token].updated:
                 self.pages[token].updated = day
 
