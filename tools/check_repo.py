@@ -3,7 +3,8 @@
 
 查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
 录屏、音频、字体、模型、压缩包；提交源码、字幕和整理稿；data/ 下的表和 vp/ 下的命名；
-PDF 里的链接；Markdown 的相对链接；文件大小。查不到 PDF 正文和图片里的字。
+PDF 和 LaTeX 源文件（成果只留 Markdown）；矢量图里嵌的位图、脚本和外链；
+Markdown 的相对链接；文件大小。查不到图片里的字。
 """
 
 import argparse
@@ -12,7 +13,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 20 * 1024 * 1024
@@ -38,8 +38,13 @@ BANNED = {
 }
 SOURCE = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".py", ".java", ".rs", ".go", ".kt"}
 CODE_DIRS = {"参考代码", "对拍"}
-PDF_HOMES = ("vp", "training", "playbook")
+# 成果只留一种格式：Markdown。PDF 从网页导出，不放进来，也不再排 LaTeX。
+TYPESET = {".pdf", ".tex", ".sty", ".cls"}
+PICTURE_HOMES = ("vp", "training", "playbook")
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+SVG_EMBED = re.compile(
+    r"<\s*(?:image|script|foreignObject)\b|\b(?:href|src)\s*=\s*[\"'](?!#)", re.I
+)
 VERDICTS = "AC|WA|TLE|MLE|RE|CE|PE|ILE"
 
 HEX40 = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{40}(?![0-9A-Fa-f])")
@@ -69,6 +74,7 @@ EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-
 EMAIL_OK = re.compile(r"noreply|@example\.|^git@github\.com$")
 LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 FENCE = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.S | re.M)
+INLINE = re.compile(r"`[^`\n]*`")
 
 
 def tracked(root):
@@ -128,11 +134,9 @@ def check_name(name, ids):
             yield f"vp/{parts[1]} 不是台账里的场次，先在 data/contests.json 登记"
         if suffix in SOURCE and not CODE_DIRS & set(parts[2:-1]):
             yield "vp/ 下的代码只放在 参考代码/ 或 对拍/ 里"
-        if suffix == ".pdf" and not stem.startswith(parts[1][:10] + "_"):
-            yield f"PDF 的文件名要以这一场的日期开头：{parts[1][:10]}_…"
-    if suffix == ".pdf" and (parts[0] not in PDF_HOMES or len(parts) < 2):
-        yield "PDF 只放在 vp/、training/ 或 playbook/ 下"
-    if suffix in IMAGES and (parts[0] not in PDF_HOMES or len(parts) < 2):
+    if suffix in TYPESET:
+        yield "成果只留 Markdown：PDF 从网页导出，PDF 和 LaTeX 源文件不进仓库"
+    if suffix in IMAGES | {".svg"} and (parts[0] not in PICTURE_HOMES or len(parts) < 2):
         yield "图片只放在 vp/、training/ 或 playbook/ 下"
 
 
@@ -158,20 +162,14 @@ def check_text(text):
             break
 
 
-def check_pdf(data):
-    chunks = [data]
-    for m in re.finditer(rb"stream\r?\n(.*?)endstream", data, re.S):
-        try:
-            chunks.append(zlib.decompressobj().decompress(m.group(1)))
-        except zlib.error:
-            pass
-    if any(b"drive.google.com" in c or b"docs.google.com" in c for c in chunks):
-        yield "PDF 里有指向 Drive 或 Google 文档的链接"
+def check_svg(text):
+    if SVG_EMBED.search(text):
+        yield "SVG 里嵌了位图、脚本或外链：图只收自己画的矢量图"
 
 
 def check_links(root, name, text, names):
     here = (root / name).parent
-    for target in LINK.findall(FENCE.sub("", text)):
+    for target in LINK.findall(INLINE.sub("", FENCE.sub("", text))):
         target = target.split("#", 1)[0].split("?", 1)[0]
         if not target or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             continue
@@ -199,9 +197,10 @@ def scan(root):
                 f"{size // (1024 * 1024)} MB，单个文件不超过 {LIMIT // (1024 * 1024)} MB"
             )
         data = path.read_bytes() if size <= 4 * LIMIT else b""
-        if name.lower().endswith(".pdf"):
-            problems += check_pdf(data)
-        elif Path(name).suffix.lower() in IMAGES:
+        suffix = Path(name).suffix.lower()
+        if suffix in TYPESET and suffix != ".tex":
+            pass  # 文件名那一条已经拦下了，里面不用再看
+        elif suffix in IMAGES:
             # 图片里的字查不了，只提醒一句。录屏截图和原件一样不公开。
             notes.append(f"{name}：图片，公开前确认不是录屏截图，里面没有姓名和聊天内容")
         else:
@@ -209,10 +208,12 @@ def scan(root):
                 text = data.decode("utf-8")
             except UnicodeDecodeError:
                 text = None
-                if not any(Path(name).suffix.lower() in group for group in BANNED.values()):
-                    problems.append("不是文本，也不是 PDF：二进制文件不进仓库")
+                if not any(suffix in group for group in BANNED.values()):
+                    problems.append("不是文本：二进制文件不进仓库")
             if text is not None:
                 problems += check_text(text)
+                if suffix == ".svg":
+                    problems += check_svg(text)
                 if name.lower().endswith(".md"):
                     for level, message in check_links(root, name, text, known):
                         (problems if level == "error" else notes).append(

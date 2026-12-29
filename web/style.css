@@ -573,6 +573,27 @@ p > img:only-child {
   white-space: nowrap;
 }
 
+/* 打印出来手填的表：格子留出写字的地方，勾选项排成几列 */
+.sheet table {
+  width: 100%;
+}
+
+.sheet td {
+  height: 2.6em;
+}
+
+.sheet ul.task-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5em 2em;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet ul.task-list li {
+  margin: 0;
+}
+
 :root:where([data-theme="dark"]) article img[src$=".svg"] {
   padding: 10px;
   border-radius: 10px;

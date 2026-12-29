@@ -26,13 +26,18 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | 位置 | 放什么 |
 |---|---|
 | [data/](data/README.md) | Agent 怎么处理材料，以及能公开的成绩、逐发归属和补题台账。数字只在这里改 |
-| `vp/<场次>/` | 每场的成果：复盘 PDF、短复盘、事实页 |
+| `vp/<场次>/` | 每场的成果：复盘 `review.md` 和事实页。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向 |
 | `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
-| `tools/`、`tests/`、`templates/` | 脚本、测试、复盘和排版的模板 |
+| `tools/`、`tests/`、`templates/` | 脚本、测试、复盘的模板 |
+| `web/` | 网页的样式和脚本。网页的内容就是仓库里的 Markdown，见下面的“网页” |
 | Google Drive 的 `飞行模式` 文件夹 | 题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读 |
+
+### 网页
+
+仓库里的每一份 Markdown 都是 <https://thelucius7.github.io/Airplane-Mode/> 上的一页：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。成果只写这一份，网页上看，PDF 在网页上点“导出 PDF”。推到 `main` 以后网页自己更新，不用另外发布。怎么写、怎么在本机看，见 [playbook/report.md](playbook/report.md)。
 
 ### 读 Drive
 
@@ -49,6 +54,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 - **结论跟着证据走。**能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。**没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
 - **数字只有一个来源。**成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
+- **成果只有一份。**复盘和各页只写 Markdown，在 GitHub 和网页上看，PDF 从网页导出。仓库里不放 PDF，也不放 LaTeX 源文件。
 - **不另立规则和计划。**守则只有 [team/rules.md](team/rules.md) 一份，改它要三个人都同意。你可以提建议。
 
 ## 怎么干活
@@ -63,6 +69,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
   python3 tools/check_repo.py
   ```
 
+- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接和排不出来的公式。
 - 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、口径照流程来，不用问。
 - 工具的用法和环境见 [tools/README.md](tools/README.md)。
 
