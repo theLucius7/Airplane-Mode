@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 """飞行模式的网页。
 
-仓库里的 Markdown 是唯一的底稿。build 把它们生成一个静态网站，pdf 再用浏览器把每一页
-导出成 PDF，文件名写清是哪一场、什么内容。两步都不改仓库里的文件，结果写在 _site/ 里。
+底稿有两种：复盘、题解这类成果是 tex，说明、流程、台账是 Markdown。build 把它们生成一个
+静态网站。pdf 给每一页出一份 PDF：tex 用 XeLaTeX 编译，Markdown 用浏览器打印，文件名写清
+是哪一场、什么内容。成果的页面上能在正文、PDF 和 tex 源文件之间切换。
+两步都不改仓库里的文件，结果写在 _site/ 里，编译用的临时文件在 .cache/web/ 里。
 
 build 需要 pandoc。装了 node 和 npm 时公式用 KaTeX 排，否则交给浏览器自带的 MathML。
-pdf 需要 Chrome 或 Chromium。
+pdf 需要 Chrome 或 Chromium；有 tex 的页面还需要 XeLaTeX。
 """
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -21,10 +24,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from urllib.parse import quote, unquote, urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger
+import texdoc
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/theLucius7/Airplane-Mode"
@@ -50,6 +55,7 @@ READER = "gfm+tex_math_dollars+east_asian_line_breaks-emoji"
 FIGURE_ZOOM = 1.25  # 图里的字在纸上是小字，放到屏幕上放大这么多
 WIDE_FIGURE = 480  # 比这宽的图，在手机上不缩小，横着滑动看
 ZONE = datetime.timezone(datetime.timedelta(hours=8))  # 页面上的“更新于”按北京时间算
+VIEWS = {"pdf": "PDF", "tex": "tex"}  # 成果除了正文还能怎么看：网址里的 # 后面写什么 → 按钮上的字
 KATEX_JS = r"""
 const katex = require(process.argv[1]);
 const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
@@ -99,9 +105,9 @@ def tracked(root):
 
 
 def out_path(src):
-    """Markdown 的路径换成网页的路径。README.md 是那个目录的首页。"""
+    """底稿的路径换成网页的路径。README.md 是那个目录的首页。"""
     folder, name = posixpath.split(src)
-    name = "index.html" if name == "README.md" else name[:-3] + ".html"
+    name = "index.html" if name == "README.md" else posixpath.splitext(name)[0] + ".html"
     return posixpath.join(folder, name)
 
 
@@ -357,8 +363,10 @@ def tiles(book):
 class Page:
     def __init__(self, src):
         self.src, self.out = src, out_path(src)
+        self.tex = src.endswith(".tex")
         self.title, self.short, self.intro = "", "", ""
         self.doc, self.heads, self.links, self.math = None, [], [], False
+        self.text, self.hrefs = "", {}  # tex 的原文，和它里面每个链接在网站上的位置
         self.ids, self.targets = set(), []
         self.html, self.updated = "", ""
 
@@ -372,13 +380,30 @@ class Site:
         self.root, self.url, self.pretty, self.math = Path(root), url, pretty, math
         self.names = tracked(self.root)
         self.files = set(self.names)
-        self.pages = {n: Page(n) for n in self.names if n.endswith(".md") and n not in SKIP}
+        self.pages = {n: Page(n) for n in self.names if self.is_page(n)}
         self.problems, self.reported, self.assets, self.katex = [], set(), set(), None
+        self.drawn = {}  # 由 tex 画出来的图：网站里的路径 → 编译好的 SVG
+        taken = {}
+        for page in self.pages.values():
+            if page.out in taken:
+                self.problems.append(f"{page.src}：和 {taken[page.out]} 会生成同一页，只留一份")
+            taken[page.out] = page.src
         try:
             self.book = ledger.Ledger(self.root)
             self.contests = {c["id"]: c for c in self.book.contests}
         except (OSError, ValueError, KeyError):
             self.book, self.contests = None, {}
+
+    def is_page(self, name):
+        """Markdown 都是页面。tex 只有能单独编译的成果才是，图和被读进去的片段不是。"""
+        if name.endswith(".md"):
+            return name not in SKIP
+        if not name.endswith(".tex"):
+            return False
+        try:
+            return texdoc.is_document((self.root / name).read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            return False
 
     # ----- 链接 -----
 
@@ -391,7 +416,7 @@ class Site:
         return quote(rel + "/" if folder else rel) + frag
 
     def link(self, page, target):
-        """Markdown 里的链接换成网页上的地址。指到仓库里别的文件的，换成 GitHub 上的地址。"""
+        """底稿里的链接换成网页上的地址。指到仓库里别的文件的，换成 GitHub 上的地址。"""
         if not target or target.startswith("#") or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             return target
         path, _, frag = target.partition("#")
@@ -410,7 +435,7 @@ class Site:
             if index in self.pages:
                 return self.href(page, self.pages[index].out, frag)
             return f"{REPO}/tree/main/{quote(rel)}"
-        if rel in self.files:
+        if rel in self.files or rel in self.drawn:
             if posixpath.splitext(rel)[1].lower() in PICTURES:
                 self.assets.add(rel)
                 return self.href(page, rel)
@@ -419,18 +444,41 @@ class Site:
         self.reported.add((page.src, unquote(target)))
         return target
 
+    def site_path(self, page, target):
+        """这一页上的一个链接落在网站的哪里，从网站的根算起。站外的地址原样返回。给 PDF 里的链接用。"""
+        href = self.link(page, target)
+        if not href or href.startswith("#") or re.match(r"[a-z][a-z0-9+.-]*:", href, re.I):
+            return href
+        return urljoin("/" + page.out, href)[1:]
+
     # ----- 读 -----
 
     def parse(self, page):
         text = (self.root / page.src).read_text(encoding="utf-8")
-        page.doc = json.loads(pandoc(["-f", READER, "-t", "json"], text))
+        if page.tex:
+            try:
+                page.title, page.doc, problems = texdoc.read(text, reserved=VIEWS)
+            except texdoc.TexError as err:
+                raise BuildError(f"{page.src}：{err}")
+            self.problems += [f"{page.src}：{p}" for p in problems]
+            page.text = text
+            page.links = [
+                posixpath.normpath(posixpath.join(posixpath.dirname(page.src), m))
+                for m in texdoc.links(text)
+            ]
+        else:
+            page.doc = json.loads(pandoc(["-f", READER, "-t", "json"], text))
+            page.links = [
+                posixpath.normpath(posixpath.join(posixpath.dirname(page.src), m))
+                for m in re.findall(r"\]\(\s*<?([^)\s>#]+\.(?:md|tex))", text)
+            ]
         blocks = page.doc["blocks"]
         for i, b in enumerate(blocks):
-            if b["t"] == "Header" and b["c"][0] == 1:
+            if b["t"] == "Header" and b["c"][0] == 1 and not page.tex:
                 page.title = plain(b["c"][2]).strip()
                 del blocks[i]
                 break
-        page.title = page.title or posixpath.basename(page.src)[:-3]
+        page.title = page.title or posixpath.splitext(posixpath.basename(page.src))[0]
         page.short = tail(page.title)
         for b in blocks:
             if b["t"] == "Para":
@@ -438,11 +486,32 @@ class Site:
                 break
         return page
 
+    def picture(self, page, name):
+        """tex 里的 \\includegraphics{fig-x} 没写扩展名。找到那张图；图是 tex 画的就先编译出来。"""
+        if posixpath.splitext(name)[1].lower() in PICTURES or re.match(
+            r"[a-z][a-z0-9+.-]*:", name, re.I
+        ):
+            return name
+        rel = posixpath.normpath(posixpath.join(posixpath.dirname(page.src), name))
+        for ext in sorted(PICTURES):
+            if rel + ext in self.files:
+                return name + ext
+        if rel + ".tex" in self.files:
+            try:
+                self.drawn[rel + ".svg"] = draw(self.root, rel + ".tex")[1]
+            except texdoc.TexError as err:
+                self.problems.append(f"{rel}.tex：{err}")
+            return name + ".svg"
+        self.problems.append(f"{page.src}：找不到图 {name}（要有 {name}.svg 或 {name}.tex）")
+        self.reported.add((page.src, name))
+        return name
+
     def size(self, page, target):
         """矢量图按它自己的尺寸定宽高：比印在纸上放大一些，窄屏上跟着缩。"""
         if not target.lower().endswith(".svg") or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             return []
-        path = self.root / posixpath.normpath(posixpath.join(posixpath.dirname(page.src), target))
+        rel = posixpath.normpath(posixpath.join(posixpath.dirname(page.src), target))
+        path = self.drawn.get(rel) or self.root / rel
         try:
             with open(path, encoding="utf-8", errors="replace") as f:
                 head = f.read(2000)
@@ -496,6 +565,8 @@ class Site:
             kind, c = el["t"], el.get("c")
             if kind in ("Link", "Image"):
                 if kind == "Image":
+                    if page.tex:
+                        c[2][0] = self.picture(page, c[2][0])
                     size = self.size(page, c[2][0])
                     c[0][2] = size + c[0][2]
                     if size and int(size[0][1]) > WIDE_FIGURE:
@@ -525,6 +596,8 @@ class Site:
             return None
 
         walk(page.doc["blocks"], visit)
+        if page.tex:
+            page.hrefs = {t: self.site_path(page, t) for t in texdoc.hrefs(page.text)}
         return formulas
 
     # ----- 公式 -----
@@ -579,6 +652,8 @@ class Site:
             "</table>", "</table></div>"
         )
         page.ids = set(html.unescape(x) for x in re.findall(r'\bid="([^"]+)"', body))
+        if page.tex:
+            page.ids |= set(VIEWS)
         page.targets = [html.unescape(x) for x in re.findall(r'\b(?:href|src)="([^"]*)"', body)]
         page.html = self.frame(page, body)
 
@@ -725,6 +800,32 @@ class Site:
         )
         source = f"{REPO}/blob/main/{quote(page.src)}"
         home_href = self.href(page, "index.html")
+        name = esc(self.pdf_name(page)[:-4], quote=True)
+        marks = ""
+        if page.tex:
+            # 三种看法靠网址里的 #pdf、#tex 切换：这两个记号排在最前面，样式表照着它们显示
+            marks = "".join(f'<span class="at" id="{v}"></span>' for v in VIEWS)
+            tabs = "".join(
+                f'<a href="#{v}" data-view="{v or "text"}">{label}</a>'
+                for v, label in [("", "正文"), *VIEWS.items()]
+            )
+            meta = f'<span class="views" role="group" aria-label="换一种看法">{tabs}</span>'
+            file = quote(posixpath.basename(page.src))
+            body = f"""<div class="pane pane-text">
+{body}
+</div>
+<section class="pane pane-pdf" aria-label="PDF">
+<!--pdf--><p class="pane-note">这一页的 PDF 还没有编译。运行 <code>python3 tools/web.py pdf</code>，它用 XeLaTeX 从同一份 tex 排出来。</p><!--/pdf-->
+</section>
+<section class="pane pane-tex" aria-label="tex 源文件">
+<p class="pane-bar"><a class="btn" href="{file}" download>下载 tex</a><a class="btn quiet" href="{source}">在 GitHub 上看</a><span>正文和 PDF 都从这一份排出来，版式在 <a href="{REPO}/blob/main/tex/{texdoc.CLASS}.cls">tex/{texdoc.CLASS}.cls</a></span></p>
+<pre class="tex-source"><code>{esc(page.text)}</code></pre>
+</section>"""
+        else:
+            meta = (
+                f'<!--pdf--><button class="btn" type="button" data-print="{name}">导出 PDF</button>'
+                f'<!--/pdf--><a class="btn quiet" href="{source}">看源文件</a>'
+            )
         return f"""<!doctype html>
 <html lang="zh-CN">
 <head>
@@ -748,10 +849,10 @@ class Site:
 <main id="main">
 {f'<details class="menu"><summary>本栏目的页面</summary>{side}</details>' if side else ''}
 <article>
-<header class="head">
+{marks}<header class="head">
 {f'<p class="crumbs">{crumbs}</p>' if crumbs else ''}
 <h1>{esc(page.title)}</h1>
-<p class="meta"><!--pdf--><button class="btn" type="button" data-print="{esc(self.pdf_name(page)[:-4], quote=True)}">导出 PDF</button><!--/pdf--><a class="btn quiet" href="{source}">看源文件</a>{f'<span>{esc(stamp)}</span>' if stamp else ''}</p>
+<p class="meta">{meta}{f'<span class="stamp">{esc(stamp)}</span>' if stamp else ''}</p>
 </header>
 {body}
 </article>
@@ -801,13 +902,6 @@ class Site:
             jobs = []
             for page in pages:
                 jobs += [(page, el) for el in self.transform(page)]
-                page.links = [
-                    posixpath.normpath(posixpath.join(posixpath.dirname(page.src), m))
-                    for m in re.findall(
-                        r"\]\(\s*<?([^)\s>#]+\.md)",
-                        (self.root / page.src).read_text(encoding="utf-8"),
-                    )
-                ]
             self.typeset(jobs)
             self.dates()
             list(pool.map(self.render, pages))
@@ -821,7 +915,10 @@ class Site:
         for name in sorted(self.assets):
             target = out / name
             target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(self.root / name, target)
+            shutil.copyfile(self.drawn.get(name) or self.root / name, target)
+        for page in pages:
+            if page.tex:  # tex 原样放一份，页面上能下载
+                shutil.copyfile(self.root / page.src, out / page.src)
         shutil.copytree(self.root / "web", out / "assets")
         if self.katex:
             (out / "assets/katex/fonts").mkdir(parents=True)
@@ -832,7 +929,8 @@ class Site:
         (out / "pages.json").write_text(
             json.dumps(
                 [
-                    {"html": p.out, "pdf": self.pdf_name(p), "title": p.title}
+                    {"html": p.out, "pdf": self.pdf_name(p), "title": p.title, "src": p.src}
+                    | ({"links": p.hrefs} if p.tex else {})
                     for p in sorted(pages, key=lambda p: p.out)
                 ],
                 ensure_ascii=False,
@@ -900,6 +998,39 @@ def tidy_table(c):
 # ---------- 导出 PDF ----------
 
 
+def cached(root, kind, *parts):
+    """按内容起名的工作目录。内容没变，上次编译的结果就还能用。"""
+    digest = hashlib.sha256()
+    for part in parts:
+        digest.update(part if isinstance(part, bytes) else str(part).encode("utf-8"))
+        digest.update(b"\0")
+    return Path(root) / ".cache/web" / kind / digest.hexdigest()[:20]
+
+
+def style(root):
+    """版式文件的内容。它一改，所有的 PDF 都要重编。"""
+    try:
+        return (Path(root) / "tex" / f"{texdoc.CLASS}.cls").read_bytes()
+    except OSError:
+        return b""
+
+
+def draw(root, src):
+    """编译一张 tex 画的图。返回 (PDF, SVG)：PDF 放进成果的 PDF，SVG 放到网页上。"""
+    root = Path(root)
+    text = (root / src).read_text(encoding="utf-8")
+    work = cached(root, "fig", text, style(root))
+    pdf, svg = work / "main.pdf", work / "main.svg"
+    if not (pdf.exists() and svg.exists()):
+        shutil.rmtree(work, ignore_errors=True)
+        folder = root / posixpath.dirname(src)
+        made, problems = texdoc.compile(text, work, inputs=[root / "tex", folder], runs=2)
+        if not made or problems:
+            raise texdoc.TexError("；".join(problems) or "没有编译出来")
+        texdoc.pdf_to_svg(made, svg)
+    return pdf, svg
+
+
 def browser():
     """找一个能无界面打印的 Chrome 或 Chromium。"""
     names = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]
@@ -930,8 +1061,82 @@ def print_copy(text, page_url):
     return re.sub(r'(<a\b[^>]*?\s)href="([^"]*)"', absolute, text)
 
 
-def export(out, url=URL, only=None, jobs=4):
-    """把 _site/ 里的每一页打印成 PDF，放在网页旁边，再把页面上的按钮换成下载链接。"""
+FIGURES = threading.Lock()
+
+
+def typeset(root, out, p, url, chrome, no_sandbox, notes):
+    """一份 tex 成果用 XeLaTeX 编成 PDF，放到网页旁边，再把页面上 PDF 那一栏填好。"""
+    root = Path(root)
+    folder = (root / p["src"]).parent
+    text = (root / p["src"]).read_text(encoding="utf-8")
+    base = url.rstrip("/") + "/"
+
+    def absolute(target):
+        to = p.get("links", {}).get(target, target)
+        if to and not to.startswith("#") and not re.match(r"[a-z][a-z0-9+.-]*:", to, re.I):
+            to = urljoin(base, to)
+        return quote(to, safe="%:/?#[]@!$&'()*+,;=-._~")
+
+    source = texdoc.relink(text, absolute)
+    figures = []  # (tex 里写的名字, 准备好的 PDF, 它的内容)
+    for name in dict.fromkeys(texdoc.pictures(text)):
+        ext = posixpath.splitext(name)[1].lower()
+        if ext == ".svg" or ext == ".tex":
+            return f"{p['src']}：\\includegraphics{{{name}}} 不写扩展名，网页用 SVG，PDF 用转好的那一份"
+        if ext:
+            continue  # 位图 XeLaTeX 自己放得进去
+        if (folder / f"{name}.svg").exists():
+            seed = (folder / f"{name}.svg").read_bytes()
+            made = cached(root, "fig", seed) / "main.pdf"
+            with FIGURES:  # 两份成果用同一张图时，只准备一次
+                if not made.exists():
+                    made.parent.mkdir(parents=True, exist_ok=True)
+                    texdoc.svg_to_pdf(folder / f"{name}.svg", made, chrome, sandbox=not no_sandbox)
+        elif (folder / f"{name}.tex").exists():
+            seed = (folder / f"{name}.tex").read_bytes()
+            with FIGURES:
+                made = draw(root, posixpath.join(posixpath.dirname(p["src"]), f"{name}.tex"))[0]
+        elif any((folder / f"{name}{e}").exists() for e in PICTURES):
+            continue
+        else:
+            return f"{p['src']}：找不到图 {name}"
+        figures.append((name, made, seed))
+    work = cached(root, "tex", source, style(root), *[seed for _, _, seed in figures])
+    if not (work / "done").exists():
+        shutil.rmtree(work, ignore_errors=True)
+        for name, made, _ in figures:
+            (work / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(made, work / f"{name}.pdf")
+        made, problems = texdoc.compile(source, work, inputs=[root / "tex", folder])
+        if not made or problems:
+            return f"{p['src']}：" + ("；".join(problems) or "没有编译出来")
+        (work / "done").write_text("", encoding="utf-8")
+    count, (over, worst) = texdoc.page_count(work), texdoc.overfull(work)
+    if over:
+        notes.append(f"{p['src']}：PDF 里有 {over} 处超出版心，最多 {worst:.0f}pt，打开看一眼")
+    page = out / p["html"]
+    shutil.copyfile(work / "main.pdf", page.with_name(p["pdf"]))
+    file = quote(p["pdf"])
+    viewer = (
+        f'<p class="pane-bar"><a class="btn" href="{file}" target="_blank" rel="noopener">'
+        f'在新标签页打开</a><a class="btn quiet" href="{file}" '
+        f'download="{esc(p["pdf"], quote=True)}">下载 PDF</a>'
+        f"<span>{count} 页，由同一份 tex 用 XeLaTeX 排版</span></p>"
+        f'<div class="pdf-frame" data-pdf="{file}" data-title="{esc(p["title"], quote=True)}">'
+        '<p class="pane-note">这个浏览器不在页面里显示 PDF，点上面的按钮打开。</p></div>'
+    )
+    text = page.read_text(encoding="utf-8")
+    text = re.sub(r"<!--pdf-->.*?<!--/pdf-->", lambda m: viewer, text, count=1, flags=re.S)
+    page.write_text(text, encoding="utf-8")
+    return None
+
+
+def export(out, url=URL, only=None, jobs=4, root=ROOT):
+    """给 _site/ 里的每一页出一份 PDF，放在网页旁边，再把页面上的按钮换成它。
+
+    tex 写的成果用 XeLaTeX 编译，Markdown 的页面用浏览器打印。
+    返回 (出了几份, 没出来的, 出来了但要看一眼的)。
+    """
     out = Path(out).resolve()
     chrome = browser()
     if not chrome:
@@ -942,8 +1147,14 @@ def export(out, url=URL, only=None, jobs=4):
     sandbox = (
         ["--no-sandbox"] if os.environ.get("CI") or getattr(os, "geteuid", lambda: 1)() == 0 else []
     )
+    notes = []
 
     def one(p):
+        if p.get("src", "").endswith(".tex"):
+            try:
+                return typeset(root, out, p, url, chrome, bool(sandbox), notes)
+            except (texdoc.TexError, OSError) as err:
+                return f"{p['src']}：{err}"
         source = out / p["html"]
         copy = source.with_name(source.name[:-5] + ".print.html")
         target = source.with_name(p["pdf"])
@@ -971,7 +1182,7 @@ def export(out, url=URL, only=None, jobs=4):
 
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         errors = [e for e in pool.map(one, pages) if e]
-    return len(pages) - len(errors), errors
+    return len(pages) - len(errors), errors, notes
 
 
 # ---------- 命令 ----------
@@ -992,10 +1203,12 @@ def cmd_build(args):
 
 
 def cmd_pdf(args):
-    done, errors = export(args.out, args.url, set(args.pages), args.jobs)
+    done, errors, notes = export(args.out, args.url, set(args.pages), args.jobs, args.root)
     for e in errors:
         print("✗", e)
-    print(f"已导出 {done} 份 PDF，和网页放在一起。")
+    for n in notes:
+        print("！", n)
+    print(f"已出 {done} 份 PDF，和网页放在一起。")
     return 1 if errors else 0
 
 
@@ -1005,14 +1218,16 @@ def main(argv=None):
     )
     parser.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="command", required=True)
-    build = sub.add_parser("build", help="把仓库里的 Markdown 生成网页")
+    build = sub.add_parser("build", help="把仓库里的 tex 和 Markdown 生成网页")
     build.add_argument("--out", default="_site", help="写到哪个目录，默认 _site")
     build.add_argument("--url", default=URL, help="网站部署后的地址")
     build.add_argument("--pretty", action="store_true", help="目录首页的链接不带 index.html")
     build.add_argument("--math", choices=["auto", "katex", "mathml"], default="auto")
     build.set_defaults(run=cmd_build)
-    pdf = sub.add_parser("pdf", help="把生成好的每一页导出成 PDF")
-    pdf.add_argument("pages", nargs="*", help="只导出这几页，写网页的相对路径；不写就是全部")
+    pdf = sub.add_parser(
+        "pdf", help="给生成好的每一页出 PDF：tex 用 XeLaTeX 编译，其余用浏览器打印"
+    )
+    pdf.add_argument("pages", nargs="*", help="只出这几页，写网页的相对路径；不写就是全部")
     pdf.add_argument("--out", default="_site")
     pdf.add_argument("--url", default=URL, help="PDF 里的站内链接指到这个地址")
     pdf.add_argument("--jobs", type=int, default=4, help="同时开几个浏览器")

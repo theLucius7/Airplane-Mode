@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 import sys
 
+import texdoc
+
 ROOT = Path(__file__).resolve().parents[1]
 REJECTED = {"WA", "TLE", "MLE", "RE", "PE", "ILE"}
 SUBS = ["场次", "序号", "赛时", "题号", "结果", "失败测试点", "提交编号", "作者", "依据", "备注"]
@@ -308,13 +310,23 @@ class Ledger:
         return f"{passed}/{total} · 罚时 {penalty} · 首交通过 {first} · 最长无通过 {gap}"
 
     def docs(self, c):
-        """这一场目录里手写的页面：文件名，和标题最后一段（“VP 复盘”“题解”）。复盘排在前面。"""
+        """这一场目录里手写的成果：文件名，和标题最后一段（“VP 复盘”“题解”）。复盘排在前面。
+
+        成果是 tex：只算能单独编译的那几份，图和被读进去的片段不算。Markdown 的页面也认。
+        """
         out = []
         folder = self.root / "vp" / c["id"]
-        for path in sorted(folder.glob("*.md"), key=lambda p: (p.name != "review.md", p.name)):
-            if path.name != "README.md":
-                first = path.read_text(encoding="utf-8").split("\n", 1)[0]
-                out.append((path.name, first.lstrip("# ").split(" · ")[-1].strip() or path.stem))
+        for path in sorted(folder.glob("*.*"), key=lambda p: (p.stem != "review", p.name)):
+            if path.suffix == ".tex":
+                text = path.read_text(encoding="utf-8")
+                if not texdoc.is_document(text):
+                    continue
+                name = texdoc.title(text)
+            elif path.suffix == ".md" and path.name != "README.md":
+                name = path.read_text(encoding="utf-8").split("\n", 1)[0].lstrip("# ")
+            else:
+                continue
+            out.append((path.name, name.split(" · ")[-1].strip() or path.stem))
         return out
 
     def doc_links(self, c, prefix=""):

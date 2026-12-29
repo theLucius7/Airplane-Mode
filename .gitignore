@@ -8,9 +8,15 @@ __pycache__/
 *.py[cod]
 *.dSYM/
 
-# 编译中间文件
+# 编译中间文件。在成果旁边手动跑过 xelatex 的话，这些留在本机
 *.log
 *.out
+*.aux
+*.toc
+*.xdv
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 build/
 
 # 原始材料留在 Drive，不进仓库。规则见 AGENTS.md 的“底线”，tools/check_repo.py 会再查一遍
@@ -46,7 +52,7 @@ fonts/
 .cache/
 models/
 
-# 成果只留 Markdown，PDF 从网页导出
+# 成果的源文件是 tex，PDF 由网页从它编出来（tools/web.py pdf），不进仓库
 *.pdf
 
 # 表格和 JSON 只收台账，别处的多半是导出的原始数据

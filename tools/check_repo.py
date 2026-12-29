@@ -3,16 +3,21 @@
 
 查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
 录屏、音频、字体、模型、压缩包；提交源码、字幕和整理稿；data/ 下的表和 vp/ 下的命名；
-PDF 和 LaTeX 源文件（成果只留 Markdown）；矢量图里嵌的位图、脚本和外链；
-Markdown 的相对链接；文件大小。查不到图片里的字。
+PDF 和编译的中间文件（成果的源文件是 tex，PDF 由网页编出来）；tex 和版式放的位置；
+矢量图里嵌的位图、脚本和外链；Markdown 和 tex 里的相对链接、tex 用到的图；文件大小。
+查不到图片里的字。
 """
 
 import argparse
 import json
 from pathlib import Path
+import posixpath
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import texdoc
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 20 * 1024 * 1024
@@ -35,11 +40,14 @@ BANNED = {
         ".so",
         ".dylib",
     },
+    "编译的中间文件": {".aux", ".toc", ".xdv", ".fls", ".fdb_latexmk", ".synctex"},
 }
 SOURCE = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".py", ".java", ".rs", ".go", ".kt"}
 CODE_DIRS = {"参考代码", "对拍"}
-# 成果只留一种格式：Markdown。PDF 从网页导出，不放进来，也不再排 LaTeX。
-TYPESET = {".pdf", ".tex", ".sty", ".cls"}
+# 成果的源文件是 tex，版式在 tex/ 下。PDF 由网页从同一份 tex 编出来，不放进来。
+TEX_HOMES = ("vp", "training", "playbook", "templates")
+STYLES = {".cls", ".sty"}
+STYLE_HOME = "tex"
 PICTURE_HOMES = ("vp", "training", "playbook")
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 SVG_EMBED = re.compile(
@@ -120,7 +128,9 @@ def check_name(name, ids):
     if parts[0] == "data" and suffix in {".csv", ".json"} and name not in LEDGER:
         yield "data/ 下的 CSV 和 JSON 只收三份公开台账，导出表留在工作目录"
     if {"赛场讨论", "VP记录"} & set(parts[:-1]) or re.search(
-        r"逐字稿|转写|赛场讨论|讨论节选|对话记录|对话整理稿|transcript", stem, re.I
+        r"逐字稿|转写|赛场讨论|讨论节选|对话记录|对话整理稿|transcript|^trans(?:[_.-]|$)",
+        stem,
+        re.I,
     ):
         yield "逐字稿、转写和对话整理稿不进仓库"
     if (
@@ -134,8 +144,12 @@ def check_name(name, ids):
             yield f"vp/{parts[1]} 不是台账里的场次，先在 data/contests.json 登记"
         if suffix in SOURCE and not CODE_DIRS & set(parts[2:-1]):
             yield "vp/ 下的代码只放在 参考代码/ 或 对拍/ 里"
-    if suffix in TYPESET:
-        yield "成果只留 Markdown：PDF 从网页导出，PDF 和 LaTeX 源文件不进仓库"
+    if suffix == ".pdf":
+        yield "PDF 不进仓库：成果的源文件是 tex，PDF 由网页从它编出来"
+    if suffix == ".tex" and parts[0] not in TEX_HOMES:
+        yield "tex 是成果的源文件或成果里的图，只放在 vp/、training/、playbook/ 或 templates/ 下"
+    if suffix in STYLES and parts[0] != STYLE_HOME:
+        yield "版式文件只放在 tex/ 下"
     if suffix in IMAGES | {".svg"} and (parts[0] not in PICTURE_HOMES or len(parts) < 2):
         yield "图片只放在 vp/、training/ 或 playbook/ 下"
 
@@ -167,9 +181,10 @@ def check_svg(text):
         yield "SVG 里嵌了位图、脚本或外链：图只收自己画的矢量图"
 
 
-def check_links(root, name, text, names):
+def check_targets(root, name, targets, names):
+    """相对链接指到的文件要在仓库里。"""
     here = (root / name).parent
-    for target in LINK.findall(INLINE.sub("", FENCE.sub("", text))):
+    for target in targets:
         target = target.split("#", 1)[0].split("?", 1)[0]
         if not target or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             continue
@@ -181,6 +196,25 @@ def check_links(root, name, text, names):
             continue
         if not path.exists() and rel not in names:
             yield f"链接指向不存在的文件：{target}"
+
+
+def check_links(root, name, text, names):
+    return check_targets(root, name, LINK.findall(INLINE.sub("", FENCE.sub("", text))), names)
+
+
+def check_tex(root, name, text, names):
+    """tex 里 \\href 的相对链接，和 \\includegraphics 用到的图。图不写扩展名时，要有同名的 SVG、tex 或位图。"""
+    yield from check_targets(root, name, texdoc.hrefs(text), names)
+    folder = posixpath.dirname(name)
+    for picture in texdoc.pictures(text):
+        rel = posixpath.normpath(posixpath.join(folder, picture))
+        named = (
+            [rel]
+            if posixpath.splitext(picture)[1]
+            else [rel + e for e in sorted({".svg", ".tex"} | IMAGES)]
+        )
+        if not any(n in names for n in named):
+            yield f"找不到图：{picture}"
 
 
 def scan(root):
@@ -198,7 +232,7 @@ def scan(root):
             )
         data = path.read_bytes() if size <= 4 * LIMIT else b""
         suffix = Path(name).suffix.lower()
-        if suffix in TYPESET and suffix != ".tex":
+        if suffix == ".pdf":
             pass  # 文件名那一条已经拦下了，里面不用再看
         elif suffix in IMAGES:
             # 图片里的字查不了，只提醒一句。录屏截图和原件一样不公开。
@@ -216,6 +250,8 @@ def scan(root):
                     problems += check_svg(text)
                 if name.lower().endswith(".md"):
                     problems += check_links(root, name, text, known)
+                if suffix == ".tex":
+                    problems += check_tex(root, name, text, known)
         errors += [f"{name}：{p}" for p in dict.fromkeys(problems)]
     return names, errors, notes
 

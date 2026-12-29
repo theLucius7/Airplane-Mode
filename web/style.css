@@ -493,6 +493,142 @@ h1 {
   opacity: 1;
 }
 
+/* ---------- 成果的三种看法：正文、PDF、tex ----------
+   网址里的 #pdf、#tex 选中排在文章最前面的记号，后面的兄弟元素照着它显示。不开脚本也能切换。 */
+
+.at {
+  position: absolute;
+}
+
+.views {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+}
+
+.meta .views {
+  margin-left: 0;
+}
+
+.views a {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 14px;
+  border-left: 1px solid var(--hair);
+  color: var(--ink2);
+  font: 650 13px/1 var(--sans);
+  text-decoration: none;
+}
+
+.views a:first-child {
+  border-left: 0;
+}
+
+.views a:hover {
+  background: var(--plane);
+  color: var(--ink);
+}
+
+.views a[data-view="text"],
+#pdf:target ~ .head .views a[data-view="pdf"],
+#tex:target ~ .head .views a[data-view="tex"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+#pdf:target ~ .head .views a[data-view="text"],
+#tex:target ~ .head .views a[data-view="text"] {
+  background: none;
+  color: var(--ink2);
+}
+
+#pdf:target ~ .head .views a[data-view="text"]:hover,
+#tex:target ~ .head .views a[data-view="text"]:hover {
+  background: var(--plane);
+  color: var(--ink);
+}
+
+.pane-pdf,
+.pane-tex,
+#pdf:target ~ .pane-text,
+#tex:target ~ .pane-text {
+  display: none;
+}
+
+#pdf:target ~ .pane-pdf,
+#tex:target ~ .pane-tex {
+  display: block;
+}
+
+/* “展开全部折叠”只管正文 */
+.at:target ~ .head .folds {
+  display: none;
+}
+
+/* 看 PDF 和 tex 时，右边的本页目录用不上，地方让给它们 */
+.shell:has(.at:target) article {
+  max-width: none;
+}
+
+.shell:has(.at:target) .toc {
+  display: none;
+}
+
+@media (min-width: 1260px) {
+  .has-toc .shell:has(.at:target) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .has-side.has-toc .shell:has(.at:target) {
+    grid-template-columns: 228px minmax(0, 1fr);
+  }
+}
+
+.pane-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+.pane-bar span {
+  margin-left: 4px;
+}
+
+.pane-note {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: var(--plane);
+  color: var(--ink2);
+  font-size: 14px;
+}
+
+.pdf-frame iframe {
+  display: block;
+  width: 100%;
+  height: min(1180px, calc(100vh - 110px));
+  min-height: 420px;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: var(--plane);
+}
+
+.tex-source {
+  max-height: calc(100vh - 110px);
+  margin-top: 0;
+  overflow: auto;
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- 正文 ---------- */
 
 article h2 {
@@ -1203,8 +1339,16 @@ math {
   .skip,
   .foot,
   .btn,
-  .tip {
+  .tip,
+  .views,
+  .pane-pdf,
+  .pane-tex {
     display: none !important;
+  }
+
+  /* 在 PDF 或 tex 那一栏按了打印，印出来的还是正文 */
+  .pane-text {
+    display: block !important;
   }
 
   .shell,
