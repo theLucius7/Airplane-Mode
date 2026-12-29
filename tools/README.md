@@ -81,11 +81,13 @@ python3 tools/web.py pdf                                      # 每一页导出�
 python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只导出一页
 ```
 
-- `build` 把仓库里的每一份 Markdown 生成一页，目录里的 `README.md` 是那个目录的首页。只读仓库，结果写在 `_site/`，这个目录不进仓库。
+- `build` 把仓库里的每一份 Markdown 生成一页，目录里的 `README.md` 是那个目录的首页。只读仓库，结果写在 `_site/`，这个目录不进仓库。每次生成前会清空输出目录；目录里要是有别的东西（不是上次生成的网页），它会停下不动。
 - 需要 pandoc（`apt install pandoc` 或 `brew install pandoc`）。有 node 和 npm 时公式用 KaTeX 排，第一次会联网装到 `.cache/web/`；没有就交给浏览器自带的 MathML。
 - `build` 顺便检查：链接指向不存在的文件，页内和跨页的 `#位置` 对不上，公式排不出来。有一处就返回 1，网页先不要发布。
-- `pdf` 需要 Chrome 或 Chromium，也可以用环境变量 `CHROME` 指到它。PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。折叠的提示在 PDF 里全部展开。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
+- `pdf` 需要 Chrome 或 Chromium，也可以用环境变量 `CHROME` 指到它。PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。折叠的提示在 PDF 里全部展开，站内链接写成网站上的完整地址。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
+- PDF 用的字体是 Inter、Noto Sans / Serif CJK SC 和 JetBrains Mono（Ubuntu 上是 `fonts-inter`、`fonts-noto-cjk`、`fonts-jetbrains-mono`）。本机没有就用系统字体，分页会和网站上的略有出入。
 - 样式和脚本在 `web/`。网页认得哪些写法，见 [playbook/report.md](../playbook/report.md#网页认得的写法)。
-- 推到 `main` 以后，`.github/workflows/pages.yml` 会生成网页和全部 PDF，发布到 <https://thelucius7.github.io/Airplane-Mode/>。PR 上只生成不发布，用来查错。
+- 推到 `main` 以后，`.github/workflows/pages.yml` 会生成网页和全部 PDF，发布到 <https://thelucius7.github.io/Airplane-Mode/>。PR 上只生成不发布，用来查错。仓库设置里 Pages 的来源要选“GitHub Actions”，只用设一次。
+- `tests/test_web.py` 里生成网页的测试要 pandoc，没装就跳过；上面这个流程装了 pandoc，会把它们跑一遍。
 
 凡是清理后要重新下载的东西（语音模型、榜单快照、`.cache/` 里装好的 KaTeX）都留一份可复用的原件或本机缓存，别和中间文件一起清掉。

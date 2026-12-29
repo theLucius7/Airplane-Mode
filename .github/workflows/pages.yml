@@ -1,0 +1,71 @@
+name: 网页
+
+# 推到 main：生成网页和全部 PDF，发布到 GitHub Pages。
+# PR 上只生成不发布：断掉的链接、排不出来的公式会在这里报出来。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: 生成网页和 PDF
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # 每一页的“更新于”从提交历史里取
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: 装 pandoc 和字体
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends pandoc fonts-noto-cjk fonts-inter fonts-jetbrains-mono
+      - name: 网页脚本的测试
+        run: python3 -B -m unittest discover -s tests -p "test_web.py"
+      - name: 问 GitHub Pages 要网址
+        id: pages
+        if: github.event_name != 'pull_request'
+        continue-on-error: true # 问不到就用脚本里写的网址；Pages 没开的话，后面“发布”那一步会报出来
+        uses: actions/configure-pages@v6
+      - name: 生成网页
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 tools/web.py build --pretty --math katex ${BASE_URL:+--url "$BASE_URL/"}
+      - name: 导出 PDF
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 tools/web.py pdf ${BASE_URL:+--url "$BASE_URL/"}
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: 发布
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

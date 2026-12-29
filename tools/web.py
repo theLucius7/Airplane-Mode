@@ -21,7 +21,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, urljoin
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger
@@ -84,12 +84,9 @@ def pandoc(args, text):
 
 def tracked(root):
     """会被提交的文件。不在 git 里时退回到目录里的全部文件。"""
+    cmd = ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"]
     try:
-        out = subprocess.run(
-            ["git", "-C", str(root), "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
-            capture_output=True,
-            check=True,
-        ).stdout
+        out = subprocess.run(cmd, capture_output=True, check=True).stdout
         names = [n for n in out.decode("utf-8").split("\0") if n]
     except (OSError, subprocess.CalledProcessError):
         names = [
@@ -154,6 +151,12 @@ def raw(text, block=True):
     return {"t": "RawBlock" if block else "RawInline", "c": ["html", text]}
 
 
+def css_text(text):
+    """写进样式表里一对引号中间的文字。<style> 里不认 &lt; 这类写法，要用样式表自己的转义。"""
+    marks = {"\\": "\\\\", '"': '\\"', "\n": "\\a ", "<": "\\3c ", ">": "\\3e ", "&": "\\26 "}
+    return "".join(marks.get(ch, ch) for ch in text)
+
+
 def tail(title):
     """标题里最后一段：“12-27 · 江苏省赛 · VP 复盘”取“VP 复盘”。"""
     return re.split(r"\s+·\s+", title.strip())[-1]
@@ -195,7 +198,9 @@ def trend(book):
         y = T + (H - T - B) * p / top
         out.append(f'<line class="grid" x1="{L}" x2="{W - R}" y1="{y:.1f}" y2="{y:.1f}"/>')
         label = "榜首" if p == 0 else f"前 {p}%"
-        out.append(f'<text class="tick" x="{L - 10}" y="{y + 4:.1f}" text-anchor="end">{label}</text>')
+        out.append(
+            f'<text class="tick" x="{L - 10}" y="{y + 4:.1f}" text-anchor="end">{label}</text>'
+        )
     path = " ".join(f"{x:.1f},{y:.1f}" for x, y in zip(xs, ys))
     out.append(f'<polyline class="line" points="{path}"/>')
     best, last = share.index(min(share)), len(share) - 1
@@ -254,7 +259,9 @@ def timeline(book, c):
             f"最长无通过 {t['gap']} 分钟</text>"
         )
     for m in range(0, c["minutes"] + 1, 60):
-        out.append(f'<line class="grid" x1="{x(m * 60):.1f}" x2="{x(m * 60):.1f}" y1="{T}" y2="{bottom}"/>')
+        out.append(
+            f'<line class="grid" x1="{x(m * 60):.1f}" x2="{x(m * 60):.1f}" y1="{T}" y2="{bottom}"/>'
+        )
         out.append(
             f'<text class="tick" x="{x(m * 60):.1f}" y="{bottom + 18}" text-anchor="middle">{m // 60}:00</text>'
         )
@@ -265,8 +272,12 @@ def timeline(book, c):
         mine = [r for r in rows if r["题号"] == p]
         who = "、".join(dict.fromkeys(r["作者"] for r in mine if r["作者"])) or "—"
         if i:
-            out.append(f'<line class="row" x1="{L}" x2="{W - R}" y1="{y - ROW / 2}" y2="{y - ROW / 2}"/>')
-        out.append(f'<text class="name" x="{L - 16}" y="{y + 4.5}" text-anchor="middle">{esc(p)}</text>')
+            out.append(
+                f'<line class="row" x1="{L}" x2="{W - R}" y1="{y - ROW / 2}" y2="{y - ROW / 2}"/>'
+            )
+        out.append(
+            f'<text class="name" x="{L - 16}" y="{y + 4.5}" text-anchor="middle">{esc(p)}</text>'
+        )
         out.append(f'<text class="tick" x="{W - R + 14}" y="{y + 4}">{esc(who)}</text>')
         for r in mine:
             cx, kind = x(ledger.seconds(r["赛时"])), VERDICTS.get(r["结果"], "off")
@@ -347,7 +358,7 @@ class Page:
         self.src, self.out = src, out_path(src)
         self.title, self.short, self.intro = "", "", ""
         self.doc, self.heads, self.links, self.math = None, [], [], False
-        self.ids, self.anchors = set(), []
+        self.ids, self.targets = set(), []
         self.html, self.updated = "", ""
 
     @property
@@ -361,7 +372,7 @@ class Site:
         self.names = tracked(self.root)
         self.files = set(self.names)
         self.pages = {n: Page(n) for n in self.names if n.endswith(".md") and n not in SKIP}
-        self.problems, self.assets, self.katex = [], set(), None
+        self.problems, self.reported, self.assets, self.katex = [], set(), set(), None
         try:
             self.book = ledger.Ledger(self.root)
             self.contests = {c["id"]: c for c in self.book.contests}
@@ -372,12 +383,11 @@ class Site:
 
     def href(self, page, target, frag=""):
         """从 page 这一页指到网站里的另一个文件。"""
-        if self.pretty and posixpath.basename(target) == "index.html":
-            target = posixpath.dirname(target) + "/"
+        folder = self.pretty and posixpath.basename(target) == "index.html"
+        if folder:
+            target = posixpath.dirname(target)
         rel = posixpath.relpath(target or ".", posixpath.dirname(page.out) or ".")
-        if target.endswith("/") or target == "":
-            rel = rel.rstrip("/") + "/"
-        return quote(rel) + frag
+        return quote(rel + "/" if folder else rel) + frag
 
     def link(self, page, target):
         """Markdown 里的链接换成网页上的地址。指到仓库里别的文件的，换成 GitHub 上的地址。"""
@@ -389,6 +399,7 @@ class Site:
         rel = posixpath.normpath(posixpath.join(posixpath.dirname(page.src), path))
         if rel.startswith(".."):
             self.problems.append(f"{page.src}：链接指到了仓库外面：{target}")
+            self.reported.add((page.src, unquote(target)))
             return target
         rel = "" if rel == "." else rel
         if rel in self.pages:
@@ -404,6 +415,7 @@ class Site:
                 return self.href(page, rel)
             return f"{REPO}/blob/main/{quote(rel)}{frag}"
         self.problems.append(f"{page.src}：链接指向不存在的文件：{target}")
+        self.reported.add((page.src, unquote(target)))
         return target
 
     # ----- 读 -----
@@ -441,7 +453,10 @@ class Site:
         if not w or not h:
             return []
         zoom = FIGURE_ZOOM * (4 / 3 if w[2] == "pt" else 1)
-        return [["width", str(round(float(w[1]) * zoom))], ["height", str(round(float(h[1]) * zoom))]]
+        return [
+            ["width", str(round(float(w[1]) * zoom))],
+            ["height", str(round(float(h[1]) * zoom))],
+        ]
 
     def contest_of(self, page):
         parts = page.src.split("/")
@@ -458,7 +473,9 @@ class Site:
         if name == "timeline":
             c = self.contests.get(args[0]) if args else self.contest_of(page)
             if not c:
-                self.problems.append(f"{page.src}：web:timeline 要写场次 id，或者放在 vp/<场次>/ 里")
+                self.problems.append(
+                    f"{page.src}：web:timeline 要写场次 id，或者放在 vp/<场次>/ 里"
+                )
                 return ""
             return timeline(self.book, c)
         self.problems.append(f"{page.src}：不认识的 web:{name}，可以用 trend、tiles、timeline")
@@ -497,10 +514,13 @@ class Site:
                     return [raw('<div class="page-break"></div>')]
                 c[1] = fix_html(c[1])
             elif kind == "BlockQuote":
-                return alert(el)
+                box = alert(el)
+                if box:
+                    walk(box, visit)  # 框里的链接、图和公式也要处理
+                return box
             elif kind == "Table":
-                tidy_table(c)
                 walk(c, chip)
+                tidy_table(c)
             return None
 
         walk(page.doc["blocks"], visit)
@@ -558,22 +578,27 @@ class Site:
             "</table>", "</table></div>"
         )
         page.ids = set(html.unescape(x) for x in re.findall(r'\bid="([^"]+)"', body))
-        page.anchors = [html.unescape(x) for x in re.findall(r'<a\b[^>]*?\bhref="([^"]*#[^"]*)"', body)]
+        page.targets = [html.unescape(x) for x in re.findall(r'\b(?:href|src)="([^"]*)"', body)]
         page.html = self.frame(page, body)
 
-    def check_anchors(self):
-        """带 # 的站内链接，那一页里要真有这个位置。"""
+    def check_links(self):
+        """正文里的站内链接都要落在网站里的一页或一张图上，带 # 的还要真有那个位置。"""
         by_out = {p.out: p for p in self.pages.values()}
         for page in self.pages.values():
-            for target in page.anchors:
-                if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
+            for target in page.targets:
+                if re.match(r"[a-z][a-z0-9+.-]*:|//", target, re.I):
+                    continue
+                if (page.src, unquote(target)) in self.reported:
                     continue
                 path, _, frag = target.partition("#")
-                other = page
+                path, other = unquote(path.split("?", 1)[0]), page
                 if path:
-                    where = posixpath.normpath(posixpath.join(posixpath.dirname(page.out), unquote(path)))
+                    where = posixpath.normpath(posixpath.join(posixpath.dirname(page.out), path))
                     where = "" if where == "." else where
                     other = by_out.get(where) or by_out.get(posixpath.join(where, "index.html"))
+                    if not other and where not in self.assets:
+                        self.problems.append(f"{page.src}：链接没有落在网站里：{unquote(target)}")
+                        continue
                 if other and frag and unquote(frag) not in other.ids:
                     self.problems.append(f"{page.src}：链接里的位置找不到：{unquote(target)}")
 
@@ -685,7 +710,7 @@ class Site:
         home = page.src == "README.md"
         side, toc, crumbs = self.side(page), self.toc(page), self.crumbs(page)
         title = page.title if home else f"{page.title} · {NAME}"
-        header = esc(f"{NAME} {NAME_EN}　/　{page.title}").replace("\\", "\\\\").replace('"', '\\"')
+        header = css_text(f"{NAME} {NAME_EN}　/　{page.title}")
         stamp = f"更新于 {page.updated}" if page.updated else ""
         math = (
             f'<link rel="stylesheet" href="{root}assets/katex/katex.min.css">'
@@ -694,7 +719,9 @@ class Site:
         )
         # 手填的表要一面排满一页，页边距收窄一些
         tight = "margin: 15mm 15mm 14mm; " if 'class="sheet"' in body else ""
-        layout = "home" if home else "doc" + (" has-side" if side else "") + (" has-toc" if toc else "")
+        layout = (
+            "home" if home else "doc" + (" has-side" if side else "") + (" has-toc" if toc else "")
+        )
         source = f"{REPO}/blob/main/{quote(page.src)}"
         home_href = self.href(page, "index.html")
         return f"""<!doctype html>
@@ -705,7 +732,7 @@ class Site:
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(page.intro, quote=True)}">
 {math}<link rel="stylesheet" href="{root}assets/style.css">
-<style>@page {{ {tight}@top-left {{ content: "{header}"; }} @bottom-left {{ content: "{esc(stamp)}"; }} }}</style>
+<style>@page {{ {tight}@top-left {{ content: "{header}"; }} @bottom-left {{ content: "{css_text(stamp)}"; }} }}</style>
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <body class="{layout}">
@@ -756,8 +783,14 @@ class Site:
 
     def build(self, out):
         if not shutil.which("pandoc"):
-            raise BuildError("没有找到 pandoc。先装上：apt install pandoc，或 brew install pandoc。")
+            raise BuildError(
+                "没有找到 pandoc。先装上：apt install pandoc，或 brew install pandoc。"
+            )
         out = Path(out)
+        if out.exists() and (
+            not out.is_dir() or (any(out.iterdir()) and not (out / "pages.json").exists())
+        ):
+            raise BuildError(f"{out} 里有别的东西，不是上次生成的网页。换一个目录，或者先清空它。")
         pages = list(self.pages.values())
         with ThreadPoolExecutor(max_workers=os.cpu_count() or 2) as pool:
             list(pool.map(self.parse, pages))
@@ -774,7 +807,7 @@ class Site:
             self.typeset(jobs)
             self.dates()
             list(pool.map(self.render, pages))
-        self.check_anchors()
+        self.check_links()
         if out.exists():
             shutil.rmtree(out)
         for page in pages:
@@ -820,7 +853,11 @@ def alert(el):
         rest = rest[1:]
     body = ([{"t": "Para", "c": rest}] if rest else []) + blocks[1:]
     lead = body[0]["c"][0] if body and body[0]["t"] == "Para" and body[0]["c"] else None
-    label = [] if lead and lead["t"] == "Strong" else [raw(f'<p class="alert-title">{ALERTS[m[1]]}</p>')]
+    label = (
+        []
+        if lead and lead["t"] == "Strong"
+        else [raw(f'<p class="alert-title">{ALERTS[m[1]]}</p>')]
+    )
     return [{"t": "Div", "c": [["", ["alert", m[1].lower()], []], label + body]}]
 
 
@@ -848,7 +885,11 @@ def tidy_table(c):
                 continue
             text = plain(blocks[0]["c"]).strip()
             short = len(text) <= 10 or (len(text) <= 20 and text.isascii() and " " not in text)
-            if text and short and not any(x["t"] in ("LineBreak", "RawInline") for x in blocks[0]["c"]):
+            if (
+                text
+                and short
+                and not any(x["t"] in ("LineBreak", "RawInline") for x in blocks[0]["c"])
+            ):
                 blocks[0]["c"] = [{"t": "Span", "c": [["", ["nw"], []], blocks[0]["c"]]}]
 
 
@@ -879,7 +920,7 @@ def print_copy(text, page_url):
         target = html.unescape(m[2])
         if target.startswith("#") or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             return m[0]
-        return f'{m[1]}href="{esc(posixpath.join(posixpath.dirname(page_url), target), quote=True)}"'
+        return f'{m[1]}href="{esc(urljoin(page_url, target), quote=True)}"'
 
     text = re.sub(r"<details(?![^>]*\bopen\b)", "<details open", text)
     return re.sub(r'(<a\b[^>]*?\s)href="([^"]*)"', absolute, text)
@@ -894,7 +935,9 @@ def export(out, url=URL, only=None, jobs=4):
     pages = json.loads((out / "pages.json").read_text(encoding="utf-8"))
     if only:
         pages = [p for p in pages if p["html"] in only]
-    sandbox = ["--no-sandbox"] if os.environ.get("CI") or getattr(os, "geteuid", lambda: 1)() == 0 else []
+    sandbox = (
+        ["--no-sandbox"] if os.environ.get("CI") or getattr(os, "geteuid", lambda: 1)() == 0 else []
+    )
 
     def one(p):
         source = out / p["html"]

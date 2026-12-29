@@ -1176,6 +1176,11 @@ math {
     --st: #006c10;
     --nu: #a8570a;
     --pp: #6a4ce2;
+    /* 导出的 PDF 不跟着机器换字体：部署时装的就是这几种，本机没有才用系统的 */
+    --sans: "Inter", "Noto Sans CJK SC", system-ui, -apple-system, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "Noto Sans Mono CJK SC",
+      monospace;
   }
 
   html {
@@ -1273,6 +1278,15 @@ math {
   li {
     orphans: 2;
     widows: 2;
+  }
+
+  /* 引出表格和代码的那句话、图和图注、提示的标题，都跟着后面的内容走 */
+  article p:has(+ .table-wrap),
+  article p:has(+ div.sourceCode),
+  article p:has(+ pre),
+  article p:has(> img:only-child),
+  article summary {
+    break-after: avoid;
   }
 
   a {
