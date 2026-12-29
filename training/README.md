@@ -4,7 +4,7 @@
 
 - **数据截至**　2026-12-29 01:24（北京时间），共 6 场 VP，12-13 到 12-27。
 - **分人**　[Lucius7](lucius7.md) · [xiandehuangyu](xiandehuangyu.md) · [imper0r](imper0r.md)
-- **要 PDF**　在 [网页](https://thelucius7.github.io/Airplane-Mode/training/) 上打开这一页，点“导出 PDF”。三份分人的页面各导各的。
+- **要 PDF**　用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机生成网页并导出 PDF。三份分人的页面各导各的。
 - **三个说法**　“守则第几条”指[赛时守则](../team/rules.md)里的那一条。“签到题”在这里指过半正式队能过的题，“中档题”指正式队通过率在 5% 到 50% 之间的题。
 
 ## 结论

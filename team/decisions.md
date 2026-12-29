@@ -6,8 +6,9 @@ Lucius7 或三个人定下来的事，按日期记。新定的加在最上面，
 
 ## 2026-12-29
 
+- **移除 GitHub Actions 工作流和 `tests/` 目录。**不再维护 CI 与 GitHub Pages 自动部署，完整保留 `tools/web.py` 等实用脚本，网页与 PDF 改为在本机按需生成；提交前在本地跑 `tools/ledger.py check` 和 `tools/check_repo.py`。（Lucius7）
 - **成果只留一种格式。**不只留 PDF：每份成果在仓库里是一份 Markdown，既能在网页上看，也能从网页导出 PDF。仓库里不再放 PDF 和 LaTeX 源文件。取代下面“以往的成果只放复盘最终的 PDF”，也取代 12-27 那条里“LaTeX 排版的 PDF”的格式；排版要好、报告里要有三个人各自到下一场 VP 前的清单，这两点不变。（Lucius7）
-- **部署一个网页。**能看以前每场 VP 的结果和队伍记下来的东西。网页由仓库里的 Markdown 生成，发布在 GitHub Pages。（Lucius7）
+- **部署一个网页。**能看以前每场 VP 的结果和队伍记下来的东西。网页由仓库里的 Markdown 生成，发布在 GitHub Pages。（Lucius7）自动部署部分被上面“移除 GitHub Actions 工作流和 `tests/` 目录”取代，改为在本机按需用 `tools/web.py` 生成。
 - **整理好的对话也留在仓库外。**比赛录屏放在 Google Drive，Lucius7 会整理对话记录。仓库里要写清 Agent 怎么处理这些材料、怎么排版交付。（Lucius7）
 - **仓库本身就是 Agent。**任意 AI 都能用它，原始材料用连着的 Google Drive 读队伍文件夹。（Lucius7）
 - **只为这支队伍写。**所有信息包括码风都按 Lucius7 自己的来，别人要用自己改，不做通用模板。取代以前“公开仓库只放通用工具和合成示例”的做法。（Lucius7）

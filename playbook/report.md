@@ -2,7 +2,7 @@
 
 读的人是三个人，通常隔两到五天打下一场。前四场的复盘 7 天里出了 148 页，证据扎实，但两场之间没有人消化得完；每份报告都另提一套规则，后一份没有回头检查前一份执行了没有。这一页的写法都是为了改这两点。
 
-复盘只写一份 Markdown。它在 GitHub 上能直接看，[网页](https://thelucius7.github.io/Airplane-Mode/) 把它排好版，要 PDF 就在网页上点“导出 PDF”。不再另排 LaTeX，仓库里也不放 PDF（Lucius7 2026-12-29 定的，见 [team/decisions.md](../team/decisions.md)）。
+复盘只写一份 Markdown。它在 GitHub 上能直接看，需要排好版的网页或 PDF 时，用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机按需生成，不再依赖 GitHub Actions 自动部署。不再另排 LaTeX，仓库里也不放 PDF（Lucius7 2026-12-29 定的，见 [team/decisions.md](../team/decisions.md)）。
 
 ## 交什么，放哪
 
@@ -73,7 +73,7 @@
 1. `python3 tools/web.py build`。它会报出断掉的链接、对不上的页内锚点和排不出来的公式，有一处就不算过。环境见 [tools/README.md](../tools/README.md#网页和-pdf)。
 2. `python3 -m http.server -d _site 8000`，打开这一场的页面。看浅色和深色，把窗口拉窄再看一遍：表格、公式、代码、折叠块和图。
 3. `python3 tools/web.py pdf vp/<场次>/review.html` 导出这一页的 PDF，`pdftoppm -png -r 80 _site/vp/<场次>/*.pdf /tmp/page` 逐页看裁切、断表、缺字、公式和输入输出的换行。跨页的表要重复表头。
-4. `_site/` 不进仓库。PR 合并后，GitHub Actions 会重新生成网页和全部 PDF 并发布，不用手动上传。
+4. `_site/` 不进仓库。网页与 PDF 仅在本机按需通过 `tools/web.py` 生成，不再由 GitHub Actions 自动构建或发布。
 
 ## 公开前再看一眼
 
@@ -92,4 +92,4 @@
 - [ ] 开头那一行数字是 `show <场次 id> --head` 打印的。三人清单排在提示之前，题号和链接核对过。
 - [ ] `python3 tools/web.py build` 没有报错。网页看过浅色、深色和窄屏，导出的 PDF 逐页看过。
 - [ ] 成果在 `vp/<场次>/review.md`，标题写了日期和比赛；`vp/README.md` 的“每份里有什么”加了这一行。
-- [ ] 三条检查都过了（见 [AGENTS.md](../AGENTS.md) 的“怎么干活”）。
+- [ ] 两条检查都过了（见 [AGENTS.md](../AGENTS.md) 的“怎么干活”）。
