@@ -48,6 +48,7 @@ VERDICTS = {"AC": "ok", "CE": "off", **{v: "bad" for v in REJECTED}}
 ALERTS = {"NOTE": "说明", "TIP": "做法", "IMPORTANT": "要点", "WARNING": "注意", "CAUTION": "警示"}
 READER = "gfm+tex_math_dollars+east_asian_line_breaks-emoji"
 FIGURE_ZOOM = 1.25  # 图里的字在纸上是小字，放到屏幕上放大这么多
+WIDE_FIGURE = 480  # 比这宽的图，在手机上不缩小，横着滑动看
 KATEX_JS = r"""
 const katex = require(process.argv[1]);
 const items = JSON.parse(require("fs").readFileSync(0, "utf8"));
@@ -182,7 +183,7 @@ def trend(book):
     points = [(c, first_board(c)) for c in book.contests if first_board(c)]
     if len(points) < 2:
         return ""
-    W, H, L, R, T, B = 720, 248, 58, 28, 30, 36
+    W, H, L, R, T, B = 720, 258, 58, 28, 40, 36
     when = [datetime.date.fromisoformat(c["date"]) for c, _ in points]
     span = max(1, (when[-1] - when[0]).days)
     share = [ledger.percent(b["rank"], b["teams"]) for _, b in points]
@@ -211,7 +212,9 @@ def trend(book):
         )
         if i in (best, last):
             zone = f" · {b['zone']}" if b.get("zone") else ""
-            up = y - T > 26
+            # 字放在线不经过的一侧：两边的点都比它低就放上面，否则放下面
+            near = [ys[j] for j in (i - 1, i + 1) if 0 <= j < len(ys)]
+            up = all(n >= y for n in near) or y + 22 > H - B - 6
             anchor = "end" if x > W - R - 60 else "start" if x < L + 60 else "middle"
             out.append(
                 f'<text class="label" x="{x:.1f}" y="{y - 13 if up else y + 22:.1f}" '
@@ -475,7 +478,10 @@ class Site:
             kind, c = el["t"], el.get("c")
             if kind in ("Link", "Image"):
                 if kind == "Image":
-                    c[0][2] = self.size(page, c[2][0]) + c[0][2]
+                    size = self.size(page, c[2][0])
+                    c[0][2] = size + c[0][2]
+                    if size and int(size[0][1]) > WIDE_FIGURE:
+                        c[0][1].append("wide")
                 c[2][0] = self.link(page, c[2][0])
             elif kind == "Header":
                 if 2 <= c[0] <= 3:
@@ -686,6 +692,8 @@ class Site:
             if page.math and self.katex
             else ""
         )
+        # 手填的表要一面排满一页，页边距收窄一些
+        tight = "margin: 15mm 15mm 14mm; " if 'class="sheet"' in body else ""
         layout = "home" if home else "doc" + (" has-side" if side else "") + (" has-toc" if toc else "")
         source = f"{REPO}/blob/main/{quote(page.src)}"
         home_href = self.href(page, "index.html")
@@ -697,13 +705,13 @@ class Site:
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(page.intro, quote=True)}">
 {math}<link rel="stylesheet" href="{root}assets/style.css">
-<style>@page {{ @top-left {{ content: "{header}"; }} @bottom-left {{ content: "{esc(stamp)}"; }} }}</style>
+<style>@page {{ {tight}@top-left {{ content: "{header}"; }} @bottom-left {{ content: "{esc(stamp)}"; }} }}</style>
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 </head>
 <body class="{layout}">
 <a class="skip" href="#main">跳到正文</a>
 <header class="top">
-<a class="brand" href="{home_href}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6c-.6.2-.6 1 0 1.2l6.9 2.5 2.5 6.9c.2.6 1 .6 1.2 0L21.5 2.5Zm-11.3 10 6.5-5.2-5.2 6.5-.5 3.1-1.3-3.9Z"/></svg><b>{NAME}</b><span>{NAME_EN}</span></a>
+<a class="brand" href="{home_href}" aria-label="{NAME} 首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 2.5 2.8 9.6c-.6.2-.6 1 0 1.2l6.9 2.5 2.5 6.9c.2.6 1 .6 1.2 0L21.5 2.5Zm-11.3 10 6.5-5.2-5.2 6.5-.5 3.1-1.3-3.9Z"/></svg><b>{NAME}</b><span>{NAME_EN}</span></a>
 <nav class="nav" aria-label="栏目">{self.nav(page)}</nav>
 <div class="tools"><button class="theme" type="button" aria-label="切换深色和浅色" title="切换深色和浅色"></button><a href="{REPO}" aria-label="GitHub 上的仓库">GitHub</a></div>
 </header>

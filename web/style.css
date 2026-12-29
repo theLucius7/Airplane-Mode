@@ -133,6 +133,14 @@ a:hover {
   left: 8px;
 }
 
+/* 代码里的 >=、!= 照原样显示，不连成一个符号 */
+code,
+pre,
+kbd,
+samp {
+  font-variant-ligatures: none;
+}
+
 /* ---------- 顶栏 ---------- */
 
 .top {
@@ -1066,6 +1074,24 @@ math {
     display: none;
   }
 
+  .nav {
+    gap: 2px;
+  }
+
+  .nav a {
+    padding: 6px 9px;
+    font-size: 14px;
+  }
+
+  /* 宽的图不缩小，横着滑动看 */
+  p:has(> img.wide:only-child) {
+    overflow-x: auto;
+  }
+
+  p > img.wide:only-child {
+    max-width: none;
+  }
+
   .shell {
     padding: 0 16px;
   }
@@ -1086,6 +1112,13 @@ math {
   th,
   td {
     padding: 8px 10px;
+  }
+}
+
+/* 手机竖着拿：五个栏目排不下，队名只留图标 */
+@media (max-width: 430px) {
+  .brand b {
+    display: none;
   }
 }
 
@@ -1349,5 +1382,57 @@ math {
     display: block;
     height: 0;
     break-after: page;
+  }
+
+  /* 手填的表：一面排满一页 A4，格子够写字。纸上不印怎么用的说明 */
+  article:has(.sheet) > p,
+  article:has(.sheet) .crumbs,
+  article:has(.sheet) .meta {
+    display: none;
+  }
+
+  article:has(.sheet) .head {
+    margin-bottom: 6pt;
+  }
+
+  article:has(.sheet) h1 {
+    margin-bottom: 3pt;
+    font-size: 16pt;
+  }
+
+  .sheet h2 {
+    margin: 0 0 3pt;
+    font-size: 13pt;
+  }
+
+  .sheet h3 {
+    margin: 7pt 0 1pt;
+    font-size: 10.5pt;
+  }
+
+  .sheet p {
+    margin: 1pt 0;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+
+  .sheet .table-wrap {
+    margin: 3pt 0 4pt;
+  }
+
+  .sheet th {
+    padding: 2.5pt 5pt;
+  }
+
+  .sheet td {
+    height: 7.1mm;
+    padding: 1pt 5pt;
+    border-top: 0.4pt solid var(--axis);
+  }
+
+  .sheet ul.task-list {
+    gap: 1pt 16pt;
+    margin: 3pt 0;
+    font-size: 8.8pt;
   }
 }
