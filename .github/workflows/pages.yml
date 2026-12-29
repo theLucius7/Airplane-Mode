@@ -39,25 +39,35 @@ jobs:
       - name: 装 pandoc 和字体
         timeout-minutes: 14
         run: |
-          # 这五个包一共 94 MB。Azure 的镜像站慢起来二十分钟也下不完，所以下过一次就留在缓存里。
+          # 这五个包一共 94 MB。Azure 的镜像站慢起来二十分钟也下不完，所以下过一次就留在缓存里，
+          # 以后直接装缓存里的，不碰镜像站。
           # 没有缓存时最多等它几分钟，还没下完就换 Ubuntu 的官方源再试一次。
-          # 哪天缓存里的包装不上了，把上一步 key 末尾的数字加一。
+          # 日志里要是每次都写“缓存里的安装包没装上”：dpkg 报缺依赖的话，把缺的包名加进下面的 packages；
+          # 然后把上一步 key 末尾的数字加一，让它重新存一份。
           packages="pandoc pandoc-data fonts-noto-cjk fonts-inter fonts-jetbrains-mono"
-          if compgen -G "$HOME/debs/*.deb" > /dev/null && sudo dpkg -i "$HOME"/debs/*.deb; then
-            echo "用缓存里的安装包装好了"
-            exit 0
-          fi
           mkdir -p "$HOME/debs" && cd "$HOME/debs"
+          if compgen -G "./*.deb" > /dev/null; then
+            if sudo dpkg -i ./*.deb; then
+              echo "用缓存里的安装包装好了"
+              exit 0
+            fi
+            echo "缓存里的安装包没装上，重新下载"
+          fi
           fetch() {
             rm -f ./*.deb
-            timeout -k 10 120 sudo apt-get update && timeout -k 10 240 apt-get download $packages
+            sudo timeout -k 10 120 apt-get update && timeout -k 10 240 apt-get download $packages
           }
           if ! fetch; then
             echo "镜像站太慢或者连不上，换 Ubuntu 的官方源再试一次"
             sudo sed -i '/azure\.archive/d' /etc/apt/apt-mirrors.txt || true
             fetch
           fi
-          sudo apt-get install -y --no-install-recommends ./*.deb
+          # 用 dpkg 装下好的文件：交给 apt-get install 的话，它会回镜像站把同一版再下一遍。
+          # dpkg 不会自己补依赖。缺了就让 apt-get 补上，再确认五个包都在。
+          if ! sudo dpkg -i ./*.deb; then
+            sudo apt-get install -y --no-install-recommends --fix-broken
+            sudo apt-get install -y --no-install-recommends $packages
+          fi
       - name: 网页脚本的测试
         run: python3 -B -m unittest discover -s tests -p "test_web.py"
       - name: 问 GitHub Pages 要网址

@@ -88,6 +88,7 @@ python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只导出一页
 - PDF 用的字体是 Inter、Noto Sans / Serif CJK SC 和 JetBrains Mono（Ubuntu 上是 `fonts-inter`、`fonts-noto-cjk`、`fonts-jetbrains-mono`）。本机没有就用系统字体，分页会和网站上的略有出入。
 - 样式和脚本在 `web/`。网页认得哪些写法，见 [playbook/report.md](../playbook/report.md#网页认得的写法)。
 - 推到 `main` 以后，`.github/workflows/pages.yml` 会生成网页和全部 PDF，发布到 <https://thelucius7.github.io/Airplane-Mode/>。PR 上只生成不发布，用来查错。仓库设置里 Pages 的来源要选“GitHub Actions”，只用设一次。
+- 这个流程装 pandoc 和字体的安装包（94 MB）下过一次就留在 GitHub 的缓存里，以后不碰镜像站。没有缓存又碰上镜像站慢，它等几分钟就换 Ubuntu 的官方源重下。这一步出了问题，按日志里的那句话去看 `pages.yml` 里这一步的注释。
 - `tests/test_web.py` 里生成网页的测试要 pandoc，没装就跳过；上面这个流程装了 pandoc，会把它们跑一遍。
 
 凡是清理后要重新下载的东西（语音模型、榜单快照、`.cache/` 里装好的 KaTeX）都留一份可复用的原件或本机缓存，别和中间文件一起清掉。
