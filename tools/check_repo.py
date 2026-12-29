@@ -177,10 +177,10 @@ def check_links(root, name, text, names):
         try:
             rel = path.relative_to(root.resolve()).as_posix()
         except ValueError:
-            yield "error", f"链接指到了仓库外面：{target}"
+            yield f"链接指到了仓库外面：{target}"
             continue
         if not path.exists() and rel not in names:
-            yield "error", f"链接指向不存在的文件：{target}"
+            yield f"链接指向不存在的文件：{target}"
 
 
 def scan(root):
@@ -215,10 +215,7 @@ def scan(root):
                 if suffix == ".svg":
                     problems += check_svg(text)
                 if name.lower().endswith(".md"):
-                    for level, message in check_links(root, name, text, known):
-                        (problems if level == "error" else notes).append(
-                            message if level == "error" else f"{name}：{message}"
-                        )
+                    problems += check_links(root, name, text, known)
         errors += [f"{name}：{p}" for p in dict.fromkeys(problems)]
     return names, errors, notes
 
