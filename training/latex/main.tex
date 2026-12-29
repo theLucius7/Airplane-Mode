@@ -1,0 +1,542 @@
+% 三个人的训练情况和以后的方向，排版版。正文和 training/ 下的四份 Markdown 相同，另有两张图。
+% preamble.tex 和 templates/latex/preamble.tex 相同。在本目录编译两遍：
+%   xelatex -no-shell-escape -halt-on-error main.tex
+\input{preamble.tex}
+\usepackage{tikz,enumitem,etoolbox}
+\definecolor{figblue}{HTML}{1F74B8}
+\definecolor{figred}{HTML}{C23B30}
+\definecolor{figmuted}{HTML}{666666}
+\definecolor{figline}{HTML}{C2C2C2}
+\definecolor{figgrid}{HTML}{E7E7E7}
+\setlist{leftmargin=1.6em,topsep=.25em,itemsep=.2em,parsep=0pt,partopsep=0pt}
+\renewcommand{\arraystretch}{1.24}
+% 段落的第一行和最后一行不单独留在一页。
+\clubpenalty=10000 \widowpenalty=10000
+\makeatletter\@clubpenalty=10000\makeatother
+\AtBeginEnvironment{xltabular}{\small}
+% 不跨页的表，整张留在同一页。跨页的长表仍用 xltabular 和 \tablehead。
+\newenvironment{keeptable}[1]{\par\vspace{.45em}\small\noindent\tabularx{\linewidth}{#1}}{\endtabularx\par\vspace{.3em}}
+\newcommand{\fixedhead}[1]{\toprule #1\\\midrule}
+% 一行四个数字块：大数字加一行说明。
+\newcommand{\stat}[2]{\begin{minipage}[t]{.235\linewidth}\raggedright
+  {\sffamily\bfseries\fontsize{17}{20}\selectfont #1}\\[1pt]{\small\sffamily\color{muted}#2}\end{minipage}}
+\newcommand{\statrow}[4]{\par\vspace{.5em}\noindent #1\hfill #2\hfill #3\hfill #4\par\vspace{.7em}}
+% 图：标题、图和说明放在一个不拆开的盒子里。
+\newenvironment{figbox}[2]{\par\vspace{.6em}\noindent\begin{minipage}{\linewidth}\setlength{\parskip}{.4em}%
+  {\raggedright\sffamily\bfseries\textcolor{acc}{#1}\quad #2\par}\vspace{.3em}\centering}{\end{minipage}\par\vspace{.5em}}
+\newcommand{\figcap}[1]{\par\vspace{.1em}{\raggedright\small\reviewkai\color{muted}#1\par}}
+\newcommand{\shortname}{Lucius7、xiandehuangyu、imper0r}
+\newcommand{\sessiondate}{数据截至 2026-12-29 01:24（北京时间）}
+\fancyhead[L]{\small\sffamily\color{muted}飞行模式\quad /\quad 训练情况和方向}
+\hypersetup{pdftitle={飞行模式：三个人的训练情况和以后的方向},pdfauthor={}}
+
+\begin{document}
+{\huge\sffamily\bfseries 三个人的训练情况和以后的方向\par}
+\note{飞行模式：Lucius7、xiandehuangyu、imper0r\qquad 六场 VP，12-13 到 12-27\qquad \sessiondate}
+
+飞行模式（Lucius7、xiandehuangyu、imper0r）打完六场 VP 以后的现状：每个人做到了什么，卡在哪，到下一场之前先练什么。逐场的证据在\plink{https://github.com/theLucius7/Airplane-Mode/blob/main/vp/README.md}{各场复盘}里，这里只留结论和出处。
+
+\statrow{\stat{35 题}{六场一共过的题}}{\stat{62 发}{六场一共被拒}}{\stat{18 / 18}{过半正式队能过的题，过了}}{\stat{8 / 15}{中档题，过了}}
+
+\begin{key}
+  \textbf{结论}
+  \begin{enumerate}
+    \item \textbf{名次是中档题决定的。} 有官方终榜可对的四场里，过半正式队能过的 18 道题全过了，清完的速度有三场排在同样清完的正式队的前一半。中档题 15 道只过了 8 道：12-24 过了 5 道里的 4 道，进金牌区；另外三场是 1/3、2/4、1/3，在银牌区或铜牌区。
+    \item \textbf{中档题丢在想法没有变成提交。} 没过的 7 道里有 6 道一发都没交，其中 4 道赛中已经有人说出关键的一步，或者推到了一半（12-17 的 C、B，12-19 的 E，12-24 的 D）。清完签到题以后平均还剩三个小时，四场一共只再过了 6 题。
+    \item \textbf{三个人卡的地方不一样。}
+    \begin{itemize}
+      \item Lucius7 主写了 35 题里的 17 题，被拒降到了每场一两发。缺的是赛后补题：Codeforces 上的五场只补过 1 题。
+      \item xiandehuangyu 六场只被拒 9 发，12-27 的 B、K 已经补完。缺的是赛中把想法交出来：12-27 自己的文件上屏 79 分钟，交上去的只有 F。
+      \item imper0r 赛后补了 11 题，10 题一发过，赛中主写的题却没有一题一发过。缺的是交之前验证，和被拒以后停手。
+    \end{itemize}
+  \end{enumerate}
+\end{key}
+
+\note{“守则第几条”指\plink{https://github.com/theLucius7/Airplane-Mode/blob/main/team/rules.md}{赛时守则}里的那一条。“签到题”在这里指过半正式队能过的题，“中档题”指正式队通过率在 5\% 到 50\% 之间的题。同样的内容在仓库 \texttt{training/} 下的四份 Markdown 里，更新时以 Markdown 为准。}
+
+\section{到下一场之前的三件事}
+\par\nobreak
+\begin{keeptable}{@{}l L{.37\linewidth} L{.23\linewidth} Y@{}}
+  \fixedhead{\# & 做什么 & 谁 & 怎么算做到}
+  1 & 补完 12-27 的 B 和 K & Lucius7 补 B、K，imper0r 补 K。xiandehuangyu 已补完 & 各自账号在 Codeforces 上通过。B 先写 x $\le$ 2000 的暴力，第一发之前和暴力对过\\
+  2 & 每人独立搭通一次对拍：正解、暴力、生成器各一个文件，加一个循环脚本。这件事 12-25 就定了，12-27 没做到 & 三个人。模板由 imper0r 放进比赛目录，分工里对拍归 imper0r & 拿 12-27 的 B 赛中第一发当待测程序，对拍能自己停在一组答案不同的小数据上。复盘记的最小反例是 x = 60\\
+  3 & 下一场清完签到题时（或者到 1:30）开两分钟短会，定三件事：哪道中档题谁写，谁给它写暴力，谁去读榜上通过数最高的没读过的题。这是守则第 1、6 条 & Lucius7 召集，分工里调度和看榜归 Lucius7 & 复盘时查 2:00 那一刻：没过的题里通过数最高的两道，是不是都有人读过，纸上有一行\\
+  \bottomrule
+\end{keeptable}
+
+\section{六场成绩}
+\par\nobreak
+\begin{keeptable}{@{}l Y l l l l l L{.27\linewidth}@{}}
+  \fixedhead{日期 & 比赛 & 过题 & 罚时 & 被拒 & 首交通过 & 最长无通过 & 折合正式榜}
+  12-13 & UCup 第 5 赛季第 10 站 & 6/14 & 1053 & 14 & 2/6 & 108 分钟 & 33/63，前 52\%\\
+  12-15 & NERC 2026 决赛镜像赛（CF 2296） & 3/13 & 343 & 10 & 1/3 & 181 分钟 & 168/386，前 44\%\\
+  12-17 & 2025 CCPC 郑州邀请赛（Gym 105941） & 7/13 & 705 & 11 & 3/7 & 89 分钟 & 118/433，前 27\%，银牌区\\
+  12-19 & 2024 ICPC 武汉邀请赛（Gym 105143） & 5/13 & 777 & 10 & 1/5 & 103 分钟 & 46/220，前 21\%，银牌区（估）\\
+  12-24 & 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） & 9/13 & 910 & 6 & 5/9 & 125 分钟 & 30/424，前 7\%，金牌区\\
+  12-27 & 2026 江苏省赛、广东省赛（Gym 106550） & 5/12 & 595 & 11 & 1/5 & 206 分钟 & 62/178，前 35\%，铜牌区\\
+  \bottomrule
+\end{keeptable}
+\begin{itemize}
+  \item 六场共过 35 题，被拒 62 发。12-15 到 12-24 一路往前，12-27 退回前 35\%。各场对手强弱不同，只看方向。
+  \item Codeforces 上的五场，前两小时一共过了 22 题，后三小时过了 7 题。
+  \item 12-27 用的是江苏榜。同一套题的广东榜是 73/233，前 31\%。
+\end{itemize}
+
+\begin{figbox}{图 1}{过题集中在前两小时，后三小时每场只有一两题}
+  \input{fig-timeline.tex}
+  \figcap{Codeforces 上五场 VP 的每一次通过和每一发被拒，横轴是比赛时间。12-13 不在 Codeforces 上，没有逐发的时间。}
+\end{figbox}
+
+
+\section{我们现在能过什么题}
+把 12-17、12-19、12-24、12-27 四场的每道题，按官方终榜上正式队的通过率分档。12-13 和 12-15 没有同口径的终榜，没有算。
+\begin{figbox}{图 2}{过半正式队能过的题全过了，中档题过了 15 道里的 8 道}
+  \input{fig-bands.tex}
+  \figcap{四场 VP 的每道题按正式队通过率分成三组，组内从高到低排。12-13 和 12-15 没有同口径的终榜。}
+\end{figbox}
+
+\begin{keeptable}{@{}l l l Y@{}}
+  \fixedhead{正式队通过率 & 四场共 & 过了 & 没过的}
+  50\% 以上 & 18 题 & 18 & 无\\
+  30\% 到 50\% & 6 题 & 5 & 12-27 的 B，交了 5 发\\
+  15\% 到 30\% & 4 题 & 1 & 12-27 的 K，12-19 的 E、D，都没交过\\
+  5\% 到 15\% & 5 题 & 2 & 12-17 的 C、B，12-24 的 D，都没交过\\
+  5\% 以下 & 18 题 & 0 & 都没交过\\
+  \bottomrule
+\end{keeptable}
+\begin{keeptable}{@{}l L{.13\linewidth} L{.15\linewidth} L{.17\linewidth} Y l@{}}
+  \fixedhead{场次 & 过半正式队能过的题 & 清完用时，其间被拒 & 在同样清完的正式队里 & 中档题过了几道 & 折合名次}
+  12-17 & 6 道 & 3:25，10 发 & 第 163 / 237 & 1/3：E & 前 27\%\\
+  12-19 & 3 道 & 1:37，4 发 & 第 84 / 179 & 2/4：F、M & 前 21\%\\
+  12-24 & 5 道 & 1:19，3 发 & 第 50 / 242 & 4/5：L、K、A、C & 前 7\%\\
+  12-27 & 4 道 & 1:24，5 发 & 第 40 / 108 & 1/3：L & 前 35\%\\
+  \bottomrule
+\end{keeptable}
+\begin{itemize}
+  \item \textbf{签到题不是差距所在。} 这一档被拒 22 发，占四场 38 发的近六成。但同样清完的正式队平均也被拒 3.2 到 4.6 发，我们是 10、4、3、5 发，只有 12-17 明显偏多：F 一道题被拒 8 发，拖到 3:25，其余五道 1:37 就清完了。
+  \item \textbf{中档题过几道，名次就在哪。} 过 4/5 的那场在前 7\%，过 2/4 的在前 21\%，过 1/3 的两场在前 27\% 和前 35\%。
+  \item \textbf{没过的 7 道，多数不是没想法。} 12-27 的 B 做法没定就写，两个人各写一份；12-27 的 K 没有人开；12-19 的 E 到 3:24 才有人读，D 只写了暴力；12-24 的 D 推到了坐标变换，差最后一步；12-17 的 C 有人说出“后面都是区间”，没有人接；12-17 的 B 状态对了，转移卡了 40 分钟。
+  \item \textbf{时间是够的。} 清完签到题以后还剩 95、203、221、216 分钟，之后分别再过 0、2、3、1 题。
+\end{itemize}
+
+\section{三个人现在的状态}
+\par\nobreak
+\begin{keeptable}{@{}L{.26\linewidth} Y Y Y@{}}
+  \fixedhead{ & Lucius7 & xiandehuangyu & imper0r}
+  六场主写通过（其中确认） & 17 题（9） & 11 题（6） & 7 题（4）\\
+  六场被拒（其中确认） & 24 发（8） & 9 发（2） & 28 发（20）\\
+  逐场被拒 & 6、4、6、5、2、1 & 0、4、3、0、1、1 & 8、2、2、4、3、9\\
+  主写的题一发过（Codeforces 五场） & 13 题里 6 题 & 10 题里 5 题 & 6 题里 0 题\\
+  过掉的 8 道中档题里主写 & 4 道 & 2 道 & 2 道\\
+  赛后补过（Codeforces 五场） & 1 题 & 7 题，其中 4 题一发过 & 11 题，其中 10 题一发过\\
+  12-27 的 B、K & 都没交 & 都补了 & B 补了，K 没交\\
+  补题清单上还差 & 11 项 & 4 项 & 8 项\\
+  12-13 以来的个人赛 & 2 场，8 题里 5 题第一发过 & 5 场，22 题里 14 题第一发过 & 2 场，7 题里 5 题第一发过\\
+  \bottomrule
+\end{keeptable}
+
+主写多的人被拒自然多，题目难度也不同。这张表只看每个人自己的走势，不在三个人之间排名。个人被拒合计 61 发，团队是 62 发，差的 1 发是 12-19 交到 B 的空模板。
+
+主写和被拒含按写法推断的归属，括号里是只算确认过的。确认过的是 12-13、12-24 两场，12-19 的 B 的最后一版，12-27 的 F、I、A、B；12-15、12-17、12-19 的其余提交和 12-27 的 C、L 是推断的。
+
+\Needspace{5\baselineskip}\textbf{Lucius7}（细节见第 \ref{sec:lucius7} 节）
+\begin{itemize}
+  \item 稳住的：开局，自己的第一题五场都在 0:20 以内过。被拒，12-24 起每场一两发。卡住会换做法，12-24 的 K 接手后改用缩点，13 分钟一发过。12-27 的 L 第一次做到先写暴力、对过再交。
+  \item 卡在：赛后不补题，榜上的下一题一直欠着。结论没验证就交还会出现，12-27 的 L 第一发在 n = 2 就错。看榜晚，12-27 第一次看榜是 1:34。
+  \item 先练：补 12-27 的 B、K。暴力写在第一发之前，枚举小数据打印成表。
+\end{itemize}
+
+\Needspace{5\baselineskip}\textbf{xiandehuangyu}（细节见第 \ref{sec:xiandehuangyu} 节）
+\begin{itemize}
+  \item 稳住的：六场只被拒 9 发。自己想、自己写的题多数一发过。12-27 之后一天内补完 B、L、K，K 一发过。
+  \item 卡在：没有完整做法就占键盘，12-15 的 A 和 12-27 的 B 都是。不估时间、内存和上界。一个人做题时被拒了就接着交，补 12-27 的 B 时 9 分钟交了 6 发。
+  \item 先练：上机前写三行并讲给一个人，三行是结论、为什么对、复杂度和答案上界。被拒以后先拿到反例再交。
+\end{itemize}
+
+\Needspace{5\baselineskip}\textbf{imper0r}（细节见第 \ref{sec:imper0r} 节）
+\begin{itemize}
+  \item 稳住的：每场都在两天内补题，一共补了 11 题。推导强，读别人的代码找错快，12-27 问出了 B 的二分不单调。12-27 的 A 做法第一发就是对的。
+  \item 卡在：没验证的做法先交，Codeforces 五场名下 20 发被拒里占 10 发。第二次被拒以后不停，12-27 的 A 交了 3 发、B 交了 5 发。复杂度靠交上去试。
+  \item 先练：把对拍搭成随手能用的，贪心和结论题第一发之前必须跑过。同一题第二次被拒就停。
+\end{itemize}
+
+\section{以后的 VP 练什么}\label{sec:direction}
+按代价从大到小排。前三条不用学新东西，是把定过的事做到。
+\begin{enumerate}
+  \item \textbf{验证：暴力和对拍。} 六场 62 发被拒，赛中没有跑成过一次对拍。12-27 的 11 发里，7 发的反例小到能手算。先把上面第 2 件事做掉。以后每场看两个数：被拒发数，目标 3 以内，12-24 是 6，12-27 是 11；同一题第三发被拒的次数，目标 0，12-27 是 A 和 B 两道。
+  \item \textbf{后半场：清完签到题以后的三个小时。} 现在这段时间只出 0 到 3 题。做法都在守则里：过一题停两分钟，定下一题和谁写（第 6 条）；每 30 分钟看一次榜（第 1 条）；同一题第二次被拒就停（第 4 条）。以后每场看：最长无通过，目标 60 分钟以内，六场是 108、181、89、103、125、206；2:00 时榜上的下一题有没有人读。
+  \item \textbf{补题：先补再打。} 约定是每场补到赛时过题数加 2。15 天打了 6 场，补题清单的 15 行都还有人没补完。12-27 这场只有 xiandehuangyu 补到了。建议把“12-27 的 B、K 三个人都过了”当作下一场开打的条件。
+  \item \textbf{知识：对着没过的中档题补。} 下面七道就是最对口的训练题，都在补题清单里。
+\end{enumerate}
+\begin{keeptable}{@{}l l Y L{.2\linewidth}@{}}
+  \fixedhead{没过的中档题 & 正式队通过率 & 要会什么 & 清单上还差谁}
+  12-27 B & 34\% & 先用暴力把最优解的样子打出来再想；交之前估答案的最大值 & Lucius7\\
+  12-27 K & 22\% & 询问离线，有序集合维护 & Lucius7、imper0r\\
+  12-19 E & 18\% & 树的直径和中心，加点时增量维护 & Lucius7、imper0r\\
+  12-19 D & 16\% & 枚举折返点改成前后缀最值 & 三个人\\
+  12-24 D & 9\% & 换坐标以后，怎么不枚举所有点对 & Lucius7、imper0r\\
+  12-17 C & 8\% & 用段代替点，线段树 & Lucius7\\
+  12-17 B & 6\% & 概率 DP，前缀和 & Lucius7\\
+  \bottomrule
+\end{keeptable}
+
+补完这些再接专项题单（2024–2025 邀请赛题库，每人 30 题，第一轮排在 12-28 到 01-10）。题单的分法和这张表是一致的：数据结构、树和构造归 Lucius7，图论、几何和限时实现归 xiandehuangyu，贪心证明、计数概率和数论归 imper0r。
+
+\textbf{两件事要三个人定}，都来自 12-27 的复盘，还没定：
+\begin{itemize}
+  \item 被拒两次的题是 imper0r 自己在写的时候，谁喊停。守则第 4、5 条的执行人都是 imper0r，12-27 的 A 和 B 正好都是这种情况。建议由 Lucius7 喊。
+  \item 守则第 5 条只按连续 30 分钟算，拦不住两道题轮流上屏。12-27 的 B 每一段都不到 30 分钟，累计 108 分钟。要不要加一句：同一题累计上机满 60 分钟还没有提交，就停两分钟，重新定谁写、几点放弃。
+\end{itemize}
+
+\section{下一场打什么}
+队伍的约定是选预计能过 5 到 7 题的场，5 小时的区域赛或邀请赛和 3 小时左右的中等场交替打。六场打的都是 5 小时的。按上面的分档再加一条：中档题要有三道以上，后半场才有东西可练。
+
+下面四场都是 5 小时，北京 12 题，其余 13 题，三个人在 Codeforces 上都没有交过。3 小时的中等场没有同口径的榜可以分档，这里没有列。
+\par\nobreak
+\begin{keeptable}{@{}L{.2\linewidth} L{.08\linewidth} L{.15\linewidth} L{.1\linewidth} L{.165\linewidth} Y@{}}
+  \fixedhead{候选（Gym 编号，\newline 正式队数） & 过半队能过的题 & 中档题和通过率 & 预计过几题 & 奖牌线 & 怎么看}
+  2026 CCPC 秦皇岛邀请赛暨河北省赛（106695，363 队） & 5 道 & 3 道：K 41\%、A 18\%、F 6\% & 6 到 7 题 & 金 7 题 / 546，银 6 题 / 457，铜 5 题 / 313 & 结构和 12-27 最像，那场是 4 道加 B 34\%、L 30\%、K 22\%。适合原样再考一次\\
+  2026 黑龙江省赛（106534，138 队） & 4 道 & 5 道：C 46\%、B 37\%、J 28\%、E 8\%、A 7\% & 6 到 7 题 & 金 8 题 / 1207，银 6 题 / 769，铜 4 题 / 575 & 中档题有 5 道，后半场练得到\\
+  2026 北京市赛（106694，89 队） & 5 道 & 5 道：F 39\%、K 33\%、I 14.6\%、C 12\%、G 7\% & 7 题 & 榜单里的奖牌数对不上，不列 & 队伍少而强，同样的通过率题会更难\\
+  2026 ICPC 南昌邀请赛暨江西省赛（106551，368 队） & 4 道 & 2 道：J 21\%、C 5\% & 4 到 5 题 & 金 5 题 / 374，银 4 题 / 223 & 四道签到之后只有一道 21\% 的题，比的是手速，先不选\\
+  \bottomrule
+\end{keeptable}
+
+“预计过几题”是估计，各场对手强弱不同。依据是我们这四场：通过率 30\% 以上的 24 道过了 23 道，15\% 到 30\% 的 4 道过了 1 道。所以下限取 30\% 以上的题数，上限取 15\% 以上的题数。
+
+建议先打秦皇岛，再打黑龙江，由三个人定。秦皇岛的银牌线是 6 题 / 457：过半队能过的 5 道加上 K，还要罚时少。专项题库的 18 场（2024–2025 邀请赛）题目已经拿去练，不再整场打。这四场在别的平台做没做过，要问本人。
+
+\section{进度}
+\Needspace{11\baselineskip}
+\subsection{补题清单}\label{sec:backlog}
+
+状态按 Codeforces 上各自账号的赛后提交填。是不是独立写的要问本人，在别的平台补的查不到。
+\begin{xltabular}{\linewidth}{@{}L{.17\linewidth} Y L{.2\linewidth} L{.22\linewidth}@{}}
+  \tablehead{题 & 要会什么 & 已经过了 & 还差谁}
+  12-27 B & 先用暴力把最优解的样子打出来再想；交之前估答案的最大值 & xiandehuangyu、imper0r & Lucius7\\
+  12-27 K & 询问离线；先用一句话讲清“删掉一个元素，哪里会变” & xiandehuangyu（12-28，一发过） & Lucius7、imper0r\\
+  12-24 D & 换坐标以后，怎么不枚举所有点对 & xiandehuangyu & Lucius7、imper0r\\
+  12-24 K，用换根重写 & 先把“从 u 换到 v”写成一行式子 & imper0r & Lucius7\\
+  12-19 D & 枚举折返点改成前后缀最值 & 没有 & 三个人\\
+  12-19 E & 树的直径和中心，加点时增量维护 & xiandehuangyu & Lucius7、imper0r\\
+  12-19 F，用阶梯线重写 & 每轮最多问 2n$-$1 次 & imper0r & Lucius7\\
+  12-19 G、C & exgcd 加整除分块；构造 & 没有 & imper0r\\
+  12-17 C & 用段代替点，线段树 & imper0r & Lucius7\\
+  12-17 B & 概率 DP，前缀和 & imper0r & Lucius7，交过 3 发没过\\
+  12-17 K & 卷积 & 没有 & imper0r\\
+  12-17 L、I & 凸包加双指针；函数图构造 & 没有 & xiandehuangyu\\
+  12-15 A & 找不变量，先用小数据打表 & xiandehuangyu、imper0r & Lucius7，账号上过的那次是 imper0r 的代码\\
+  12-15 G & 试过的队 89\% 都过了，赛时没人读 & imper0r & 讲给另外两人\\
+  12-13 G & 构造：不变量加 DFS 树 & 不在 Codeforces 上，自己填 & 三个人，imper0r 先做\\
+\end{xltabular}
+
+和 12-27 那版清单比，变了一格：K 多了 xiandehuangyu。另外两人都把队友赛中过的 L 自己写了一遍，xiandehuangyu 在 12-27 被拒 1 发后过，imper0r 在 12-29 一发过。
+
+\subsection{12-27 排的个人清单}
+
+每人 3 道必做、2 道加练，12-27 晚上排的，到截止时间过去一天多。
+\par\nobreak
+\begin{keeptable}{@{}l Y Y Y Y@{}}
+  \fixedhead{ & 必做 1 & 必做 2 & 必做 3 & 加练 4、5}
+  Lucius7 & 12-27 B：没交 & 12-27 K：没交 & 24 西安 F：在洛谷，查不到 & 25 东北 H、25 广东 G：没交\\
+  xiandehuangyu & 12-27 K：12-28 一发过 & 25 广西 B：在牛客，查不到 & 25 福建 H：没交 & 24 长春 G、25 东北 L：没交\\
+  imper0r & 12-27 K：没交 & 25 福建 L：没交 & 24 长春 L：没交 & 24 西安 D 在洛谷，查不到；24 山东 D：没交\\
+  \bottomrule
+\end{keeptable}
+
+\subsection{专项题单}
+
+每人 30 题，分三轮和备选，第一轮排在 12-28 到 01-10。Codeforces 上能查的部分（Lucius7 25 题、xiandehuangyu 21 题、imper0r 26 题），到截止时间三个人都还没有交过。洛谷、牛客、QOJ 上的 18 题查不到，做完自己记。
+
+\clearpage
+\section{Lucius7}\label{sec:lucius7}
+\begin{key}
+  主写了全队近一半的题，开局稳，被拒已经降到每场一两发。欠的是赛后补题，和把暴力写在第一发之前。
+\end{key}
+\statrow{\stat{17 题}{六场主写通过}}{\stat{24 发}{六场被拒}}{\stat{6 / 13}{主写的题一发过（Codeforces 五场）}}{\stat{1 题}{赛后补过（Codeforces 五场）}}
+\begin{itemize}
+  \item \textbf{赛时分工}\quad 签到题和实现题主写，调度键盘，看榜。
+  \item \textbf{归属}\quad 主写和被拒含按写法推断的归属。确认过的是 12-13、12-24 两场，共 9 题 8 发。12-15、12-17、12-19 三场和 12-27 的 C、L 是推断的，还没确认。
+\end{itemize}
+
+\subsection{六场}
+\par\nobreak
+\begin{keeptable}{@{}L{.18\linewidth} Y L{.14\linewidth} L{.3\linewidth}@{}}
+  \fixedhead{场次 & 主写通过（比赛时间） & 被拒 & 赛后补过（Codeforces）}
+  12-13 UCup & D、H、E、J & 6 & 不在 Codeforces 上，查不到\\
+  12-15 CF 2296 & D 0:12（一发过）、F 3:36 & 4：F 3、A 1 & 无\\
+  12-17 Gym 105941 & J 0:14（一发过）、G 1:37 & 6：G 1、F 5 & F（当晚自己重写）。B 交了 3 发没过\\
+  12-19 Gym 105143 & I 0:20、F 3:20 & 5：I 1、F 4 & 无\\
+  12-24 Gym 105158 & F 0:05（一发过）、J 0:30、H 1:19、K 2:36（一发过）、C 4:41（一发过） & 2：J 1、H 1 & 无\\
+  12-27 Gym 106550 & C 0:09（一发过）、L 4:50 & 1：L 1 & 无\\
+  \bottomrule
+\end{keeptable}
+\begin{itemize}
+  \item \textbf{合计}\quad 主写通过 17 题，占全队 35 题的近一半。被拒 24 发。Codeforces 五场主写的 13 题里 6 题一发过，赛后补过 1 题。
+  \item \textbf{被拒怎么看}\quad Codeforces 五场的 18 发里，12 发在三道 F 上（12-15 的 3 发、12-17 的 5 发、12-19 的 4 发），都是模型没定就开写。其余 6 发每题 1 发。四场有官方终榜的比赛里，14 发有 9 发落在过半正式队能过的题上。
+  \item \textbf{中档题}\quad 四场过掉的 8 道中档题，4 道是 Lucius7 主写：12-19 的 F，12-24 的 K、C，12-27 的 L。
+\end{itemize}
+
+\subsection{做得好的}
+\begin{itemize}
+  \item \textbf{开局稳。} Codeforces 五场，自己的第一题在 0:12、0:14、0:20、0:05、0:09 通过，其中四道一发过。
+  \item \textbf{被拒在降。} 逐场是 6、4、6、5、2、1。
+  \item \textbf{卡住会换做法。} 12-24 的 K，队友的换根没写完，接手后改用缩点，13 分钟一发过。
+  \item \textbf{12-27 的 L 第二发是验证过才交的。} 1:35 已经到了提交页，自己停下来去写暴力。终版先讲给队友，样例加 9 组手造数据都和暴力对上才交，一发通过。“没思路先写暴力”是 12-24 记下以后第一次做到。
+\end{itemize}
+
+\Needspace{11\baselineskip}
+\subsection{反复出现的问题}
+\begin{xltabular}{\linewidth}{@{}L{.15\linewidth} Y Y L{.21\linewidth}@{}}
+  \tablehead{问题 & 以前的证据 & 12-27 & 现在}
+  赛后不补题 & Codeforces 五场只补过 12-17 的 F。12-17 的 B 交 3 发没过，之后没有再交 & 到截止时间 B、K 都没交 & \stN{没变}。补题清单 15 行里 11 行还差 Lucius7\\
+  结论没验证就交 & 12-13 的 D 前三发是三个不同的判定条件。12-15 的 F 写的是没验证过的贪心。12-17 的 F 自己加了一条题面没有的限制。12-19 的 F 选了证不出上界的做法 & L 第一发是猜的结论，n = 2、a = [1, 3] 就错。交之前队友说过不像 & \stN{还在}，每场一次\\
+  暴力写得晚，用得慢 & 12-24 后半场没思路，C 和 D 的暴力都只要十几行，没有写 & L 的暴力是被拒以后 1:39 才开始写的，到通过用了 3 小时 11 分钟。读一组算一组，数据是一组一组手敲的 & \stP{改了一半}。会写了，要挪到第一发之前，并且枚举小数据打印成表\\
+  看榜晚（守则第 1 条） & 第一次看榜：12-15 是 3:28，12-19 是 3:31，12-24 是 0:42 & 1:34，是队友提出来的。0:26 在看 H，这道题江苏榜到终场只有 11 队通过 & \stN{还在}。约定是 0:30 以内\\
+  同一个测试点连错几发 & 12-17 的 F、12-19 的 F 各有 4 发错在同一个点。12-17 赛后的 B 也是 3 发同一个点 & 没有出现 & \stY{连续两场没有出现}，下一场再做到就删\\
+  再读一遍就能发现的小错 & 12-17 的 G、12-19 的 I。12-24 的 J 枚举排列前没排序，H 连乘没取模 & 没有出现 & \stY{一场没有出现}\\
+  经典模型见得少 & 阶梯线（12-19 的 F）、树的直径（12-19 的 E）、用段代替点的线段树（12-17 的 C） & 没有新证据 & 对应的题都还在补题清单里\\
+\end{xltabular}
+
+\subsection{VP 以外}
+\begin{itemize}
+  \item 12-13 以来打了 2 场个人赛：12-14 的 Educational Round 197 和 12-22 的 Round 1142（Div. 2）。一共 8 题，5 题第一发过，被拒 3 发。
+  \item 12-25、12-26 做了两道 DP 练习（CF 698A、977F），都一发过。这两天补题清单上的题没有动。
+  \item 12-27 的 VP 结束以后，Codeforces 上没有新的提交。
+\end{itemize}
+
+\subsection{欠着的题}
+\textbf{12-27 排的清单}（3 道必做，2 道加练）
+\par\nobreak
+\begin{keeptable}{@{}l L{.42\linewidth} Y@{}}
+  \fixedhead{ & 题 & 状态}
+  必做 1 & \plink{https://codeforces.com/gym/106550/problem/B}{12-27 B} & 没交\\
+  必做 2 & \plink{https://codeforces.com/gym/106550/problem/K}{12-27 K} & 没交\\
+  必做 3 & \plink{https://www.luogu.com.cn/problem/P10558}{24 西安 F}，博弈 & 在洛谷，查不到，做完自己记\\
+  加练 4 & \plink{https://codeforces.com/gym/105924/problem/H}{25 东北 H}，二分答案 & 没交\\
+  加练 5 & \plink{https://codeforces.com/gym/105945/problem/G}{25 广东 G} & 没交\\
+  \bottomrule
+\end{keeptable}
+
+\textbf{补题清单上还差 Lucius7 的 11 项}\quad 12-27 的 B、K。12-24 的 D，K 用换根重写。12-19 的 D、E，F 用阶梯线重写。12-17 的 C、B。12-15 的 A。12-13 的 G。每道要会什么见第 \ref{sec:backlog} 节的补题清单。
+
+\textbf{专项题单}\quad 30 题里 Codeforces 上能查的 25 题，还没有交过。第一轮 8 题排在 12-28 到 01-10。
+
+\Needspace{11\baselineskip}
+\subsection{到下一场之前}
+\begin{xltabular}{\linewidth}{@{}l Y L{.3\linewidth} L{.12\linewidth}@{}}
+  \tablehead{\# & 做什么 & 怎么验收 & 期限}
+  1 & 补 12-27 的 B 和 K。B 先写 x $\le$ 2000 的暴力，把最优的拆法打出来，再定怎么枚举。K 上机前先讲清两件事：询问按什么顺序处理，要维护的是什么 & 自己的账号在 Codeforces 上通过。B 的第一发之前和暴力对过 & 下一场开打之前\\
+  2 & \textbf{新增：补题排在别的练习前面。} 每场 VP 之后两天内补到赛时过题数加 2。旧账先清最对口的三道：12-24 的 D、12-19 的 E、12-17 的 C & Codeforces 上的赛后通过。补题清单上还差 Lucius7 的从 11 项降到 6 项 & 01-10\\
+  3 & 暴力写在第一发之前。没思路的题先用 10 分钟写 n $\le$ 7 的暴力，枚举所有小数据打印成表，看着表找规律 & 下一场的结论题、博弈题、构造题：比赛目录里有暴力文件，而且出现在第一发之前 & 下一场\\
+  4 & 0:30 之前第一次看榜，之后每 30 分钟一次。清完签到题时召集两分钟短会，定下一题、谁写、几点放弃（守则第 1、6 条） & 复盘里第一次看榜在 0:30 以内。2:00 时榜上通过数最高的两道没过的题都有人读过 & 下一场\\
+  5 & 专项题单第一轮当记分题做，每题记一笔：一发过、几发过、没过。交之前过四问：最小的几个 n 手算过吗，相等和重复的数据试过吗，最大数据跑过吗，每条限制题面都有原话吗 & 目标是连续 20 题里 14 题一发过。Codeforces 上的能查，洛谷和 QOJ 上的自己记 & 01-10\\
+\end{xltabular}
+
+第 2 条是这次新加的，其余四条是以前定过、还没做到的。
+
+\clearpage
+\section{xiandehuangyu}\label{sec:xiandehuangyu}
+\begin{key}
+  六场只被拒 9 发，关键的一步多半是 xiandehuangyu 先说出来的，补题也跟上了。欠的是赛中把想法交出来，和一个人做题时被拒以后先找反例。
+\end{key}
+\statrow{\stat{11 题}{六场主写通过}}{\stat{9 发}{六场被拒}}{\stat{5 / 10}{主写的题一发过（Codeforces 五场）}}{\stat{7 题}{赛后补过（Codeforces 五场）}}
+\begin{itemize}
+  \item \textbf{赛时分工}\quad 出思路，自己的想法自己写，提交前把关。
+  \item \textbf{归属}\quad 主写和被拒含按写法推断的归属。确认过的是 12-13、12-24 两场，12-19 的 B 的最后一版和 12-27 的 F，共 6 题 2 发。12-15、12-17 两场和 12-19 的 K 是推断的。没交的草稿归属也是按码风和录音推断的。
+\end{itemize}
+
+\subsection{六场}
+\par\nobreak
+\begin{keeptable}{@{}L{.18\linewidth} Y L{.14\linewidth} L{.3\linewidth}@{}}
+  \fixedhead{场次 & 主写通过（比赛时间） & 被拒 & 赛后补过（Codeforces）}
+  12-13 UCup & F & 0 & 不在 Codeforces 上，查不到\\
+  12-15 CF 2296 & E 0:35 & 4：E 1、A 3 & A（12-16）\\
+  12-17 Gym 105941 & D 0:06（一发过）、H 0:16（一发过）、F 3:25 & 3：F 3 & 无\\
+  12-19 Gym 105143 & K 0:26（一发过）、B 1:37 & 0 & E（12-24）\\
+  12-24 Gym 105158 & M 0:28（一发过）、A 0:59（一发过）、L 1:53 & 1：L 1 & C、D（12-25，D 被拒 1 发后过）\\
+  12-27 Gym 106550 & F 1:07 & 1：F 1 & B（12-27，被拒 6 发后过）、L（12-27，被拒 1 发后过）、K（12-28，一发过）\\
+  \bottomrule
+\end{keeptable}
+\begin{itemize}
+  \item \textbf{合计}\quad 主写通过 11 题，被拒 9 发。Codeforces 五场主写的 10 题里 5 题一发过，赛后补过 7 题，其中 4 题一发过。
+  \item \textbf{被拒怎么看}\quad 四场有官方终榜的比赛里主写 9 题，被拒 5 发，4 发在过半正式队能过的题上（12-17 的 F 3 发，12-27 的 F 1 发）。被拒少也因为交得少：12-27 写得最久的 B 没有交。
+  \item \textbf{中档题}\quad 四场过掉的 8 道中档题，2 道是 xiandehuangyu 主写：12-24 的 L、A。
+\end{itemize}
+
+\subsection{做得好的}
+\begin{itemize}
+  \item \textbf{自己想、自己写的题多数一发过。} 12-17 的 D、H，12-19 的 K，12-24 的 M、A。
+  \item \textbf{关键的一步说得早。} 12-17 的 F、E、C，12-19 的 K、B、M、E，12-24 的 B、A、L、C，最先说出要点的都是 xiandehuangyu。
+  \item \textbf{补题跟上了。} 12-24 的 D 第二天就补了，这道题队里目前只有 xiandehuangyu 过了。12-27 之后一天内补完 B、L、K，K 一发过。12-27 的清单必做 1 已经完成。
+  \item \textbf{开始用程序验算。} 12-24 的 A 先用 Python 确认进位的想法再写，一发过。12-27 的 B 写了一份枚举，找到 10350 这个数，推翻了自己的式子。
+  \item \textbf{VP 以外练得勤。} 12-13 以来打了 5 场个人赛，另外做了 6 道练习。
+\end{itemize}
+
+\Needspace{11\baselineskip}
+\subsection{反复出现的问题}
+\begin{xltabular}{\linewidth}{@{}L{.15\linewidth} Y Y L{.21\linewidth}@{}}
+  \tablehead{问题 & 以前的证据 & 12-27 & 现在}
+  没有完整做法就占键盘 & 12-15 的 A 写了 120 分钟，3 发没过 & B 的三份草稿上屏 45 分半，其中一份 33 分钟，0:18 就开写，到终场样例没过。二分不单调，4:03 才被队友问出来。L 的草稿上屏 27 分半，没写完。全场自己的文件上屏 79 分钟，交上去的只有 F 的 6 分钟 & \stN{又出现}。上机不少了，交出来的少\\
+  一个人做题时，被拒了就接着交 & 12-13 的 E 公式是一发一发试出来的。12-15 的 A 交了 3 发。12-17 的 F 超内存以后先改的是变量类型 & 赛中没有出现，F 是讲清楚才改的，一次改对。赛后补 B：19:01 到 19:09 交了 6 次，5 发被拒 & \stP{赛中改善}，赛后和个人赛里还在。12-13 以来一个人交的题被拒 24 发，19 发之后 5 分钟内就再交了，其中 7 次又被拒\\
+  不估时间、内存和答案上界 & 12-15 的 E 在循环里拼字符串，超时。12-17 的 F 重复入队，超内存 2 发、超时 1 发。12-24 的 L 无穷大取了 1e9 & 赛中没有出现。赛后补 B 有 3 发超时 & \stN{还在}\\
+  最小的数据没试 & 以前没有记过 & F 第一发在 n = 2、b = [0, 0] 就错，开写之前没有讲过做法 & \stN{新出现}。守则第 3 条清单的第一项\\
+  好想法只说一遍 & 12-17 的 F、C 说对了，没有人接。12-24 的 D 和 C 也是 & 看不出 & 没有新证据\\
+  写得慢，接口不熟 & 12-17 的 F 第一版写了 45 分钟 & 看不出 & 没有新证据。专项题单里排了限时题\\
+  图论题放着没读 & 只有 12-19 一场：E 的通过数在涨，没有去读 & 没有触发 & 12-19 的 E 赛后补了\\
+\end{xltabular}
+
+\subsection{VP 以外}
+\begin{itemize}
+  \item 12-13 以来打了 5 场个人赛，22 题里 14 题第一发过，被拒 12 发。
+  \begin{itemize}
+    \item Div. 2 的三场（12-14 的 Educational Round 197、12-15 的 Round 1141、12-26 的 Round 1144）：11 题，5 题第一发过，被拒 10 发。
+    \item Div. 3 的两场（12-22 的 Round 1142、12-24 的 Round 1143）：11 题，9 题第一发过，被拒 2 发。
+  \end{itemize}
+  \item 另外做了 6 道练习：Rutgers 2024 秋季赛（Gym 105712）的 H、A、L，Gym 106895 的 C，Round 1142（Div. 3）赛后补的 E、F1。
+  \item 最近一次提交是 12-28 10:32，12-27 的 K。
+\end{itemize}
+
+\subsection{欠着的题}
+\textbf{12-27 排的清单}（3 道必做，2 道加练）
+\par\nobreak
+\begin{keeptable}{@{}l L{.42\linewidth} Y@{}}
+  \fixedhead{ & 题 & 状态}
+  必做 1 & \plink{https://codeforces.com/gym/106550/problem/K}{12-27 K} & 12-28 一发过\\
+  必做 2 & \plink{https://ac.nowcoder.com/acm/contest/110811/B}{25 广西 B}，限时写 & 在牛客，查不到，做完自己记\\
+  必做 3 & \plink{https://codeforces.com/gym/105977/problem/H}{25 福建 H}，BFS 加分类讨论 & 没交\\
+  加练 4 & \plink{https://codeforces.com/gym/105170/problem/G}{24 长春 G}，限时写 & 没交\\
+  加练 5 & \plink{https://codeforces.com/gym/105924/problem/L}{25 东北 L} & 没交\\
+  \bottomrule
+\end{keeptable}
+
+\textbf{补题清单上还差 xiandehuangyu 的 4 项}\quad 12-19 的 D。12-17 的 L、I。12-13 的 G。每道要会什么见第 \ref{sec:backlog} 节的补题清单。
+
+\textbf{专项题单}\quad 30 题里 Codeforces 上能查的 21 题，还没有交过。第一轮 8 题排在 12-28 到 01-10。
+
+\Needspace{11\baselineskip}
+\subsection{到下一场之前}
+\begin{xltabular}{\linewidth}{@{}l Y L{.3\linewidth} L{.12\linewidth}@{}}
+  \tablehead{\# & 做什么 & 怎么验收 & 期限}
+  1 & 上机前写三行：结论，为什么对或者一组反例，复杂度和答案上界。然后讲给一个队友，听的人至少问一句“为什么是对的”（守则第 2 条） & 下一场：自己开写的每道题，开写之前有人听过。复盘里没有上屏超过 30 分钟却没有交的文件 & 下一场\\
+  2 & \textbf{新增：一个人做题时，被拒以后先拿到一组错的数据再交。} 手造不出来就写暴力对拍。这是把守则第 4 条用到个人赛和补题上 & 看 Codeforces 记录：被拒之后 5 分钟内再交又被拒的次数。12-13 以来是 7 次，之后新做的题里是 0 次 & 从现在起，01-10 查一次\\
+  3 & 交之前口算三个数：运算次数、内存、答案最大值。无穷大统一取 1e18 & 清单和专项题里，没有因为超时、超内存或上界被拒 & 01-10\\
+  4 & 做完清单必做 2、3。25 广西 B 限时写。25 福建 H 分类的结论先和暴力对拍，对上了再交 & 福建 H 在 Codeforces 上通过。广西 B 自己记一笔用时和第几发过 & 下一场开打之前\\
+  5 & 每周 3 道限时 20 分钟的中等实现题，从专项题单里标了“限时写”的题开始 & 每题记从想清楚到通过的分钟数，目标是 20 分钟内一发过 & 01-10\\
+\end{xltabular}
+
+第 2 条是这次新加的，其余四条是以前定过、还没做到的。
+
+\clearpage
+\section{imper0r}\label{sec:imper0r}
+\begin{key}
+  每场都在两天内补题，补的 11 题里 10 题一发过，推导和读代码找错都强。赛中主写的题却没有一题一发过，欠的是交之前验证，和被拒以后停手。
+\end{key}
+\statrow{\stat{7 题}{六场主写通过}}{\stat{28 发}{六场被拒}}{\stat{0 / 6}{主写的题一发过（Codeforces 五场）}}{\stat{11 题}{赛后补过（Codeforces 五场）}}
+\begin{itemize}
+  \item \textbf{赛时分工}\quad 主码手，写对拍，计时和止损。守则第 4、5 条的执行人。
+  \item \textbf{归属}\quad 主写和被拒含按写法推断的归属。确认过的是 12-13、12-24 两场和 12-27 的 I、A、B，共 4 题 20 发。12-15、12-17、12-19 三场是推断的。
+\end{itemize}
+
+\subsection{六场}
+\par\nobreak
+\begin{keeptable}{@{}L{.18\linewidth} Y L{.14\linewidth} L{.3\linewidth}@{}}
+  \fixedhead{场次 & 主写通过（比赛时间） & 被拒 & 赛后补过（Codeforces）}
+  12-13 UCup & I & 8 & 不在 Codeforces 上，查不到\\
+  12-15 CF 2296 & 无 & 2：A 2 & A、F、G（12-16）\\
+  12-17 Gym 105941 & M 0:31、E 1:56 & 2：M 1、E 1 & B、C（12-18）\\
+  12-19 Gym 105143 & M 3:54 & 4：B 2、M 2 & F（12-19）\\
+  12-24 Gym 105158 & B 0:39 & 3：B 1、L 2 & M、K、C（12-25，C 被拒 3 发后过）\\
+  12-27 Gym 106550 & I 0:25、A 1:24 & 9：I 1、A 3、B 5 & B（12-27，一发过）、L（12-29，一发过）\\
+  \bottomrule
+\end{keeptable}
+\begin{itemize}
+  \item \textbf{合计}\quad 主写通过 7 题，被拒 28 发。Codeforces 五场主写的 6 题没有一发过的，赛后补过 11 题，其中 10 题一发过。
+  \item \textbf{被拒怎么看}\quad 主码手接的常是全队卡得最久的题。四场有官方终榜的比赛里被拒 18 发，10 发在中档题上：12-17 的 E 1 发，12-19 的 M 2 发，12-24 的 L 2 发，12-27 的 B 5 发。12-27 一个人写了三道，B 一道就占 5 发。
+  \item \textbf{按原因分}\quad Codeforces 五场的 20 发：没验证的做法先交 10 发，边界和计数 8 发，复杂度 2 发。这是这一页自己归的，比\plink{https://github.com/theLucius7/Airplane-Mode/blob/main/playbook/diagnosis.md}{逐发找原因}的五类粗，实现和边界并成了一类。
+  \item \textbf{中档题}\quad 四场过掉的 8 道中档题，2 道是 imper0r 主写：12-17 的 E、12-19 的 M。
+\end{itemize}
+
+\subsection{做得好的}
+\begin{itemize}
+  \item \textbf{补题快。} Codeforces 五场每场都在两天内补，一共 11 题。12-15 的 G 和 12-17 的 B、C，队里目前只有 imper0r 过了。12-27 的 B 赛后 54 分钟一发补过。
+  \item \textbf{推导强。} 12-24 的 D，式子和坐标变换都是 imper0r 推出来的。12-27 的 B，答案在 x 的四分之一次方量级也是 imper0r 估出来的。
+  \item \textbf{读别人的代码找错快。} 12-17 不到 4 分钟看出一处 \texttt{break} 应该是 \texttt{continue}。12-27 的 4:03 问出队友那份 B 的二分不单调。
+  \item \textbf{12-27 的 A 做法第一发就是对的}，二分答案加区间合并，错在边界。这一场主写通过 2 题，和 12-17 一样，是自己六场里最多的。
+\end{itemize}
+
+\Needspace{11\baselineskip}
+\subsection{反复出现的问题}
+\begin{xltabular}{\linewidth}{@{}L{.15\linewidth} Y Y L{.21\linewidth}@{}}
+  \tablehead{问题 & 以前的证据 & 12-27 & 现在}
+  没验证的做法先交 & 12-15 的 A 第一发模拟。12-17 的 M 只数了重边，没处理环。12-19 的 B 两发贪心。12-24 的 B 第一发，L 两发贪心 & B 的前 3 发是贪心，x = 60、60、4 就错。交之前只跑了样例 & \stN{又出现}。待确认的那条“贪心先对拍再交”就是冲着它定的\\
+  边界和计数 & 12-15 的 A 计数变量没初始化。12-17 的 E 字典树数组开小。12-19 的 M 两发都是计数先后扣错 & I 拿第一个串的长度去扫第二个串。A 相邻的整数区间没合并 1 发，二分上界小了 2 发 & \stN{又出现}\\
+  复杂度靠交上去试 & 12-13 的 J 四分半里超时 3 次。12-19 在 n = 5000 时写三层循环 & B 的最后 2 发把暴力交上去，一分半里超时两次 & \stN{又出现}\\
+  被拒以后猜一个再交 & 12-24 的 L 第 2 发只放大了一个常数 & A 的第 3 发是猜的，只改了排序的写法，还错在同一个点。B 的第 2 发把窗口从 200 放大到 2000，输出完全一样。A、B 都是第二次被拒以后没有停 & \stN{12-27 最突出}。一个人做题时也有：12-13 以来被拒 11 发，9 发之后 5 分钟内就再交了，其中 4 次又被拒\\
+  估出来的量级没拿去对输出 & 以前没有记过 & 自己估过 10$^{9}$ 的答案在 200 以内，程序输出 14129，在屏幕上停了 90 秒，照交 & \stN{新出现}\\
+  对拍和计时没到位 & 12-25 定了每人搭通一次对拍，分工里对拍脚本和常用暴力归 imper0r & 生成器 3:48 才开始写，1 万组数据没有喂给任何程序，交上去的那一版在里面错 8014 组。A、B 被拒两次以后没有人喊停 & \stN{没做到}\\
+  赛中主写少，没有一发过 & Codeforces 五场主写的 6 题都先被拒过 & 主写 2 题，都先被拒过 & \stP{题数多了}，一发过仍然没有\\
+\end{xltabular}
+
+\subsection{VP 以外}
+\begin{itemize}
+  \item 12-13 以来打了 2 场个人赛：12-14 的 Educational Round 197 和 12-26 的 Round 1144（Div. 2）。一共 7 题，5 题第一发过，被拒 3 发。
+  \item 另外做了 6 道练习，过了 5 道：Educational Round 197 的 E（被拒 2 发后过）、Round 1144 的 D、Rutgers 2024 秋季赛（Gym 105712）的 E 和 L、Gym 105698 的 D。24 昆明邀请赛的 A 交了 2 发没过。
+  \item 最近一次提交是 12-29 00:04，12-27 的 L，一发过。
+\end{itemize}
+
+\subsection{欠着的题}
+\textbf{12-27 排的清单}（3 道必做，2 道加练）
+\par\nobreak
+\begin{keeptable}{@{}l L{.42\linewidth} Y@{}}
+  \fixedhead{ & 题 & 状态}
+  必做 1 & \plink{https://codeforces.com/gym/106550/problem/K}{12-27 K} & 没交\\
+  必做 2 & \plink{https://codeforces.com/gym/105977/problem/L}{25 福建 L}，结论题 & 没交\\
+  必做 3 & \plink{https://codeforces.com/gym/105170/problem/L}{24 长春 L}，贪心加分类讨论 & 没交\\
+  加练 4 & \plink{https://www.luogu.com.cn/problem/P10556}{24 西安 D} & 在洛谷，查不到，做完自己记\\
+  加练 5 & \plink{https://codeforces.com/gym/105385/problem/D}{24 山东 D}，贪心 & 没交\\
+  \bottomrule
+\end{keeptable}
+
+\textbf{补题清单上还差 imper0r 的 8 项}\quad 12-27 的 K。12-24 的 D。12-19 的 D、E、G、C。12-17 的 K。12-13 的 G。另有一件：把 12-15 的 G 讲给另外两人。每道要会什么见第 \ref{sec:backlog} 节的补题清单。
+
+\textbf{专项题单}\quad 30 题里 Codeforces 上能查的 26 题，还没有交过。第一轮 8 题排在 12-28 到 01-10。
+
+\Needspace{11\baselineskip}
+\subsection{到下一场之前}
+\begin{xltabular}{\linewidth}{@{}l Y L{.3\linewidth} L{.12\linewidth}@{}}
+  \tablehead{\# & 做什么 & 怎么验收 & 期限}
+  1 & \textbf{新增：把对拍模板放进比赛目录，并演练一次。} 四个文件：正解、暴力、生成器、循环脚本。先解决 12-27 遇到的四件事：终端里的 \texttt{g++} 找不到 \texttt{bits/stdc++.h}，没有生成器模板，暴力和正解写在同一个文件里，数据重定向给了编译命令 & 拿 12-27 的 B 赛中第一发当待测程序，5 分钟内搭好，并停在一组答案不同的小数据上。复盘记的最小反例是 x = 60 & 下一场开打之前\\
+  2 & 同一题第二次被拒就停手，下机找反例，没有反例不再交（守则第 4 条）。重交之前写一句：错在哪，改完以后哪组输入的输出会从多少变成多少。写不出来就不交 & 下一场没有一道题出现第三发被拒。12-27 是 A 和 B 两道 & 下一场\\
+  3 & 贪心和结论题第一发之前跑过对拍，随机范围开到 30。交之前先说出最大数据的答案大概多大，再和程序的输出对一下 & 清单必做 2、3 第一发之前都跑过对拍，至少一道一发过 & 下一场开打之前\\
+  4 & 交前 30 秒造四组数据：最小、最大、恰好相等或整除、样例没走到的分支。口算复杂度：10$^{8}$ 次约 1 秒，n = 5000 只能 O(n$^{2}$)，n = 2$\times$10$^{5}$ 只能 O(n log n) & 下一场主写的题至少一道一发过 & 下一场\\
+  5 & 补 12-27 的 K，写完先造上面那四组数据 & 自己的账号在 Codeforces 上通过 & 下一场开打之前\\
+\end{xltabular}
+
+第 1 条是这次新加的，其余四条是以前定过、还没做到的。被拒的题是 imper0r 自己在写的时候由谁喊停，要三个人定，见第 \ref{sec:direction} 节。
+
+\section{数字怎么来的}\label{sec:source}
+\par\nobreak
+\begin{keeptable}{@{}L{.25\linewidth} Y@{}}
+  \fixedhead{数字 & 来源和算法}
+  六场成绩表 & 仓库的\plink{https://github.com/theLucius7/Airplane-Mode/blob/main/data/summary.md}{台账}，和队伍 Drive 上 README 的成绩表一致。12-15 起的五场用 Codeforces 的提交重算过。12-13 不在 Codeforces 上，是 Lucius7 确认的数\\
+  罚时、被拒、首交通过、最长无通过 & \plink{https://github.com/theLucius7/Airplane-Mode/blob/main/playbook/facts.md}{playbook/facts.md} 的口径。被拒是过题前被拒的提交加上没过的题上的提交\\
+  主写通过、个人被拒 & 台账里每一发的作者，和 \plink{https://github.com/theLucius7/Airplane-Mode/blob/main/data/summary.md}{data/summary.md} 的三人合计一致。主写是写出通过那一版的人，被拒记在写那一发的人名下。有逐条提交的五场共 78 发，确认 30 发，按写法推断 48 发，认法见 \plink{https://github.com/theLucius7/Airplane-Mode/blob/main/team/attribution.md}{team/attribution.md}。12-13 的拆分是 Lucius7 确认的\\
+  赛后补过 & Codeforces 公开接口 \texttt{user.status}，各自账号在五场 VP 比赛里身份为 PRACTICE 的通过，一题算一次。“一发过”指这道题的第一次赛后提交就通过。Lucius7 账号上 12-15 的 A 是 imper0r 的代码，没有算\\
+  通过率分档、清完用时的位置 & RankLand（\texttt{rl.algoux.cn}）的官方终榜，只算正式队，AC 和 FB 都算通过。四场的正式队数是 433、220、424、178。“清完用时”是过半题里最后一道的通过时间，只和同样全部通过这几道题的正式队比\\
+  折合名次、奖牌线 & \plink{https://github.com/theLucius7/Airplane-Mode/blob/main/tools/srk_rank.py}{srk\_rank.py}，静态折算，只放进这一队的题数和罚时\\
+  个人赛 & Codeforces \texttt{user.status} 里 12-13 以来身份为 CONTESTANT 的提交。“第一发过”不算编译错误\\
+  候选场 & 同样用 RankLand 的终榜。是否交过，查三个账号的 \texttt{user.status} 里有没有这场的比赛编号\\
+  \bottomrule
+\end{keeptable}
+
+更新的步骤：
+\begin{enumerate}
+  \item 补题进度：按 \plink{https://github.com/theLucius7/Airplane-Mode/blob/main/playbook/facts.md}{playbook/facts.md} 重新取三个账号的 \texttt{user.status}、刷新台账，再更新这里的“赛后补过”、补题清单、个人清单和专项题单四处，改掉页首的截止时间。
+  \item 打完新的一场：先把这一场记进台账。成绩表加一行，分档的两张表加上这一场，三个人的合计和逐场被拒从台账抄，同步改三份分人的页面。
+  \item “卡在”和“先练”只在有新证据时改。做到了的写明从哪一场起做到，连续两场做到就删。
+  \item 结论和“三件事”最多各三条。新加一条，就把做完的那条拿掉。
+  \item 重出排版版：照着改 \texttt{latex/main.tex} 和两张图，图的源码开头写了怎么加一场。在 \texttt{latex/} 里跑两遍 \texttt{xelatex -no-shell-escape -halt-on-error main.tex}，字体是 TeX Live 自带的 Fandol。把 PDF 另存到这个目录，文件名照现在这份起，日期换成当天。旧的那份留着，是那一天的存档。
+\end{enumerate}
+
+\end{document}
