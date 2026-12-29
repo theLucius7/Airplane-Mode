@@ -519,7 +519,7 @@ class Site:
                     walk(box, visit)  # 框里的链接、图和公式也要处理
                 return box
             elif kind == "Table":
-                walk(c, chip)
+                walk(c[4], chip)  # 只给表身的格子加：表头里的 WA 是栏目名
                 tidy_table(c)
             return None
 

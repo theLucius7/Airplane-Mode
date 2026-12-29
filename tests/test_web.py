@@ -41,10 +41,10 @@ REVIEW = """# 01-02 · 乙场 · VP 复盘
 
 ## 2 每一发
 
-| 序号 | 结果 | 说明 |
-|---|---|---|
-| 1 | WA 2 | 边界 $n = 1$ 没判，这一格的说明写得比较长 |
-| 2 | AC | — |
+| 序号 | 结果 | 说明 | WA |
+|---|---|---|---|
+| 1 | WA 2 | 边界 $n = 1$ 没判，这一格的说明写得比较长 | 1 |
+| 2 | AC | — | 0 |
 
 ![时间线](fig-a.svg)
 
@@ -283,6 +283,7 @@ class BuildTests(Tree):
         self.assertIn("<blockquote>", page)                 # 没写 [!…] 的引用块还是引用块
         self.assertIn('<span class="v v-bad">WA</span>', page)
         self.assertIn('<span class="v v-ok">AC</span>', page)
+        self.assertIn('<th><span class="nw">WA</span></th>', page)      # 表头里的是栏目名，不加颜色
         self.assertIn('<div class="table-wrap"><table', page)
         self.assertRegex(page, r'<img[^>]*src="fig-a\.svg"')
         self.assertRegex(page, r'<img[^>]*class="wide"')
