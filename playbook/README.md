@@ -5,7 +5,7 @@
 | 文件 | 什么时候读 |
 |---|---|
 | [review.md](review.md) | 打完一场做复盘：从读现状到交付的八步 |
-| [after-vp.md](after-vp.md) | 一场 VP 结束之后要学会什么：复盘该回答的问题 |
+| [after-vp.md](after-vp.md) | 刚打完一场，按时间看要留什么、查什么、怎么补和验收。可[双面打印整理单](VP赛后整理单.pdf) |
 | [materials.md](materials.md) | 去 Drive 找材料；材料不全时做到哪一步；赛后 5 分钟该留下什么 |
 | [facts.md](facts.md) | 对时间、算成绩和指标、把一场记进台账 |
 | [recording.md](recording.md) | 要用录屏和录音时：抽帧、转写、分人 |

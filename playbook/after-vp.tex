@@ -1,0 +1,136 @@
+% 在仓库外的空目录运行两遍 xelatex -no-shell-escape -halt-on-error after-vp.tex。
+% 复制 after-vp.pdf 到 playbook/VP赛后整理单.pdf。字体为 TeX Live 自带的 Fandol。
+\documentclass[UTF8,a4paper,fontset=fandol,zihao=5]{ctexart}
+\usepackage[margin=12mm]{geometry}
+\usepackage{tikz}
+\usepackage[unicode,hidelinks]{hyperref}
+\hypersetup{pdftitle={飞行模式 · VP 赛后整理单},pdfauthor={Airplane Mode}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{ink}{HTML}{122F43}
+\definecolor{teal}{HTML}{006960}
+\definecolor{muted}{HTML}{435D69}
+\definecolor{rulegray}{HTML}{AABBC0}
+\definecolor{tint}{HTML}{E9F2F2}
+\newcommand{\sizeat}[1]{\fontsize{#1}{#1}\selectfont}
+\tikzset{
+  every node/.style={inner sep=0pt,outer sep=0pt,text=ink,font=\sffamily\sizeat{10}},
+  lefttext/.style={anchor=west},righttext/.style={anchor=east},
+  note/.style={text=muted,font=\sffamily\sizeat{9.1}},
+  tab/.style={font=\sffamily\bfseries\sizeat{9.4}},
+  line/.style={draw=rulegray,line width=.38pt},
+  dark/.style={draw=muted,line width=.48pt}
+}
+% 坐标以毫米为单位，原点在纸张左上向右 15 mm、向下 13 mm。
+\newenvironment{sheet}{%
+  \noindent\begin{tikzpicture}[remember picture,overlay]
+  \begin{scope}[shift={(current page.north west)},x=1mm,y=-1mm]
+  \begin{scope}[shift={(15,13)}]
+}{%
+  \end{scope}\end{scope}\end{tikzpicture}\par
+}
+\newcommand{\heading}[4]{%
+  \fill[teal] (0,.5)--(9,-1)--(4.4,4)--(3.3,1.6)--cycle;
+  \draw[white,line width=.46pt] (3.2,1.7)--(8.8,-.9);
+  \node[lefttext,tab,text=teal] at (12,1.5) {飞行模式\quad AIRPLANE MODE};
+  \draw[line] (64,1.5)--(147,1.5);
+  \node[righttext,tab,text=teal] at (180,1.5) {VP 复盘\quad #1\,/\,02};
+  \node[lefttext,font=\sffamily\bfseries\sizeat{21}] at (0,14) {#2};
+  \node[righttext,note] at (180,15) {#3};
+  \draw[dark] (0,263)--(180,263);
+  \node[lefttext,note] at (0,268) {#4};
+  \node[righttext,note,text=teal] at (180,268) {仅供队内填写};
+}
+\newcommand{\topic}[4]{%
+  \node[lefttext,text=teal,font=\sffamily\bfseries\sizeat{13.2}] at (0,#1) {#2\quad #3};
+  \node[righttext,note] at (180,#1) {#4};
+}
+\newcommand{\entry}[4]{%
+  \node[lefttext] at (#1,#2) {#3};
+  \draw[line] (#1,{#2+3.3})--(#4,{#2+3.3});
+}
+\newcommand{\itembox}[3]{%
+  \draw[dark] (#1,{#2-1.75}) rectangle ++(3.5,3.5);
+  \node[lefttext] at ({#1+5.2},#2) {#3};
+}
+\newcommand{\gridrows}[5]{%
+  \fill[tint] (0,#1) rectangle (180,{#1+8});
+  \foreach \i in {0,...,#2} {
+    \draw[line] (0,{#1+8+\i*#3})--(180,{#1+8+\i*#3});
+  }
+  \foreach \x in {#4} {
+    \draw[line] (\x,{#1+8})--(\x,{#1+8+#2*#3});
+  }
+  \foreach \x/\labeltext in {#5} {
+    \node[tab] at (\x,{#1+4}) {\labeltext};
+  }
+}
+\newcommand{\members}[2]{%
+  \foreach \i/\handle in {0/Lucius7,1/xiandehuangyu,2/imper0r}{
+    \node[lefttext,font=\sffamily\bfseries\sizeat{9.6}] at (1.4,{#1+8+(\i+.5)*#2}) {\handle};
+  }
+}
+\begin{document}
+\begin{sheet}
+  \heading{01}{赛后五分钟}{看题解前，各自先写一行，再一起核对。}
+    {把这面和读题纸一起拍照。原件留在本场 Drive 目录，赛后修改另存。}
+  \entry{0}{26}{比赛 / 编号}{78}
+  \entry{84}{26}{日期}{119}
+  \entry{125}{26}{开赛时间 / 时区}{180}
+
+  \topic{39}{01}{保存现场}{先保留原件，缺的写在下面。}
+  \itembox{0}{49}{提交表和逐发源码}
+  \itembox{39}{49}{赛时目录与草稿}
+  \itembox{75}{49}{暴力和测试数据}
+  \itembox{111}{49}{读题纸照片}
+  \itembox{141}{49}{整场录屏有声}
+  \entry{0}{59}{缺项 / 录屏中断}{102}
+  \itembox{109}{59}{题面}
+  \itembox{127}{59}{已有题解}
+  \itembox{154}{59}{已有转写}
+
+  \topic{73}{02}{每人留一句}{记当时的判断。意见不同也先留下来。}
+  \gridrows{79}{3}{10}{29,55,120}
+    {14.5/账号,42/最看好哪题,87.5/我当时推到了哪一步,150/还差什么或想请谁帮忙}
+  \members{79}{10}
+
+  \topic{128}{03}{分工与进展}{写账号。换手用箭头，归属不明标待确认。没交的题也留一行。}
+  \gridrows{135}{14}{7.35}{10,38,66,98,123}
+    {5/题,24/读题,52/思路,82/主写与接手,110.5/验证,151.5/提交序号或最后进展与赛时}
+  \foreach \i/\letter in {0/A,1/B,2/C,3/D,4/E,5/F,6/G,7/H,8/I,9/J,10/K,11/L,12/M,13/N}{
+    \node[tab] at (5,{143+(\i+.5)*7.35}) {\letter};
+  }
+  \entry{0}{254}{交接时留下的反例 / 上界 / 文件}{180}
+\end{sheet}
+\newpage
+\begin{sheet}
+  \heading{02}{复盘会与补题}{当天用 30 分钟核对指标和守则。\quad 过题 \rule{8mm}{.4pt} / \rule{8mm}{.4pt}\quad 罚时 \rule{14mm}{.4pt}}
+    {赛前看动作，赛后查证据。补题记录写清实际提示级别、独立完成的部分和检查人。}
+
+  \entry{0}{26}{上次定的动作}{81}
+  \entry{86}{26}{这次是否触发、做了什么}{180}
+  \topic{39}{04}{五个指标}{填本场和上场。缺证据写“—”，累计占机另记。}
+  \gridrows{45}{2}{8}{16,49,73,111,148}
+    {8/场次,32.5/{首交过题数 / 过题数},61/被拒（发）,92/最长无通过（分）,129.5/最长连续占机（分）,164/首次看榜（赛时）}
+  \node[tab] at (8,57) {本场};
+  \node[tab] at (8,65) {上场};
+
+  \topic{79}{05}{七条守则}{每行圈一项。以仓库 team/rules.md 为准。时间写赛时 h:mm。}
+  \gridrows{85}{7}{8.3}{39,105}
+    {19.5/检查项,72/执行情况,142.5/题号、赛时与证据}
+  \foreach \i/\what in {1/开场读题与看榜,2/上机前讲清做法,3/交前检查,4/被拒找反例与换手,5/占机与止损,6/通过后重排,7/最后一小时分工}{
+    \node[lefttext,font=\sffamily\sizeat{9.6}] at (1.3,{93+(\i-.5)*8.3}) {\i\quad\what};
+    \node[note] at (72,{93+(\i-.5)*8.3}) {做到\quad 部分\quad 没做到\quad 看不出\quad 未触发};
+  }
+  \entry{0}{160}{最想保留的配合}{180}
+  \entry{0}{171}{最可惜的一题 / 当时知道什么}{180}
+  \entry{0}{182}{回到当时，可以怎么做}{180}
+
+  \topic{195}{06}{到下一场之前}{上场任务先验收。每人至多一项新动作，留出检查办法。}
+  \gridrows{201}{3}{12.6}{29,65,124}
+    {14.5/账号,47/优先补哪题,94.5/什么情况做什么,152/谁检查、看什么证据}
+  \members{201}{12.6}
+  \entry{0}{255}{补题期限}{56}
+  \entry{62}{255}{下次遇到什么条件，可以想到什么办法}{180}
+\end{sheet}
+\end{document}
