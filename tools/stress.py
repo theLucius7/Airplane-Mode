@@ -164,7 +164,7 @@ def main():
     p = argparse.ArgumentParser(
         description=__doc__,
         epilog=(
-            "适用于 macOS / Linux。程序使用 Python 或 C++17，输入从 stdin 读取，"
+            "适用于 macOS / Linux。程序使用 Python 或 C++23，输入从 stdin 读取，"
             "输出按空白分词后逐项精确比较。失败时保存反例到 /tmp，重要反例请另行归档。"
         ),
     )

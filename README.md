@@ -61,7 +61,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 Markdown：在 GitHub 上直接看，或者在网页上看排好版的；要 PDF，在网页那一页点“导出 PDF”，文件名带日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
-一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题，打过的六场各一张学习单。刚打完该留下什么，见 [playbook/after-vp.md](playbook/after-vp.md)，附一张双面打印的[整理单](playbook/after-vp-sheet.md)。
+一场 VP 打完要留下什么、学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题、赛后三个时间点的做法、打过的六场各一张学习单，以及一张双面打印的[整理单](playbook/after-vp/sheet.md)。
 
 ## 怎么用
 
@@ -83,7 +83,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | 目录 | 内容 |
 |---|---|
 | [AGENTS.md](AGENTS.md) | AI 的入口：这支队伍、四件事、底线、怎么干活 |
-| [data/](data/README.md) | Agent 如何从 Drive 取证、核对、写进公开台账。上面三张表由台账生成 |
+| [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。上面三张表由台账生成 |
 | [vp/](vp/README.md) | 每场的成果 |
 | [team/](team/README.md) | 分工、赛时守则、怎么认人、码风、定过的事 |
 | [cp-templates/](cp-templates/) | 三个人的竞赛板子，按账号分目录 |
@@ -91,7 +91,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
 | [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查、生成网页 |
 | `web/` | 网页的样式和脚本。内容就是上面这些目录里的 Markdown |
-| `templates/`、`tests/`、`examples/` | 复盘的模板、测试、对拍的例子 |
+| `templates/`、`tests/` | 复盘的模板、脚本的测试 |
 
 ## 不在这里的东西
 

@@ -10,13 +10,7 @@ __pycache__/
 
 # 编译中间文件
 *.log
-*.aux
 *.out
-*.xdv
-*.toc
-*.synctex.gz
-*.fls
-*.fdb_latexmk
 build/
 
 # 原始材料留在 Drive，不进仓库。规则见 AGENTS.md 的“底线”，tools/check_repo.py 会再查一遍

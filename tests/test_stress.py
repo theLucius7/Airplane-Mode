@@ -76,6 +76,58 @@ class StressTests(unittest.TestCase):
                      ("-i", "case.in", "--timeout", "nan")]:
             self.assertEqual(self.invoke("print(input())", *args).returncode, 2)
 
+    def test_cpp_candidate_compiles_and_matches_oracle(self):
+        self.file(
+            "sum.cpp",
+            "#include <bits/stdc++.h>\n"
+            "#define int long long\n"
+            "signed main() {\n"
+            "    std::ios::sync_with_stdio(false);\n"
+            "    std::cin.tie(nullptr);\n"
+            "    int n, sum = 0;\n"
+            "    if (!(std::cin >> n)) return 1;\n"
+            "    for (int i = 0; i < n; i++) {\n"
+            "        int x;\n"
+            "        if (!(std::cin >> x)) return 1;\n"
+            "        sum += x;\n"
+            "    }\n"
+            "    std::cout << sum << \"\\n\";\n"
+            "    return 0;\n"
+            "}\n",
+        )
+        self.file(
+            "sum_oracle.py",
+            "import sys\n"
+            "n, *values = map(int, sys.stdin.buffer.read().split())\n"
+            "if len(values) != n: raise ValueError('bad input')\n"
+            "print(sum(values))\n",
+        )
+        self.file(
+            "sum_gen.py",
+            "import random, sys\n"
+            "rng = random.Random(int(sys.argv[1]))\n"
+            "n = rng.randint(1, 30)\n"
+            "print(n)\n"
+            "print(*(rng.randint(-10**9, 10**9) for _ in range(n)))\n",
+        )
+        self.file("sample.in", "5\n1000000000 1000000000 1000000000 -1 1\n")
+
+        single = subprocess.run(
+            [sys.executable, "-B", str(CLI), "sum.cpp", "sum_oracle.py", "-i", "sample.in"],
+            cwd=self.work, text=True, capture_output=True, timeout=60,
+        )
+        self.assertEqual(single.returncode, 0, single.stderr)
+        self.assertIn("通过 1 组", single.stdout)
+        self.assertIn("编译器", single.stderr)
+
+        batch = subprocess.run(
+            [sys.executable, "-B", str(CLI), "sum.cpp", "sum_oracle.py",
+             "-g", "sum_gen.py", "-n", "20", "--seed", "1", "--timeout", "2"],
+            cwd=self.work, text=True, capture_output=True, timeout=60,
+        )
+        self.assertEqual(batch.returncode, 0, batch.stderr)
+        self.assertIn("通过 20 组", batch.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

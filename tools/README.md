@@ -9,7 +9,6 @@
 | [srk_rank.py](srk_rank.py) | 把成绩放回原赛榜单：折合名次、奖牌线、各题通过数、榜上的下一题 |
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
-| [drive_index.py](drive_index.py) | 在 macOS 上核对本机 Drive 同步目录和云端清单 |
 | [web.py](web.py) | 把仓库里的 Markdown 生成网页，再把每一页导出成 PDF |
 
 改完脚本跑测试：`python3 -B -m unittest discover -s tests`。测试只用合成数据，不联网。
@@ -41,13 +40,11 @@ python3 "$REPO/tools/srk_rank.py" rank.srk.json --problems
 ## 对拍
 
 ```sh
-python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -i examples/sample.in
-python3 -B tools/stress.py examples/sum.cpp examples/oracle.py -g examples/gen.py -n 100 --seed 1 --timeout 2
+python3 -B tools/stress.py sol.cpp brute.py -i sample.in
+python3 -B tools/stress.py sol.cpp brute.py -g gen.py -n 100 --seed 1 --timeout 2
 ```
 
 前两个参数是待测程序和参考程序。给两个程序相同的标准输入，按空白分词后逐项比较。`-i` 读单组输入，`-g` 调生成器，生成器的第一个参数是递增的种子。失败时按提示从 `/tmp` 取回数据。支持 macOS 和 Linux。C++ 用 `-std=gnu++23 -O2 -Wall -Wextra` 编译，需要能用 `<bits/stdc++.h>` 的 g++，可用 `--cxx` 指定。多解、浮点和交互题要自备判题逻辑。只运行看过的可信代码，临时目录不提供安全隔离。
-
-`examples/` 里是一组能直接跑的例子，C++ 按 [team/code-style.md](../team/code-style.md) 写。
 
 ## 提交前检查
 
@@ -56,21 +53,6 @@ python3 tools/check_repo.py
 ```
 
 查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次；PDF 和 LaTeX 源文件（成果只留 Markdown）；Markdown 里的相对链接；单个文件的大小。图片只收在 `vp/`、`training/`、`playbook/` 下，SVG 里不能嵌位图、脚本和外链。它查不到图片里的字，也认不出真实姓名，公开前自己再看一遍。
-
-## 核对 Drive 目录（macOS）
-
-`drive_index.py` 只读本机文件的元数据和 Drive 文件 ID 属性。先用 Drive 接口从 `飞行模式` 根目录逐层列完全部分页，导出只含相对路径、ID 和字节数的 JSON 数组（根目录本身不列，目录的大小用 `null`）。下面是虚构的例子。
-
-```json
-[{"path":"round","id":"folder_example","size":null},{"path":"round/notes.md","id":"file_example","size":100}]
-```
-
-```sh
-python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --cloud cloud.json --details
-python3 "$REPO/tools/drive_index.py" "$PROJECT_ROOT" --json local.json --markdown index.md
-```
-
-`PROJECT_ROOT` 是本机挂载的 `飞行模式` 目录。不传 `--cloud` 时只查本机。只跳过没有 Drive ID 的本机 `.DS_Store`；别的文件缺 ID 时检查挂载和扩展属性。输出文件放在同步目录和仓库以外，用新文件名，里面有文件 ID，不要提交。退出码 0 表示所查的项通过，1 表示有差异，2 表示参数或读写失败。目录对上了不代表内容一致，重要的文件还要核对校验值或读回内容。脚本不改同步设置，不改名，不删文件。
 
 ## 网页和 PDF
 
