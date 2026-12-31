@@ -6,8 +6,6 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 仓库里的守则、码风和数字都是我们自己的，不是通用模板。想拿去用，自己改。
 
-**网页与 PDF**：需要排好版的网页或 PDF 时，用 [tools/web.py](tools/README.md#网页和-pdf) 在本机按需生成（不再通过 GitHub Actions 自动部署）。每份复盘在网页上看正文，同一页上也能看 XeLaTeX 排好的 PDF；其余每一页都能导出 PDF。
-
 <!-- web:tiles -->
 
 ## 成绩
@@ -59,9 +57,9 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 ## 成果怎么看
 
-每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 tex，在 GitHub 上打开看到的是源文件。要看排好版的，用 [tools/web.py](tools/README.md#网页和-pdf) 在本机生成网页：打开那一页，标题下面有三个按钮，“正文”是网页排的，“PDF”是同一份 tex 用 XeLaTeX 排的，可以直接看、下载，文件名带日期和比赛，“tex”是源文件。仓库里不放 PDF。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
+每场一个目录，在 [vp/](vp/README.md) 下：一页事实（成绩、每个人的明细、每一发提交）和一份复盘。复盘写成 tex，在 GitHub 上打开看到的是源文件。要看排好版的，在本机生成网页，复盘的标题下面有“正文”“PDF”“tex”三个按钮，其余每一页也能导出 PDF。命令和要装的东西见 [tools/README.md](tools/README.md#网页和-pdf)。
 
-一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：六个问题，六场的证据，赛后三个时间点做什么，还有一张双面打印的[整理单](playbook/after-vp/sheet.md)。
+一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)，赛后当场填的[整理单](playbook/after-vp/sheet.md)也在那里。
 
 ## 怎么用
 
@@ -93,6 +91,4 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | `tex/`、`web/` | 成果的 tex 版式，网页的样式和脚本。网页的内容就是上面这些目录里的 tex 和 Markdown |
 | `templates/` | 复盘的模板 |
 
-## 不在这里的东西
-
-录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，需要看排版或导出 PDF 时在本机生成网页再逐页核对。
+录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接都留在仓库外。

@@ -8,7 +8,7 @@
 
 Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训练：三个人、一台电脑、一个 Codeforces 团队账号，把一场往年的正式赛按 5 小时完整打一遍，通常隔两到五天打一场。仓库和 Drive 文件夹都是 Lucius7 的，来找你的通常也是 Lucius7。
 
-分工和指标目标见 [team/README.md](team/README.md)。
+分工见 [team/README.md](team/README.md)，指标的目标和历次的数在[首页](README.md#成绩)。
 
 ## 四件事
 
@@ -38,12 +38,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 
 ### 网页
 
-网页和 PDF 用 `tools/web.py` 在本机按需生成，不再通过 GitHub Actions 自动部署：历次 VP 的结果在“战绩”，队伍记下来的东西在“队伍”“训练”“流程”“台账”。
-
-- 成果（复盘、题解）写成 tex，一份一个文件。网页用它排出正文，同一页上能打开 XeLaTeX 用同一份 tex 编出来的 PDF，也能看 tex 源文件。
-- 说明、流程、台账这些页是 Markdown，每一份是网页上的一页，需要 PDF 用脚本导出或在本地网页点“导出 PDF”。
-
-怎么写、怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。
+`tools/web.py` 在本机把仓库里的 tex 和 Markdown 排成网页。成果（复盘、题解）写成 tex，网页上看正文，同一页上也能看 XeLaTeX 编出来的 PDF；说明、流程、台账这些页写成 Markdown。怎么写、怎么生成和看，见 [playbook/report.md](playbook/report.md)。
 
 ### 读 Drive
 

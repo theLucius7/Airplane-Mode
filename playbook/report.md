@@ -2,7 +2,7 @@
 
 读的人是三个人，通常隔两到五天打下一场。前四场的复盘 7 天里出了 148 页，证据扎实，但两场之间没有人消化得完；每份报告都另提一套规则，后一份没有回头检查前一份执行了没有。这一页的写法都是为了改这两点。
 
-复盘只写一份 tex。需要排好版的网页或 PDF 时，用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机按需生成，不再依赖 GitHub Actions 自动部署：网页用这份 tex 排出正文，同一页上能打开 XeLaTeX 用同一份 tex 编出来的 PDF，也能看 tex 源文件。仓库里不放 PDF（Lucius7 2026-12-29 定的，见 [team/decisions.md](../team/decisions.md)）。说明、流程和台账这些页还是 Markdown，写法见 [tools/README.md](../tools/README.md#markdown-页面的写法)。
+复盘只写一份 tex，仓库里不放 PDF（Lucius7 2026-12-29 定的）。排好版的用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机生成：网页上看正文，同一页上也能看 XeLaTeX 用同一份 tex 编出来的 PDF。说明、流程和台账这些页还是 Markdown，写法见 [tools/README.md](../tools/README.md#markdown-页面的写法)。
 
 ## 交什么，放哪
 
@@ -137,11 +137,7 @@ A & WA 2 & 40 & 边界 $n = 1$ 没判\newline 第二行 \\
 2. `python3 tools/web.py pdf vp/<场次>/review.html`。它用 XeLaTeX 编这一份的 PDF，放在网页旁边。编不过会报出是哪一行；缺字、找不到的 `\label` 和排到页面外面的内容也算没过。开头带“！”的一行是说有一行字伸出了版心，要打开看。
 3. `python3 -m http.server -d _site 8000`，打开这一场的页面。标题下面有“正文”“PDF”“tex”三个按钮。正文看浅色和深色，把窗口拉窄再看一遍：表格、公式、代码、折叠块和图。
 4. PDF 逐页看：`pdftoppm -png -r 80 _site/vp/<场次>/*复盘.pdf /tmp/page`。看断表、缺字、公式和输入输出的换行。哪一页底下空了一大块，多半是一张高的表整张被推到了下一页，把它换成 `xltabular`。
-5. `_site/` 和 `.cache/` 不进仓库。网页与 PDF 仅在本机按需通过 `tools/web.py` 生成，不再由 GitHub Actions 自动构建或发布。
-
-## 公开前再看一眼
-
-报告是公开的。交之前确认里面没有：Drive 的链接和文件 ID、真实姓名、学校、联系方式、本机路径、密钥、整份的提交源码。`python3 tools/check_repo.py` 会查文件名、大小、常见的密钥和链接，查不到图里的字，也认不出真实姓名。
+5. `_site/` 和 `.cache/` 不进仓库。
 
 ## 交付前检查
 
@@ -157,4 +153,5 @@ A & WA 2 & 40 & 边界 $n = 1$ 没判\newline 第二行 \\
 - [ ] `python3 tools/web.py build` 没有报错。`python3 tools/web.py pdf` 编出了这一份，没有带“！”的提示。
 - [ ] 网页看过浅色、深色和窄屏，PDF 逐页看过。
 - [ ] 成果在 `vp/<场次>/review.tex`，`\title` 写了日期和比赛；`vp/README.md` 的“每份里有什么”加了这一行。
+- [ ] 里面没有 Drive 的链接和文件 ID、真实姓名、学校、联系方式、本机路径、密钥、整份的提交源码。报告是公开的，图里的字和真实姓名脚本查不到，自己看一遍。
 - [ ] 两条检查都过了（见 [AGENTS.md](../AGENTS.md) 的“怎么干活”）。
