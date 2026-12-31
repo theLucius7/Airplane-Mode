@@ -376,8 +376,8 @@ class Page:
 
 
 class Site:
-    def __init__(self, root=ROOT, url=URL, pretty=False, math="auto"):
-        self.root, self.url, self.pretty, self.math = Path(root), url, pretty, math
+    def __init__(self, root=ROOT, math="auto"):
+        self.root, self.math = Path(root), math
         self.names = tracked(self.root)
         self.files = set(self.names)
         self.pages = {n: Page(n) for n in self.names if self.is_page(n)}
@@ -409,11 +409,7 @@ class Site:
 
     def href(self, page, target, frag=""):
         """从 page 这一页指到网站里的另一个文件。"""
-        folder = self.pretty and posixpath.basename(target) == "index.html"
-        if folder:
-            target = posixpath.dirname(target)
-        rel = posixpath.relpath(target or ".", posixpath.dirname(page.out) or ".")
-        return quote(rel + "/" if folder else rel) + frag
+        return quote(posixpath.relpath(target, posixpath.dirname(page.out) or ".")) + frag
 
     def link(self, page, target):
         """底稿里的链接换成网页上的地址。指到仓库里别的文件的，换成 GitHub 上的地址。"""
@@ -925,7 +921,6 @@ class Site:
             shutil.copyfile(self.katex / "dist/katex.min.css", out / "assets/katex/katex.min.css")
             for font in (self.katex / "dist/fonts").glob("*.woff2"):
                 shutil.copyfile(font, out / "assets/katex/fonts" / font.name)
-        (out / ".nojekyll").write_text("", encoding="utf-8")
         (out / "pages.json").write_text(
             json.dumps(
                 [
@@ -1144,9 +1139,7 @@ def export(out, url=URL, only=None, jobs=4, root=ROOT):
     pages = json.loads((out / "pages.json").read_text(encoding="utf-8"))
     if only:
         pages = [p for p in pages if p["html"] in only]
-    sandbox = (
-        ["--no-sandbox"] if os.environ.get("CI") or getattr(os, "geteuid", lambda: 1)() == 0 else []
-    )
+    sandbox = ["--no-sandbox"] if getattr(os, "geteuid", lambda: 1)() == 0 else []
     notes = []
 
     def one(p):
@@ -1189,12 +1182,12 @@ def export(out, url=URL, only=None, jobs=4, root=ROOT):
 
 
 def cmd_build(args):
-    site = Site(args.root, args.url, args.pretty, args.math)
+    site = Site(args.root, args.math)
     pages = site.build(args.out)
     for p in dict.fromkeys(site.problems):
         print("✗", p)
     if site.problems:
-        print(f"{len(dict.fromkeys(site.problems))} 处要处理，网页先不要发布。")
+        print(f"{len(dict.fromkeys(site.problems))} 处要处理，先修好再看网页、出 PDF。")
         return 1
     how = "KaTeX" if site.katex else "MathML"
     print(f"已生成 {len(pages)} 页，在 {args.out}/。公式用 {how} 排。")
@@ -1220,8 +1213,6 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     build = sub.add_parser("build", help="把仓库里的 tex 和 Markdown 生成网页")
     build.add_argument("--out", default="_site", help="写到哪个目录，默认 _site")
-    build.add_argument("--url", default=URL, help="网站部署后的地址")
-    build.add_argument("--pretty", action="store_true", help="目录首页的链接不带 index.html")
     build.add_argument("--math", choices=["auto", "katex", "mathml"], default="auto")
     build.set_defaults(run=cmd_build)
     pdf = sub.add_parser(
