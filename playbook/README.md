@@ -5,7 +5,7 @@
 | 文件 | 什么时候读 |
 |---|---|
 | [review.md](review.md) | 打完一场做复盘：从读现状到交付的八步 |
-| [after-vp/](after-vp/README.md) | 赛后要留下什么、学会什么：六个核心问题、三个时间点做法、六张历史学习单与[双面打印整理单](after-vp/sheet.md) |
+| [after-vp/](after-vp/README.md) | 一场打完要学会什么：六个问题、六场的证据、赛后三个时间点做什么。[整理单](after-vp/sheet.md)打印出来填 |
 | [materials.md](materials.md) | 去 Drive 找材料与处理原始证据的边界；每种材料能回答什么；材料不全时做到哪一步 |
 | [facts.md](facts.md) | 对时间、算成绩和指标、把一场记进台账 |
 | [recording.md](recording.md) | 从整理稿找决定，按需用录屏和音轨补证 |

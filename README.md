@@ -61,7 +61,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 tex，在 GitHub 上打开看到的是源文件。要看排好版的，用 [tools/web.py](tools/README.md#网页和-pdf) 在本机生成网页：打开那一页，标题下面有三个按钮，“正文”是网页排的，“PDF”是同一份 tex 用 XeLaTeX 排的，可以直接看、下载，文件名带日期和比赛，“tex”是源文件。仓库里不放 PDF。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
 
-一场 VP 打完要留下什么、学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题、赛后三个时间点的做法、打过的六场各一张学习单，以及一张双面打印的[整理单](playbook/after-vp/sheet.md)。
+一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：六个问题，六场的证据，赛后三个时间点做什么，还有一张双面打印的[整理单](playbook/after-vp/sheet.md)。
 
 ## 怎么用
 
