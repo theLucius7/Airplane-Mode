@@ -1,0 +1,45 @@
+---
+// 被拒的每一发：错在哪、反例是什么、交之前哪一步能拦下。都在 data/submissions.csv 里
+import { book, hm, type Contest } from '../lib/book';
+import { line } from '../lib/md';
+const { c } = Astro.props as { c: Contest };
+const rows = c.submissions.filter((s) => s.cause);
+const by = book.causes.map((k) => [k, rows.filter((s) => s.cause === k).length] as const).filter(([, n]) => n);
+---
+
+<p class="causes">
+  {by.map(([k, n]) => (
+    <span>
+      <b>{n}</b> {k}
+    </span>
+  ))}
+</p>
+<table class="rej">
+  <thead>
+    <tr>
+      <th>赛时</th>
+      <th>题</th>
+      <th>谁</th>
+      <th>错因</th>
+      <th>反例</th>
+      <th>哪一步能拦下</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(async (s) => (
+      <tr>
+        <td class="r1">{hm(s.at)}</td>
+        <td class="r2">
+          <span class="tile none">{s.p}</span>
+        </td>
+        <td class="r3">
+          {s.who || '待确认'}
+          {s.basis === '推断' && <span class="quiet">（推断）</span>}
+        </td>
+        <td class="r4">{s.cause}</td>
+        <td class="r5" data-h="反例" set:html={await line(s.counter || '—')} />
+        <td class="r6" data-h="能拦下" set:html={await line(s.guard || '—')} />
+      </tr>
+    ))}
+  </tbody>
+</table>

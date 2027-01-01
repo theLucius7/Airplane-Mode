@@ -1,0 +1,10 @@
+---
+// 一个人一道题的状态：记号加两三个字
+import { MINE, word, type Problem } from '../lib/book';
+const { q, m } = Astro.props as { q: Problem; m: string };
+const text = word(q, m);
+---
+
+<span class={text === '—' ? 'quiet' : `st ${q.who[m]}`} title={`${m}：${MINE[q.who[m]]}`}>
+  {text}
+</span>

@@ -1,0 +1,44 @@
+---
+// 这一场欠缺的算法：不少正式队过了、赛中没过的题。难题没什么队过，先不急
+import { getEntry } from 'astro:content';
+import { contestUrl, members, type Contest } from '../lib/book';
+import Status from './Status.astro';
+const { c } = Astro.props as { c: Contest };
+const ranked = c.list.some((q) => q.tier);
+const list = c.list
+  .filter((q) => !q.solved && (q.tier === '签到' || q.tier === '中档'))
+  .sort((a, b) => b.rate! - a.rate!);
+const hints = (await getEntry('hints', c.id))?.body ?? '';
+const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
+---
+
+{!ranked && <p class="quiet">这一场没有正式队的终榜，分不出哪道该过、哪道是难题，先不下结论。</p>}
+{ranked && !list.length && <p>该过的都过了，剩下的是难题。</p>}
+{list.length > 0 && (
+  <ul class="lack">
+    {list.map((q) => (
+      <li>
+        <h3>{q.topic || '还没归类'}</h3>
+        <p>
+          <span class="tile none">{q.p}</span> <a href={q.link}>{q.name}</a>
+        </p>
+        <p class="small">
+          {q.share} 的正式队过了，我们{q.wrong ? `交了 ${q.wrong} 发没过` : '没交'}
+          {hinted(q.p) && (
+            <>
+              ，<a href={`${contestUrl(c)}hints/`}>看分层提示</a>
+            </>
+          )}
+        </p>
+        <p class="who">
+          {members.map((m) => (
+            <span>
+              <small>{m}</small>
+              <Status q={q} m={m} />
+            </span>
+          ))}
+        </p>
+      </li>
+    ))}
+  </ul>
+)}

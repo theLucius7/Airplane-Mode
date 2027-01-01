@@ -1,0 +1,139 @@
+---
+// 录屏里发现的，像播放列表一样挨个看。选了本机的录屏，点时间就跳过去；文件只在浏览器里打开，不上传
+import { hm, members, rule, rules, type Contest } from '../lib/book';
+const { c } = Astro.props as { c: Contest };
+const list = c.issues;
+const bad = list.filter((i) => !i.good).length;
+const byRule = [...Object.keys(rules), '']
+  .map((k) => ({
+    k,
+    bad: list.filter((i) => i.rule === k && !i.good).length,
+    good: list.filter((i) => i.rule === k && i.good).length,
+  }))
+  .filter((x) => x.bad + x.good);
+// 条数多才装进滚动框，手机上先收起一半
+const long = list.length > 10;
+const most = Math.max(...byRule.map((x) => x.bad + x.good));
+const tiers = [
+  ['', `全部 ${list.length}`],
+  ['问题', `问题 ${bad}`],
+  ['保留', `做得好 ${list.length - bad}`],
+];
+---
+
+<form class="watch" data-filter="issues-list" data-start={c.start?.at}>
+  <div>
+    <div class="pickers">
+      <fieldset>
+        <legend class="sr">看哪些</legend>
+        {tiers.map(([v, t], i) => (
+          <label>
+            <input type="radio" name="tier" value={v} checked={i === 0} />
+            {t}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend class="sr">涉及谁</legend>
+        {['', ...members].map((m, i) => (
+          <label>
+            <input type="radio" name="who" value={m} checked={i === 0} />
+            {m || '不限谁'}
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <ol class:list={['issues', { long }]} id="issues-list" tabindex={long ? 0 : undefined} aria-label="录屏里发现的">
+      {list.map((i) => (
+        <li
+          class:list={{ good: i.good }}
+          id={`i${i.n}`}
+          data-row
+          data-tier={i.good ? '保留' : '问题'}
+          data-topic={i.rule || '无'}
+          data-who={i.who.join(' ')}
+        >
+          <div class="when">
+            {c.start ? (
+              <button type="button" class="jump" data-at={i.from} aria-label={`从录屏里看赛时 ${hm(i.from)}`}>
+                {hm(i.from)}
+              </button>
+            ) : (
+              <b>{hm(i.from)}</b>
+            )}
+            {i.to != null && <span class="quiet">到 {hm(i.to)}</span>}
+          </div>
+          <div class="what">
+            <h3 title={i.means}>
+              {i.kind}
+              {i.p.map((p) => (
+                <span class="tile none sm">{p}</span>
+              ))}
+              <span class="quiet small">
+                {[i.team ? '全队' : i.who.join('、'), i.rule && rule(i.rule)].filter(Boolean).join('，')}
+              </span>
+            </h3>
+            <p>{i.what}</p>
+            {(i.cost || i.next) && (
+              <p class="sub2">
+                {i.cost && (
+                  <>
+                    <b>代价</b>
+                    {i.cost}。
+                  </>
+                )}
+                {i.next && (
+                  <>
+                    <b>下次</b>
+                    {i.next}
+                  </>
+                )}
+              </p>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+    {long && (
+      <button type="button" class="all">
+        展开全部 {list.length} 条
+      </button>
+    )}
+  </div>
+  <aside class="player">
+    {c.start && (
+      <>
+        <video controls playsinline preload="metadata" hidden />
+        <label class="pick">
+          <input type="file" accept="video/*,.mov,.mkv" multiple />
+          <b>选本机的录屏</b>
+          <span>分了几段就一起选。之后点左边的时间，直接跳到那一刻。文件只在这台电脑上打开，不上传。</span>
+        </label>
+        <p class="now small quiet" aria-live="polite">
+          {c.start.basis === '推断' && `开赛时刻 ${c.start.at} 是推算的，可能差几秒。`}
+        </p>
+      </>
+    )}
+    <fieldset class="rules">
+      <legend>按守则看</legend>
+      <label>
+        <input type="radio" name="topic" value="" checked />
+        <span>全部</span>
+      </label>
+      {byRule.map((x) => (
+        <label>
+          <input type="radio" name="topic" value={x.k || '无'} />
+          <span>{x.k ? `${x.k}　${rules[x.k]}` : '不归守则的'}</span>
+          <i class="bars" title={`问题 ${x.bad}，做得好 ${x.good}`}>
+            {x.bad > 0 && <i class="b" style={`width:${(100 * x.bad) / most}%`} />}
+            {x.good > 0 && <i class="g" style={`width:${(100 * x.good) / most}%`} />}
+          </i>
+          <em>{x.bad || ''}</em>
+        </label>
+      ))}
+    </fieldset>
+  </aside>
+</form>
+<script>
+  import '../lib/player.ts';
+</script>

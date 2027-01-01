@@ -1,0 +1,369 @@
+---
+// 一个人一页。数字、格子和待办来自 data/，文字是 training/<账号>.md，每一节排在对应的数据旁边
+import { getEntry } from 'astro:content';
+import Habits from '../../components/Habits.astro';
+import Note from '../../components/Note.astro';
+import Status from '../../components/Status.astro';
+import Toc from '../../components/Toc.astro';
+import Base from '../../layouts/Base.astro';
+import {
+  asof,
+  book,
+  contests,
+  contestUrl,
+  done,
+  issues,
+  mark,
+  members,
+  memberUrl,
+  MINE,
+  missed,
+  phrases,
+  todo,
+  topics,
+} from '../../lib/book';
+import { memberMarkdown, memberText } from '../../lib/export';
+import { line, markdown } from '../../lib/md';
+export const getStaticPaths = () => members.map((m) => ({ params: { m: m.toLowerCase() }, props: { m } }));
+const { m } = Astro.props as { m: string };
+const path = `training/${m.toLowerCase()}.md`;
+const entry = (await getEntry('people', m.toLowerCase()))!;
+const who = entry.data,
+  total = book.totals[m];
+
+// 正文按二级标题拆开，排到各节里。生成的待办去掉，上面已经有了
+const body = entry.body!.replace(/<!-- ledger:begin todo -->[^]*<!-- ledger:end todo -->/, '');
+const notes = new Map(
+  await Promise.all(
+    body
+      .split(/^## /m)
+      .slice(1)
+      .map(async (s) => {
+        const [name] = s.split('\n', 1);
+        return [name.trim(), await markdown(s.slice(name.length), path)] as const;
+      }),
+  ),
+);
+const placed = ['到下一场之前', '做得好的', '平时练的', '被拒和中档题', '反复出现的问题', '欠着的题'];
+const rest = [...notes].filter(([name]) => !placed.includes(name));
+
+const mine = todo.filter((t) => t.who === m);
+const must = mine.filter((t) => t.level === '必做'),
+  later = mine.filter((t) => t.level !== '必做');
+const groups = (['加练', '补题', '讲题', '专项'] as const)
+  .map((g) => [g, later.filter((t) => t.level === g).length] as const)
+  .filter(([, n]) => n);
+
+// 擅长什么：把碰过的每道题摊开放，样本有多少一眼看得见，不打分
+const all = contests.flatMap((c) => c.list.map((q) => ({ ...q, c, s: q.who[m] })));
+const order = ['ac', 'up', 'bad'];
+const touched = topics
+  .map((k) => {
+    const list = all.filter((q) => q.topic === k && order.includes(q.s));
+    list.sort((a, b) => order.indexOf(a.s) - order.indexOf(b.s));
+    return { k, list, own: list.filter((q) => q.s === 'ac').length, up: list.filter((q) => q.s === 'up').length };
+  })
+  .sort((a, b) => b.own - a.own || b.up - a.up);
+
+// 专攻什么：专项题单前三轮的题，按大类数
+const drills = mine.filter((t) => t.round && !t.round.startsWith('备选'));
+const aim = topics
+  .map((k) => [k, drills.filter((t) => t.topic === k).length] as const)
+  .filter(([, n]) => n)
+  .sort((a, b) => b[1] - a[1]);
+const sections: [string, string][] = [
+  ['now', '现在做什么'],
+  ['good', '擅长什么'],
+  ['aim', '专攻什么'],
+  ['every', '每场补题'],
+  ['habit', '反复出现的'],
+];
+---
+
+<Base title={m} here="队员" pdf={m.toLowerCase()}>
+  <div class="band">
+    <div class="in">
+      <p class="crumb">
+        {members.map((x, i) => (
+          <>
+            {i > 0 && ' / '}
+            {x === m ? <b>{x}</b> : <a href={memberUrl(x)}>{x}</a>}
+          </>
+        ))}
+      </p>
+      <div class="split lead">
+        <div>
+          <p class="small">{who.role}</p>
+          <h1>
+            {phrases(who.title).map((x) => (
+              <span>{x}</span>
+            ))}
+          </h1>
+          <dl class="say">
+            <dt>做得好</dt>
+            <dd set:html={await line(who.good, path)} />
+            <dt>还欠着</dt>
+            <dd set:html={await line(who.fix, path)} />
+          </dl>
+        </div>
+        <dl class="figs">
+          <div>
+            <dt>赛中主写通过</dt>
+            <dd>
+              {total.solved} 题
+              <small>
+                {contests.length} 场，{total.sure[0]} 题确认过
+              </small>
+            </dd>
+          </div>
+          <div>
+            <dt>首交通过</dt>
+            <dd>
+              {total.first} / {total.base}
+              <small>有逐发记录的题</small>
+            </dd>
+          </div>
+          <div>
+            <dt>被拒</dt>
+            <dd>
+              {total.rejected} 发<small>含按写法推断的</small>
+            </dd>
+          </div>
+          <div>
+            <dt>赛后补过</dt>
+            <dd>
+              {total.ups} 题<small>Codeforces 上的 {contests.filter((c) => c.detailed).length} 场</small>
+            </dd>
+          </div>
+          <div>
+            <dt>待办</dt>
+            <dd>
+              {done(mine)} / {mine.length}
+              <small>
+                必做 {done(must)} / {must.length}
+              </small>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <Toc items={sections} pdf={m.toLowerCase()} text={memberText(m)} md={memberMarkdown(m)} />
+  <main class="in">
+    <section class="first" id="now">
+      <div class="head">
+        <h2>现在做这几道</h2>
+        <p>补题记录取到 {asof}。洛谷、牛客、QOJ 上的查不到，做完自己记。</p>
+      </div>
+      <ol class="todo">
+        {must.map((t) => (
+          <li>
+            <span class={`tile ${mark(t)}`}>{t.p}</span>
+            <div>
+              <h3>
+                {t.link ? <a href={t.link}>{t.name}</a> : t.name} <span class="quiet small">{t.short}</span>
+              </h3>
+              <p>{t.what}</p>
+            </div>
+            <p class="how small">
+              <span class:list={['chip', { ok: t.status === '过了', no: t.status === '交过没过' }]}>
+                {t.now}
+              </span>
+              {t.limit && <span class="quiet">限时 {t.limit} 分</span>}
+            </p>
+          </li>
+        ))}
+      </ol>
+      <Note name="到下一场之前" notes={notes} />
+      <details class="more">
+        <summary>
+          后面还有 {later.length} 道：{groups.map(([g, n]) => `${g} ${n}`).join('，')}
+        </summary>
+        <table>
+          <thead>
+            <tr>
+              <th>题</th>
+              <th>级别</th>
+              <th>练什么</th>
+              <th>现在</th>
+            </tr>
+          </thead>
+          <tbody>
+            {later.map((t) => (
+              <tr>
+                <td>
+                  {t.short} {t.p} {t.link ? <a href={t.link}>{t.name}</a> : t.name}
+                </td>
+                <td>{t.round || t.level}</td>
+                <td>
+                  {t.what}
+                  {t.note && <span class="quiet">（{t.note}）</span>}
+                </td>
+                <td>{t.now}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <section id="good">
+      <div class="head">
+        <h2>擅长什么</h2>
+        <p>
+          每个格子是写过的一道题。只有 {contests.length} 场，一类里多半只有一两题，够看出写过什么，还不够给人下结论。
+        </p>
+      </div>
+      <ul class="topics">
+        {touched
+          .filter((x) => x.list.length)
+          .map((x) => (
+            <li>
+              <h3>
+                {x.k}{' '}
+                <span class="quiet small">
+                  {[x.own && `主写 ${x.own}`, x.up && `补过 ${x.up}`].filter(Boolean).join('，')}
+                </span>
+              </h3>
+              <div class="tiles">
+                {x.list.map((q) => (
+                  <a class={`tile wide ${q.s}`} href={contestUrl(q.c)} title={`${q.name}：${MINE[q.s]}`}>
+                    <small>{q.c.day}</small>
+                    {q.p}
+                  </a>
+                ))}
+              </div>
+            </li>
+          ))}
+        {touched.some((x) => !x.list.length) && (
+          <li>
+            <h3 class="quiet">还没写过</h3>
+            <p class="quiet">
+              {touched
+                .filter((x) => !x.list.length)
+                .map((x) => x.k)
+                .join('、')}
+            </p>
+          </li>
+        )}
+      </ul>
+      <Note name="做得好的" notes={notes} />
+    </section>
+
+    <section id="aim">
+      <div class="head">
+        <h2>专攻什么</h2>
+        <p>数的是专项题单前三轮的 {drills.length} 题，按欠缺的排的。</p>
+      </div>
+      <div class="split aim">
+        <dl class="hbars">
+          {aim.map(([k, n], i) => (
+            <div class={i < 3 ? 'hi' : ''}>
+              <dt>{k}</dt>
+              <dd>
+                <i style={`width:${(100 * n) / aim[0][1]}%`} />
+                <b>{n}</b>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div class="prose" id="平时练的" set:html={notes.get('平时练的') ?? ''} />
+      </div>
+    </section>
+
+    <section id="every">
+      <div class="head">
+        <h2>每场补到哪了</h2>
+        <p class="key">
+          <span>
+            <i class="tile ac">A</i>赛中自己写
+          </span>
+          <span>
+            <i class="tile up">A</i>赛后补过
+          </span>
+          <span>
+            <i class="tile bad">A</i>交过没过
+          </span>
+          <span>
+            <i class="tile mate">A</i>赛中队友写
+          </span>
+          <span>
+            <i class="tile none">A</i>没碰
+          </span>
+        </p>
+      </div>
+      <ol class="games mine">
+        {[...contests].reverse().map((c) => (
+          <li>
+            <span class="when">{c.day}</span>
+            <span class="name">
+              <a href={contestUrl(c)}>{c.name}</a>
+            </span>
+            <div class="tiles">
+              {c.list.map((q) => (
+                <span class={`tile ${q.who[m]}`} title={`${q.p} ${q.name}：${MINE[q.who[m]]}`}>
+                  {q.p}
+                </span>
+              ))}
+            </div>
+            <span class="score small">
+              {c.detailed ? (
+                <>
+                  补了 <b>{c.ups[m]}</b>/2
+                </>
+              ) : (
+                <span class="quiet">不在 Codeforces 上</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p class="quiet small after">约定是每场补到赛时过题数加 2，只数赛中全队都没过的题。</p>
+      <h3 class="subh">
+        全队赛中没过的中档题，{m} 补了 {missed.filter((q) => q.who[m] === 'up').length}/{missed.length}
+      </h3>
+      <ul class="gaps">
+        {missed.map((q) => (
+          <li>
+            <span class={`tile wide ${q.who[m]}`}>
+              <small>{q.c.day}</small>
+              {q.p}
+            </span>
+            <span>
+              <a href={q.link}>{q.name}</a>{' '}
+              <span class="quiet small">
+                {q.topic || '还没归类'}，{q.share} 的队过了
+              </span>
+            </span>
+            <Status q={q} m={m} />
+          </li>
+        ))}
+      </ul>
+      <Note name="被拒和中档题" notes={notes} />
+    </section>
+
+    <section id="habit">
+      <div class="head">
+        <h2>反复出现的</h2>
+        <p class="key">
+          <span>
+            <i class="hit yes good"></i>做得好
+          </span>
+          <span>
+            <i class="hit yes"></i>问题，数字是那一场几次
+          </span>
+        </p>
+      </div>
+      <Habits rows={issues.filter((i) => !i.team && i.who.includes(m))} />
+      <Note name="反复出现的问题" title="证据和现在怎么样" notes={notes} />
+    </section>
+    {rest.map(([name, html]) => (
+      <section id={name}>
+        <div class="head">
+          <h2>{name}</h2>
+        </div>
+        <div class="prose wide" set:html={html} />
+      </section>
+    ))}
+  </main>
+</Base>

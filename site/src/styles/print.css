@@ -1,0 +1,508 @@
+/* 打印和导出 PDF。网页上看到什么，纸上就是什么，只把导航、筛选、播放器去掉，折叠的全部展开。 */
+@page {
+  size: A4;
+  margin: 17mm 15mm 16mm;
+  @top-right {
+    content: var(--print-title, '');
+    font:
+      8pt 'Noto Sans SC',
+      'Noto Sans CJK SC',
+      'PingFang SC',
+      'Microsoft YaHei',
+      sans-serif;
+    color: #666;
+  }
+  @bottom-left {
+    content: var(--print-stamp, '');
+    font:
+      8pt 'Noto Sans SC',
+      'Noto Sans CJK SC',
+      'PingFang SC',
+      'Microsoft YaHei',
+      sans-serif;
+    color: #666;
+  }
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font:
+      8pt 'Noto Sans SC',
+      'Noto Sans CJK SC',
+      'PingFang SC',
+      'Microsoft YaHei',
+      sans-serif;
+    color: #666;
+  }
+}
+@page :first {
+  @top-right {
+    content: none;
+  }
+}
+@media print {
+  :root,
+  :root[data-theme],
+  :root:not([data-theme='light']) {
+    color-scheme: only light !important;
+    --bg: #fff !important;
+    --plane: #f5f7fa !important;
+    --ink: #16181d !important;
+    --ink2: #5c626b !important;
+    --hair: #dde1e7 !important;
+    --axis: #c2c7cf !important;
+    --sky: #1757ac !important;
+    --on: #16181d !important;
+    --on2: #5c626b !important;
+    --on3: #dde1e7 !important;
+    --link: #1757ac !important;
+    --mark: #257de0 !important;
+    --wash: #eef5fd !important;
+    --good: #0aac23 !important;
+    --good-ink: #006c10 !important;
+    --good-wash: #e8f7eb !important;
+    --crit: #dc3c3d !important;
+    --crit-ink: #b02a2b !important;
+    --crit-wash: #fdeeee !important;
+  }
+  body {
+    font-size: 9.6pt;
+    line-height: 1.6;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print,
+  .pickers,
+  .player,
+  button.all,
+  .tip,
+  .crumb {
+    display: none !important;
+  }
+  .in {
+    max-width: none;
+    padding-inline: 0;
+  }
+  a {
+    text-decoration: none;
+  }
+  h1,
+  h2,
+  h3,
+  .head,
+  .subh,
+  summary {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  p,
+  li {
+    orphans: 2;
+    widows: 2;
+  }
+
+  /* 蓝色的页头到纸上换成白底，省墨，字照样清楚 */
+  .band {
+    background: none;
+    color: var(--ink);
+    padding: 0 0 4pt !important;
+  }
+  main {
+    padding-bottom: 0 !important;
+  }
+  main > section:first-child {
+    padding-top: 14pt !important;
+  }
+  .band > .in {
+    padding-block: 0;
+  }
+  .band h1 {
+    color: var(--link);
+    font-size: 19pt;
+  }
+  .band .lead {
+    padding: 0 0 10pt;
+  }
+  .split {
+    gap: 20pt;
+  }
+  .figs dd {
+    font-size: 13.5pt !important;
+    line-height: 1.3;
+  }
+  .figs dt,
+  .figs small {
+    font-size: 8.2pt !important;
+  }
+
+  section {
+    padding-top: 17pt;
+  }
+  .head {
+    margin-bottom: 7pt;
+  }
+  .head h2,
+  .prose h2 {
+    font-size: 13.5pt;
+  }
+  .prose h2 {
+    margin-top: 17pt;
+  }
+  .prose h2:first-child {
+    margin-top: 0;
+  }
+  .head p,
+  .small,
+  .subh {
+    font-size: 8.8pt;
+  }
+  h3 {
+    font-size: 10.4pt !important;
+  }
+  table {
+    width: 100%;
+    font-size: 8.8pt;
+    line-height: 1.5;
+  }
+  thead {
+    display: table-header-group;
+  }
+  tr {
+    break-inside: avoid;
+  }
+  tbody tr:first-child {
+    break-after: avoid;
+  }
+  tbody tr:last-child {
+    break-before: avoid;
+  }
+  th,
+  td {
+    padding-block: 4pt !important;
+  }
+  .prose table {
+    display: table;
+    width: auto;
+  }
+  .prose th {
+    min-width: 0 !important;
+  }
+  .tile {
+    min-width: 15pt;
+    height: 15pt;
+    font-size: 8.6pt;
+    border-radius: 3.5pt;
+  }
+  .tile.sm {
+    min-width: 12pt;
+    height: 12pt;
+    font-size: 7.4pt;
+  }
+  .st,
+  .probs .t2,
+  .probs .t4 {
+    font-size: 8.8pt;
+  }
+  .probs .t1 {
+    white-space: nowrap;
+  }
+  .cols,
+  .next,
+  .lack {
+    gap: 14pt 18pt;
+  }
+
+  /* 折叠的展开，模糊的写清楚：纸上点不开 */
+  details::details-content {
+    display: block !important;
+    content-visibility: visible !important;
+    block-size: auto !important;
+    opacity: 1 !important;
+  }
+  .more > summary {
+    color: var(--ink2);
+    list-style: none;
+    margin: 8pt 0 2pt;
+  }
+  .prose details {
+    break-inside: avoid;
+  }
+  .prose summary {
+    list-style: none;
+    background: var(--plane);
+    border-bottom: 1px solid var(--hair);
+    margin-bottom: 7pt;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  .veil {
+    filter: none !important;
+    color: var(--ink2) !important;
+  }
+
+  .race {
+    overflow: visible;
+    break-inside: avoid;
+  }
+  .race .plot {
+    min-width: 0;
+    grid-template-columns: 74pt minmax(0, 1fr);
+  }
+  .race .lane > * {
+    height: 19pt !important;
+  }
+  .race .thin {
+    height: 15pt !important;
+  }
+  .watch {
+    display: block;
+  }
+  .issues {
+    max-height: none !important;
+    overflow: visible !important;
+    font-size: 9pt;
+  }
+  .issues li {
+    grid-template-columns: 46pt minmax(0, 1fr);
+    padding: 4.5pt 0;
+    gap: 0 10pt;
+    break-inside: avoid;
+    background: none !important;
+  }
+  .issues .what p,
+  .issues .sub2,
+  .issues .when {
+    font-size: 9pt !important;
+  }
+  .jump {
+    border: 0;
+    padding: 0;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .jump::before {
+    display: none !important;
+  }
+  .games li,
+  .todo li,
+  .gaps li,
+  .topics li,
+  .lack li,
+  .next li,
+  .people2 article,
+  .hbars {
+    break-inside: avoid;
+  }
+  .games li {
+    padding-block: 6pt;
+  }
+  .games .tiles {
+    gap: 2pt;
+  }
+  .prose {
+    max-width: none;
+  }
+  pre {
+    white-space: pre-wrap;
+  }
+  .katex-mathml {
+    display: none !important;
+  }
+  .katex-display {
+    overflow: visible !important;
+  }
+  .side {
+    display: none;
+  }
+  .doc {
+    display: block;
+    padding-top: 0;
+  }
+
+  /* 纸有 180 毫米宽，按桌面的列数排，字号统一 */
+  .next,
+  .cols,
+  .topics {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .lack,
+  .gaps {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .topics,
+  .gaps {
+    gap: 0 18pt !important;
+  }
+  .topics li {
+    padding-block: 6pt;
+  }
+  .topics .tile.wide,
+  .gaps .tile.wide {
+    padding-inline: 4pt;
+  }
+  .two p,
+  .next p,
+  .people2 p,
+  .say,
+  .todo p,
+  .lack p,
+  .veil,
+  .gaps li,
+  .chip,
+  pre {
+    font-size: 9pt !important;
+    line-height: 1.55;
+  }
+  .band .in,
+  .lead {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .lead > div {
+    padding: 0;
+  }
+  .two {
+    margin-top: 8pt;
+    gap: 12pt 18pt;
+  }
+  .first {
+    padding-top: 16pt;
+  }
+  .crumb + .split {
+    margin: 0;
+  }
+  .band .figs {
+    gap: 8pt 14pt;
+  }
+  .rej :is(th, td) {
+    padding-block: 3pt !important;
+  }
+  .causes b {
+    font-size: 13pt;
+  }
+  .causes {
+    margin-bottom: 4pt;
+    font-size: 9pt;
+  }
+  .probs {
+    table-layout: fixed;
+  }
+  .probs th {
+    font-size: 8pt;
+  }
+  .probs :is(th, td) {
+    padding-inline: 3pt !important;
+  }
+  .probs :is(th, td):first-child {
+    padding-left: 0 !important;
+  }
+  .probs th:nth-child(1) {
+    width: 20%;
+  }
+  .probs th:nth-child(2) {
+    width: 11%;
+  }
+  .probs th:nth-child(3) {
+    width: 20%;
+  }
+  .probs th:nth-child(4) {
+    width: 16%;
+  }
+  .probs th:nth-child(5) {
+    width: 9%;
+  }
+  .probs th:nth-child(6) {
+    width: 13%;
+  }
+  .probs td.t1 {
+    white-space: normal;
+    padding-left: 22pt !important;
+    text-indent: -22pt;
+  }
+  .probs .tile {
+    text-indent: 0;
+    margin-right: 3pt;
+  }
+  details:has(> .probs) > .probs {
+    display: none;
+  }
+  .more td:nth-child(2),
+  .more td:last-child {
+    white-space: nowrap;
+  }
+  .games.mine li {
+    grid-template-columns: 32pt minmax(0, 1fr) 236pt 62pt;
+    gap: 8pt;
+  }
+  .games.mine li {
+    padding-block: 3.5pt;
+  }
+  .gaps li {
+    padding-block: 3pt !important;
+  }
+  .games.mine .tiles {
+    flex-wrap: nowrap;
+  }
+  .games.mine .score b {
+    font-size: 11pt;
+  }
+  .todo li {
+    padding-block: 6pt;
+  }
+  .todo .how {
+    font-size: 8.8pt;
+  }
+  p:has(+ p .katex-display),
+  p:has(+ .katex-display),
+  p:has(+ details),
+  p:has(+ table),
+  p:has(+ pre) {
+    break-after: avoid;
+  }
+  .lack {
+    break-inside: avoid;
+  }
+
+  /* 手填的单子：一面排满一页 A4，格子够写字。纸上不印怎么用的说明 */
+  .prose:has(.sheet) > :not(.sheet, h1) {
+    display: none;
+  }
+  .prose:has(.sheet) h1 {
+    font-size: 16pt;
+  }
+  :root:has(.sheet) {
+    --print-stamp: '飞行模式' !important;
+  }
+  .page-break {
+    break-after: page;
+  }
+  .sheet h2 {
+    margin: 0 0 3pt !important;
+    font-size: 13pt;
+  }
+  .sheet h3 {
+    margin: 7pt 0 1pt;
+    font-size: 10.5pt !important;
+  }
+  .sheet > * + * {
+    margin-top: 3pt;
+  }
+  .sheet p {
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+  .sheet .contains-task-list {
+    gap: 1pt 16pt;
+    font-size: 8.8pt;
+  }
+  .sheet table {
+    table-layout: auto;
+    width: 100%;
+  }
+  .sheet th {
+    padding: 2.5pt 5pt !important;
+  }
+  .sheet td {
+    height: 7.1mm;
+    padding: 1pt 5pt !important;
+  }
+}

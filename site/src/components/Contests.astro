@@ -1,0 +1,26 @@
+---
+// 场次列表。首页和“比赛”页用同一份
+import { contests, contestUrl } from '../lib/book';
+import Tiles from './Tiles.astro';
+---
+
+<ol class="games">
+  {[...contests].reverse().map((c) => (
+    <li>
+      <span class="when">{c.day}</span>
+      <span class="name">
+        <a href={contestUrl(c)}>{c.name}</a>
+        {c.code && <span class="quiet code">{c.code}</span>}
+      </span>
+      <Tiles c={c} />
+      <span class="score">
+        <b>{c.solved.length}</b>
+        <span class="quiet">/{c.problems}</span> <span class="quiet small">{c.penalty}</span>
+      </span>
+      <span class="rank small">
+        {c.boards[0] ? `前 ${c.boards[0].percent}% ` : '还没有折合名次'}
+        {c.boards[0]?.zone && <span class="chip">{c.boards[0].zone}</span>}
+      </span>
+    </li>
+  ))}
+</ol>

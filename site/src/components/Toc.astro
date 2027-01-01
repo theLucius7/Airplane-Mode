@@ -1,0 +1,51 @@
+---
+// 贴在页头下面的一条：左边跳到本页各节，右边导出
+import { href } from '../lib/book';
+import { GITHUB } from '../lib/paths.mjs';
+interface Props {
+  items: [string, string][];
+  pdf: string;
+  text: string;
+  md: string;
+}
+const { items, pdf, text, md } = Astro.props;
+---
+
+<div class="toc no-print">
+  <div class="in">
+    <nav aria-label="这一页">
+      {items.map(([id, name]) => (
+        <a href={`#${id}`}>{name}</a>
+      ))}
+    </nav>
+    <details class="export">
+      <summary>导出</summary>
+      <ul>
+        <li>
+          <a href={href(`/pdf/${pdf}.pdf`)}>
+            <b>PDF</b>
+            <small>排好版的整页，折叠的都展开，会剧透</small>
+          </a>
+        </li>
+        <li>
+          <button type="button" data-copy={text}>
+            <b>复制群消息</b>
+            <small>要点和网址，直接粘到群里</small>
+          </button>
+        </li>
+        <li>
+          <button type="button" data-copy={md}>
+            <b>复制 Markdown</b>
+            <small>整页的文字和表，贴给 AI 或者存档</small>
+          </button>
+        </li>
+        <li>
+          <a href={`${GITHUB}/tree/main/data`}>
+            <b>CSV</b>
+            <small>题目、提交、问题、待办几张表</small>
+          </a>
+        </li>
+      </ul>
+    </details>
+  </div>
+</div>

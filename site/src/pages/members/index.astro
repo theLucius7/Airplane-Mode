@@ -1,0 +1,88 @@
+---
+// 三个人放在一起看：每类题谁写过、谁补过，方便定分工。不比高低
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { book, contests, contestUrl, members, memberUrl, MINE, topics } from '../../lib/book';
+const people = Object.fromEntries((await getCollection('people')).map((e) => [e.id, e.data]));
+const all = contests.flatMap((c) => c.list.map((q) => ({ ...q, c })));
+const unsorted = all.filter((q) => !q.topic).length;
+const cell = (k: string, m: string) => all.filter((q) => q.topic === k && /^(ac|up)$/.test(q.who[m]));
+---
+
+<Base title="三个人" here="队员">
+  <div class="band">
+    <div class="in">
+      <h1>
+        <span>三个人</span>
+      </h1>
+      <div class="say3">
+        {members.map((m) => {
+          const who = people[m.toLowerCase()],
+            t = book.totals[m];
+          return (
+            <div>
+              <h2>
+                <a href={memberUrl(m)}>{m}</a>
+              </h2>
+              <p class="small">{who.role}</p>
+              <p>{who.title}。</p>
+              <p class="small">
+                主写 {t.solved} 题，首交通过 {t.first}/{t.base}，赛后补过 {t.ups} 题
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+  <main class="in">
+    <section>
+      <div class="head">
+        <h2>每类题谁写过</h2>
+        <p class="key">
+          <span>
+            <i class="tile ac">A</i>赛中自己写
+          </span>
+          <span>
+            <i class="tile up">A</i>赛后补过
+          </span>
+        </p>
+      </div>
+      <table class="cover">
+        <thead>
+          <tr>
+            <th>大类</th>
+            {members.map((m) => (
+              <th>{m}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {topics.map((k) => (
+            <tr>
+              <td>
+                <b>{k}</b>
+              </td>
+              {members.map((m) => (
+                <td data-h={m}>
+                  <div class="tiles">
+                    {cell(k, m).map((q) => (
+                      <a class={`tile wide ${q.who[m]}`} href={contestUrl(q.c)} title={`${q.name}：${MINE[q.who[m]]}`}>
+                        <small>{q.c.day}</small>
+                        {q.p}
+                      </a>
+                    ))}
+                  </div>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="quiet small after">
+        {contests.length} 场 {all.length} 题{unsorted ? `，有 ${unsorted} 题还没归类，没有算进来` : ''}
+        。归属含按写法推断的。
+      </p>
+    </section>
+  </main>
+</Base>

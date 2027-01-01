@@ -1,0 +1,120 @@
+---
+// 打过的比赛：场次列表，每场的指标，哪些问题在反复出现
+import Contests from '../../components/Contests.astro';
+import Habits from '../../components/Habits.astro';
+import Key from '../../components/Key.astro';
+import Base from '../../layouts/Base.astro';
+import { book, contests, contestUrl, issues } from '../../lib/book';
+const goal = book.targets;
+const solved = contests.map((c) => c.solved.length);
+const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+---
+
+<Base title="打过的比赛" here="比赛">
+  <div class="band">
+    <div class="in split lead">
+      <div>
+        <h1>
+          <span>打过的比赛</span>
+        </h1>
+        <p class="sub">点场次看那一场：名次、赛时图、录屏里发现的问题、每道题谁补了。</p>
+      </div>
+      <dl class="figs">
+        <div>
+          <dt>场次</dt>
+          <dd>
+            {contests.length}
+            <small>
+              {contests[0].day} 到 {contests.at(-1)!.day}
+            </small>
+          </dd>
+        </div>
+        <div>
+          <dt>一共过题</dt>
+          <dd>
+            {sum(solved)}
+            <small>
+              每场 {Math.min(...solved)} 到 {Math.max(...solved)} 题
+            </small>
+          </dd>
+        </div>
+        <div>
+          <dt>一共被拒</dt>
+          <dd>
+            {sum(contests.map((c) => c.rejected))}
+            <small>目标每场 {goal.rejected}</small>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+  <main class="in">
+    <section>
+      <div class="head">
+        <h2>场次</h2>
+        <Key />
+      </div>
+      <Contests />
+    </section>
+    <section id="指标">
+      <div class="head">
+        <h2>指标</h2>
+        <p>看走势。每场的题和对手都不一样，单看一场说明不了什么。</p>
+      </div>
+      <div class="prose wide">
+        <table class="metrics">
+          <thead>
+            <tr>
+              <th>场次</th>
+              <th>首交通过</th>
+              <th>被拒（发）</th>
+              <th>最长没有通过（分钟）</th>
+              <th>一题占机最久（分钟）</th>
+              <th>第一次看榜</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>目标</td>
+              <td>{goal.first_try}</td>
+              <td>{goal.rejected}</td>
+              <td>{goal.longest_gap}</td>
+              <td>{goal.occupancy}</td>
+              <td>{goal.first_board_look}</td>
+            </tr>
+            {
+              [...contests].reverse().map((c) => (
+                <tr>
+                  <td>
+                    <a href={contestUrl(c)}>{c.day}</a>
+                  </td>
+                  <td>
+                    {c.first_try}/{c.solved.length}
+                  </td>
+                  <td>{c.rejected}</td>
+                  <td>{c.gap}</td>
+                  <td>{c.occupancy ? `${c.occupancy.minutes}（${c.occupancy.problem}，${c.occupancy.kind}）` : '—'}</td>
+                  <td>{c.look ?? '—'}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <div class="head">
+        <h2>哪些问题在反复出现</h2>
+        <p class="key">
+          <span>
+            <i class="hit yes good"></i>做得好
+          </span>
+          <span>
+            <i class="hit yes"></i>问题，数字是那一场几次
+          </span>
+        </p>
+      </div>
+      <Habits rows={issues} />
+    </section>
+  </main>
+</Base>

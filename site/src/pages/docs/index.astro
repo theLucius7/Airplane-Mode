@@ -1,0 +1,59 @@
+---
+// 说明、流程、台账这些页原样用仓库里的 Markdown。标题和简介从文件里取，不另写一份目录
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/book';
+import { page } from '../../lib/paths.mjs';
+const GROUPS: [string, string, RegExp][] = [
+  ['队伍和守则', '三个人都要看的', /^team\//],
+  ['训练', '怎么安排训练，专项题单', /^training\//],
+  ['打完以后', '当天填的单子，和一场打完要学会什么', /^playbook\/after-vp\//],
+  ['台账', '成绩、归属和补题的出处', /^data\//],
+  ['复盘流程', '给来干活的 AI 看的', /^(AGENTS|playbook\/)/],
+  ['工具和网页', '脚本怎么用，网页怎么改', /^(tools|site)\//],
+];
+const all = (await getCollection('docs')).map((e) => ({ id: e.id, body: e.body ?? '' }));
+const group = (id: string) => GROUPS.find(([, , re]) => re.test(id))?.[0];
+const heading = (b: string) => b.match(/^# (.+)$/m)?.[1];
+const plain = (s: string) => s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`$]/g, '');
+const intro = (b: string) => {
+  const first = b
+    .split(/^# .+$/m)[1]
+    ?.trim()
+    .split(/\n\s*\n/)
+    .find((p) => !/^[#|>!<-]/.test(p.trim()));
+  return plain(first ?? '').split(/(?<=。)/)[0];
+};
+---
+
+<Base title="资料" here="资料">
+  <div class="band">
+    <div class="in">
+      <h1>
+        <span>资料</span>
+      </h1>
+      <p class="sub">守则、流程、题单、台账。这些页就是仓库里的 Markdown，改了那边，这里跟着变。</p>
+    </div>
+  </div>
+  <main class="in">
+    {GROUPS.map(([name, note]) => (
+      <section>
+        <div class="head">
+          <h2>{name}</h2>
+          <p>{note}</p>
+        </div>
+        <ul class="doclist">
+          {all
+            .filter((e) => group(e.id) === name)
+            .sort((a, b) => Number(/README/.test(b.id)) - Number(/README/.test(a.id)) || a.id.localeCompare(b.id))
+            .map((e) => (
+              <li>
+                <a href={href(page(e.id)!)}>{heading(e.body) ?? e.id}</a>
+                <span>{intro(e.body)}</span>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))}
+  </main>
+</Base>

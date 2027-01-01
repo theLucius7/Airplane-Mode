@@ -1,0 +1,20 @@
+---
+// 仓库里的一份说明
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Doc from '../../components/Doc.astro';
+import Base from '../../layouts/Base.astro';
+import { href } from '../../lib/book';
+import { page } from '../../lib/paths.mjs';
+export const getStaticPaths = async () =>
+  (await getCollection('docs')).map((e) => ({
+    params: { slug: page(e.id)!.slice('/docs/'.length, -1) },
+    props: { e },
+  }));
+const { e } = Astro.props as { e: CollectionEntry<'docs'> };
+// 手填的单子要打印，单独出一份 PDF
+const pdf = e.id.endsWith('/sheet.md') ? 'sheet' : undefined;
+---
+
+<Base title={e.body?.match(/^# (.+)$/m)?.[1] ?? e.id} here="资料" pdf={pdf}>
+  <Doc e={e} up={['资料', href('/docs/')]} pdf={pdf} />
+</Base>

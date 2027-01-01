@@ -1,0 +1,141 @@
+---
+// 补题总表：赛中没过的每一道题，三个人各补了没有。筛选只是藏行，不开脚本也能看全
+import Status from '../components/Status.astro';
+import Base from '../layouts/Base.astro';
+import { book, contests, contestUrl, members, topics } from '../lib/book';
+const played = contests.filter((c) => c.detailed);
+const rows = [...contests].reverse().flatMap((c) => c.list.filter((q) => !q.solved).map((q) => ({ ...q, c })));
+const tiers = [
+  ['中档', '中档'],
+  ['难', '难'],
+  ['没分档', '没分档'],
+  ['', '全部'],
+];
+---
+
+<Base title="补题" here="补题">
+  <div class="band">
+    <div class="in split lead">
+      <div>
+        <h1>
+          <span>补题</span>
+        </h1>
+        <p class="sub">
+          约定是每场补到赛时过题数加 2。这张表是每个人每场补了几道赛中全队没过的题，满 2 道算做到。数据截至 {book.asof}。
+        </p>
+      </div>
+      <table class="quota">
+        <thead>
+          <tr>
+            <th></th>
+            {played.map((c) => (
+              <th>{c.day}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {members.map((m) => (
+            <tr>
+              <th>{m}</th>
+              {played.map((c) => (
+                <td class={c.ups[m] >= 2 ? 'ok' : ''}>
+                  {c.ups[m]}
+                  <small>/2</small>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <main class="in">
+    <section>
+      <div class="head">
+        <h2>赛中没过的题</h2>
+        <p class="key">
+          <span>
+            <i class="st up"></i>补过
+          </span>
+          <span>
+            <i class="st bad"></i>交过没过
+          </span>
+          <span>
+            <i class="st none"></i>该补还没补
+          </span>
+          <span>— 难题，没排进待办</span>
+        </p>
+      </div>
+      <form class="pickers" data-filter="gap">
+        <fieldset>
+          <legend>还差谁</legend>
+          {['', ...members].map((m, i) => (
+            <label>
+              <input type="radio" name="who" value={m} checked={i === 0} />
+              {m || '不限'}
+            </label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>难度</legend>
+          {tiers.map(([v, t], i) => (
+            <label>
+              <input type="radio" name="tier" value={v} checked={i === 0} />
+              {t}
+            </label>
+          ))}
+        </fieldset>
+        <label class="sel">
+          大类{' '}
+          <select name="topic">
+            <option value="">全部</option>
+            {topics.map((t) => (
+              <option>{t}</option>
+            ))}
+          </select>
+        </label>
+        <output class="quiet small"></output>
+      </form>
+      <table class="gapt" id="gap">
+        <thead>
+          <tr>
+            <th>题</th>
+            <th>大类</th>
+            <th>通过率</th>
+            {members.map((m) => (
+              <th class="m">{m}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((q) => (
+            <tr
+              data-row
+              data-tier={q.tier || '没分档'}
+              data-topic={q.topic}
+              data-who={members.filter((m) => q.who[m] !== 'up').join(' ')}
+            >
+              <td class="t1">
+                <a class="tile wide none" href={contestUrl(q.c)}>
+                  <small>{q.c.day}</small>
+                  {q.p}
+                </a>{' '}
+                {q.link ? <a href={q.link}>{q.name}</a> : <b>{q.name}</b>}
+              </td>
+              <td class="t2">{q.topic || '—'}</td>
+              <td class="t3">
+                {q.share || '—'}
+                <span class="quiet small"> {q.tier || '没分档'}</span>
+              </td>
+              {members.map((m) => (
+                <td class="m" data-h={m}>
+                  {q.c.detailed ? <Status q={q} m={m} /> : <span class="quiet">查不到</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</Base>

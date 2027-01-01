@@ -1,0 +1,19 @@
+---
+// 队员页里的一节手写文字：training/<账号>.md 里叫 name 的那一节。没写就不出现
+interface Props {
+  name: string;
+  /** 和数据放在一起时换个更贴切的小标题 */
+  title?: string;
+  notes: Map<string, string>;
+}
+const { name, title = name, notes } = Astro.props;
+---
+
+{notes.has(name) && (
+  <>
+    <h3 class="subh" id={name}>
+      {title}
+    </h3>
+    <div class="prose wide" set:html={notes.get(name)} />
+  </>
+)}
