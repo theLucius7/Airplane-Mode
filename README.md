@@ -47,9 +47,9 @@ Lucius7、xiandehuangyu、kingofscout，三个人的 ICPC / CCPC 队伍。我们
 |---|---|---|---|---|
 | Lucius7 | 19（9） | 28（8） | 6/15 | 3 |
 | xiandehuangyu | 13（6） | 10（2） | 6/12 | 7 |
-| kingofscout | 9（4） | 30（20） | 1/8 | 13 |
+| kingofscout | 9（4） | 30（20） | 1/8 | 14 |
 
-括号里是 Lucius7 或本人确认过归属的，其余是按写法推断的。另有 1 发被拒只计入团队（12-19 的 B）。一发过只统计有逐条提交的 6 场，分母是这几场里主写通过的题数。赛后补过按各人自己账号在 Codeforces 上的赛后提交算，截至 2027-01-01。主写多的人被拒自然多，这张表只看走势。
+括号里是 Lucius7 或本人确认过归属的，其余是按写法推断的。另有 1 发被拒只计入团队（12-19 的 B）。一发过只统计有逐条提交的 6 场，分母是这几场里主写通过的题数。赛后补过按各人自己账号在 Codeforces 上的赛后提交算，截至 2027-01-02 00:35。主写多的人被拒自然多，这张表只看走势。
 <!-- ledger:end members -->
 
 三个人用同一个团队账号交题，哪一发是谁写的靠确认和码风认，办法见 [team/attribution.md](team/attribution.md)。每个人每一场的明细在 [data/summary.md](data/summary.md)，训练情况和方向在 [training/](training/README.md)，分工和赛时守则在 [team/](team/README.md)。
