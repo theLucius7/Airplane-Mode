@@ -1,0 +1,10 @@
+---
+// 哪几场的补题或归属查不到，写在表的下面
+import { contests, day } from '../../lib/data';
+const days = (list: typeof contests) => list.map((c) => day(c.date)).join('、');
+const [unknown, pending] = [contests.filter((c) => !c.url), contests.filter((c) => c.pending)];
+---
+
+<p class="note mt-2">
+  {unknown.length > 0 && `${days(unknown)} 不在 Codeforces 上，查不到个人补题。`}{pending.length > 0 && `${days(pending)} 是谁写的还没认完，没认到的写“—”。`}
+</p>

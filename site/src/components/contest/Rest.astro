@@ -1,0 +1,14 @@
+---
+// 认不得的小节，照普通 Markdown 排在后面，这样多写的内容不会丢
+import type { Part, Review } from '../../lib/review';
+const { r, part, skip = [] } = Astro.props as { r: Review; part: Part; skip?: (Part | undefined)[] };
+---
+
+{
+  part.subs.filter((s) => !skip.includes(s)).map((s) => (
+    <div class="mt-9">
+      <h3>{s.title}</h3>
+      <div class="text-md codes mt-3" set:html={r.html(s.nodes)} />
+    </div>
+  ))
+}

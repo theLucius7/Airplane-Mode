@@ -1,0 +1,108 @@
+/* 打印，也就是“导出 PDF”。网页上不起作用。
+   只有这里管得到全页的事：纸张、缩放、颜色、在哪里不许断页。某一块自己不打印、另起一页，写在那个零件的 print: 类名里。 */
+@page {
+  size: A4;
+  margin: 13mm 13mm 15mm;
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    color: #525d6a;
+    font: 7.5pt 'B612', sans-serif;
+  }
+}
+
+@media print {
+  /* 缩到 74%，一张 A4 就有 940 宽，按电脑的样子排成几栏 */
+  body {
+    zoom: 0.74;
+    print-color-adjust: exact;
+  }
+  .wrap {
+    max-width: none;
+    padding-inline: 0;
+  }
+  /* 蓝色横幅改成白底，省墨。首页和队员页的图是照蓝底画的，留着蓝底 */
+  .band > .wrap {
+    padding: 1.125rem 1.5rem;
+  }
+  .band-paper {
+    --color-on-band: var(--color-sub);
+    background: none;
+    color: var(--color-base-content);
+    border-bottom: 2px solid var(--color-primary);
+    & > .wrap {
+      padding: 0 0 1.125rem;
+    }
+    & .stat-value {
+      color: var(--color-primary);
+    }
+  }
+  /* 排紧一点 */
+  :is(td, tbody th, .rows > li, .cuts > li, .split ol > li) {
+    padding-block: 0.375rem !important;
+  }
+  figure {
+    margin-top: 0.625rem !important;
+  }
+  .split {
+    gap: 2rem !important;
+    margin-top: 1.375rem !important;
+    & :is(td, th) {
+      padding-right: 0.5rem;
+    }
+    & thead th {
+      white-space: nowrap;
+    }
+  }
+  .fold > .collapse-title {
+    padding-block: 0.4375rem;
+  }
+  .fold > .collapse-content {
+    max-width: 56rem;
+    padding: 0 0 0.5rem 1.125rem;
+  }
+  .fold-plain > .collapse-title {
+    color: inherit;
+    font-weight: 700;
+  }
+  /* 七条守则只印带证据的表，上面的七个色块不印 */
+  .proof {
+    border: 0;
+    & > .collapse-title {
+      display: none;
+    }
+    & > .collapse-content {
+      max-width: none;
+      padding: 0;
+    }
+  }
+  /* 断页：标题不落在页尾，一行、一条、一张图不拆开，表头每页都有 */
+  h1,
+  h2,
+  h3,
+  summary {
+    break-after: avoid;
+  }
+  tr,
+  li,
+  figure,
+  dl,
+  pre,
+  .fold .fold {
+    break-inside: avoid;
+  }
+  thead {
+    display: table-header-group;
+  }
+  /* 折叠的都摊开（打开是 Site.astro 里做的），箭头不印 */
+  ::details-content {
+    height: auto !important;
+    transition: none !important;
+  }
+  .collapse {
+    overflow: visible;
+  }
+  .fold > .collapse-title::before,
+  .drawer-sm > .collapse-title::after {
+    display: none !important;
+  }
+}

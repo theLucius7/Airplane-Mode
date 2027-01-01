@@ -1,0 +1,9 @@
+---
+// 认不得的节，照普通 Markdown 排
+import Rest from './Rest.astro';
+import type { Part, Review } from '../../lib/review';
+const { r, part } = Astro.props as { r: Review; part: Part };
+---
+
+<div class="text-md codes mt-4 max-w-208 text-[0.90625rem]/[1.7]" set:html={r.html(part.nodes)} />
+<Rest r={r} part={part} />

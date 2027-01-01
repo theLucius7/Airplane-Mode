@@ -1,0 +1,52 @@
+---
+// 资料：守则、题单、流程和工具的目录。内容还在旧网页上，先指过去
+import Site from '../layouts/Site.astro';
+import Band from '../components/Band.astro';
+import { link, old, REPO_URL } from '../lib/data';
+
+const shelf: [string, [string, string, string][]][] = [
+  ['打比赛时', [
+    ['赛时守则', '七条，能单独打印', old('team/rules.html')],
+    ['分工', '赛时和赛前各管什么', old('team/index.html')],
+    ['三个人的竞赛板子', '按账号分目录', `${REPO_URL}/tree/main/cp-templates`],
+    ['下一场打什么', '候选场、预计过几题、奖牌线', old('playbook/next-problems.html')],
+  ]],
+  ['练题时', [
+    ['补题总表', '按场次和人看，还差谁', link('/team/')],
+    ['训练情况', '每个人的状态，带证据', old('training/index.html')],
+    ['专项题单', '每人 30 题，分三轮', old('training/drills/index.html')],
+    ['题型表', '160 题的类型，会剧透', old('training/drills/types.html')],
+  ]],
+  ['写复盘时', [
+    ['复盘流程', '从材料到发布，一步一步', old('playbook/review.html')],
+    ['复盘模板', '栏目和顺序是固定的', old('templates/review.html')],
+    ['归属怎么认', '三个人共用一个账号', old('team/attribution.html')],
+    ['定过的事', '带日期', old('team/decisions.html')],
+  ]],
+  ['给 AI 看的', [
+    ['AGENTS', '规矩、目录、底线', old('AGENTS.html')],
+    ['流程目录', '做哪件事先读哪篇', old('playbook/index.html')],
+    ['工具说明', '台账、上屏、对拍', old('tools/index.html')],
+    ['台账口径', '每个数怎么算', old('data/index.html')],
+  ]],
+];
+---
+
+<Site on="资料" title="资料">
+  <Band paper>
+    <h1>资料</h1>
+    <p class="mt-2 text-[0.9375rem]/[1.6] text-on-band">守则、题单、流程和工具。平时看比赛和队员，用到了再来这里找。多数还在旧网页上，点开会过去。</p>
+  </Band>
+  <section class="wrap grid gap-8 pt-11 sm:pt-14 desk:grid-cols-2 desk:gap-x-16 desk:gap-y-10">
+    {
+      shelf.map(([name, list]) => (
+        <div>
+          <h2 class="mb-2.5 text-[1.3125rem]! sm:text-[1.3125rem]!">{name}</h2>
+          <ul class="rows topline list">
+            {list.map(([title, what, to]) => <li class="list-row grid-cols-1 sm:grid-cols-[9em_minmax(0,1fr)]"><a class="font-bold" href={to}>{title}</a><span class="text-sub">{what}</span></li>)}
+          </ul>
+        </div>
+      ))
+    }
+  </section>
+</Site>

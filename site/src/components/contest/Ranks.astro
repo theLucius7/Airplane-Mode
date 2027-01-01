@@ -1,0 +1,130 @@
+---
+// 2 表现和名次：只改一项能到第几，被拒的每一发，每个人，七条守则
+import Figure from '../Figure.astro';
+import Fold from '../Fold.astro';
+import Pill from '../Pill.astro';
+import Rest from './Rest.astro';
+import Tile from '../Tile.astro';
+import Who from '../Who.astro';
+import { tone } from '../../lib/data';
+import { ruler } from '../../lib/figures';
+import type { Part, Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const sub = (test: RegExp) => part.subs.find((s) => test.test(s.name));
+const [what, wrong, people, rules] = [sub(/^名次/), sub(/^被拒/), sub(/^每个人/), sub(/守则$/)];
+
+const points = what ? r.rows(what).map(([name, , rank]) => ({ name: name.text, rank: parseInt(rank.text, 10) })) : [];
+const rejects = wrong ? r.rows(wrong).map(([at, letter, who, kind, why, example, check]) => ({ at, letter, who, kind, why, example, check })) : [];
+const count: Record<string, number> = {};
+for (const x of rejects) count[x.kind.text] = (count[x.kind.text] ?? 0) + 1;
+const reasons = Object.entries(count).sort((a, b) => b[1] - a[1]);
+const reason: Record<string, string> = { 结论: '结论没验证' };
+const box: Record<string, string> = { yes: 'bg-ok-soft [&>span]:text-ok-ink', half: 'bg-owe-soft [&>span]:text-warning', no: 'bg-bad-soft [&>span]:text-bad-ink', unknown: 'bg-base-200 [&>span]:text-sub' };
+---
+
+{
+  what && (
+    <>
+      <figure class="mt-4">
+        <Figure draw={(s) => ruler(points, r.contest.boards[0], s)} text={[14, 13, 12.5]} />
+        {r.paragraphs(what).map((p) => <figcaption class="note mt-2" set:html={p} />)}
+      </figure>
+      <Fold plain title="每张榜各是第几">
+        <div class="boards mt-1" set:html={r.html([r.find(what.nodes, 'table')])} />
+      </Fold>
+    </>
+  )
+}
+<div class="split mt-7 grid items-start gap-3 sm:mt-10 sm:gap-9 desk:grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] desk:gap-14">
+  {
+    wrong && (
+      <Fold big title={wrong.title}>
+        <ol class="topline text-[0.9375rem]/[1.65] print:text-sm/[1.6]">
+          {rejects.map((x) => (
+            <li class="grid grid-cols-[48px_24px_minmax(0,1fr)] items-start gap-x-3.5 gap-y-0.5 border-b border-base-300 py-3.25 sm:grid-cols-[38px_24px_104px_minmax(0,1.05fr)_minmax(0,1fr)] print:gap-x-2.5">
+              <span class="num leading-6">{x.at.text}</span>
+              <Tile letter={x.letter.text} state="bad" />
+              <span class="text-sm/6 whitespace-nowrap text-sub">{x.who.text}</span>
+              <span class="codes max-sm:col-span-full"><b>{x.kind.text}</b>　<Fragment set:html={x.why.html} />{x.check.text && <small class="note block">交之前：<Fragment set:html={x.check.html} /></small>}</span>
+              <span class="codes text-[0.90625rem] text-sub max-sm:col-span-full print:text-[0.84375rem]" set:html={x.example.html} />
+            </li>
+          ))}
+        </ol>
+      </Fold>
+    )
+  }
+  {
+    people && (
+      <div class="max-sm:mt-5">
+        <h3>{people.name}</h3>
+        <table class="table mt-3">
+          <thead>
+            <tr><th scope="col" class="w-[40%]">账号</th><th scope="col" class="w-[25%]">主写通过</th><th scope="col" class="w-[13%] text-right">被拒</th><th scope="col" class="w-[22%] text-right">上屏</th></tr>
+          </thead>
+          <tbody>
+            {r.rows(people).map(([who, solved, rejected, time, good]) => (
+              <>
+                <tr class="[&>*]:border-b-0 [&>*]:pt-2.5 [&>*]:pb-0.5">
+                  <th scope="row" class="text-[0.90625rem]"><Who name={who.text} /></th>
+                  <td class="num">{solved.text}</td>
+                  <td class="num text-right">{rejected.text}</td>
+                  <td class="num text-right">{time.text}</td>
+                </tr>
+                <tr><td colspan="4" class="codes pt-0 pb-2.75 text-sm/[1.6] text-sub"><b class="mr-2 text-ok-ink">做得好</b><Fragment set:html={good.html} /></td></tr>
+              </>
+            ))}
+          </tbody>
+        </table>
+        {reasons.length > 0 && (
+          <>
+            <h3 class="mt-7">按原因分</h3>
+            <div class="mt-4 grid grid-cols-[5em_minmax(0,1fr)_3.6em] items-center gap-x-3.5 gap-y-1.5 text-[0.9375rem]/[1.6]">
+              {reasons.map(([kind, n], i) => (
+                <>
+                  <span>{reason[kind] ?? kind}</span>
+                  <i class:list={['block h-3 rounded-r-[3px]', i ? 'bg-bar' : 'bg-primary']} style={`width: ${(n / reasons[0][1]) * 100}%`} />
+                  <span class="text-sm whitespace-nowrap text-sub"><b class="num">{n}</b> 发</span>
+                </>
+              ))}
+            </div>
+          </>
+        )}
+        {r.paragraphs(people).map((p) => <p class="note mt-3" set:html={p} />)}
+      </div>
+    )
+  }
+</div>
+{
+  rules && (
+    <Fold big title={rules.title} class="mt-9">
+      <div class="rules grid grid-cols-2 gap-1 sm:grid-cols-4 print:hidden">
+        {r.rows(rules).map(([name, state], i) => (
+          <div class:list={['flex flex-col justify-between gap-2 rounded-md px-[11px] pt-2.5 pb-3 text-sm/[1.5] sm:min-h-28', box[tone(state.text)]]}>
+            <p><span class="num block">{i + 1}</span><b>{name.text}</b></p>
+            <span class="text-[0.84375rem] font-bold">{state.text}</span>
+          </div>
+        ))}
+      </div>
+      <Fold title="每一条的证据" class="proof mt-2.5 print:mt-0">
+        <table class="table stacked">
+          <thead><tr><th scope="col" class="w-[30%]">守则</th><th scope="col" class="w-[12%]">结果</th><th scope="col">赛时看到的</th></tr></thead>
+          <tbody>
+            {r.rows(rules).map(([name, state, seen], i) => (
+              <tr><th scope="row">{i + 1}　{name.text}</th><td><Pill state={state.text} /></td><td class="codes text-sub" set:html={seen.html} /></tr>
+            ))}
+          </tbody>
+        </table>
+      </Fold>
+    </Fold>
+  )
+}
+<Rest r={r} part={part} skip={[what, wrong, people, rules]} />
+
+<style>
+  @media (width >= 60rem) {
+    .rules {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+</style>

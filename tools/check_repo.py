@@ -64,6 +64,8 @@ HEX40 = re.compile(r"(?<![0-9A-Fa-f])[0-9A-Fa-f]{40}(?![0-9A-Fa-f])")
 DRIVE_ID = re.compile(
     r"(?<![A-Za-z0-9_-])1[A-Za-z0-9_-]{32}(?:[A-Za-z0-9_-]{11})?(?![A-Za-z0-9_-])"
 )
+# npm 锁定文件里每个包的校验和，随机的一长串，里面有一截会长得像 Drive 的文件 ID
+CHECKSUM = re.compile(r"sha512-[A-Za-z0-9+/]{86}==")
 PATTERNS = [
     (
         "Drive 或 Google 文档的链接",
@@ -160,6 +162,7 @@ def check_name(name, ids):
 
 
 def check_text(text):
+    text = CHECKSUM.sub("", text)
     for label, pattern in PATTERNS:
         if pattern.search(text):
             yield f"里面有{label}"

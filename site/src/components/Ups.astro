@@ -1,0 +1,86 @@
+---
+// 补题表：一行一道题，后面三格是三个人到哪了
+import Tile from './Tile.astro';
+import { members, type Cell, type Status } from '../lib/data';
+
+export interface Row {
+  letter: string;
+  state: Cell['state'];
+  url: string;
+  title: string;
+  link?: boolean; // 标题是题名，也能点到题面
+  note: string;
+  rate: number | null;
+  stop: string;
+  who: Record<string, Status>;
+}
+const { rows, head } = Astro.props as { rows: Row[]; head: string };
+const look: Record<Status['kind'], string> = {
+  ok: 'bg-success text-success-content',
+  up: 'bg-up-soft text-info',
+  owe: 'border-[1.5px] border-dashed border-warning bg-owe-soft text-warning',
+  now: 'bg-warning text-warning-content',
+  none: 'px-0! text-sub [&>b]:font-normal',
+};
+---
+
+<table class="table stacked ups">
+  <thead>
+    <tr>
+      <th scope="col" class="w-[5%]">题</th>
+      <th scope="col" class="w-[31%]">{head}</th>
+      <th scope="col" class="w-[8%] text-right">通过率</th>
+      <th scope="col" class="w-[11%] pl-3.5">赛时</th>
+      {members.map((m) => <th scope="col" class="w-[15%]">{m}</th>)}
+    </tr>
+  </thead>
+  <tbody>
+    {
+      rows.map((r) => (
+        <tr>
+          <th scope="row" class="py-2.5"><Tile letter={r.letter} state={r.state} url={r.url} /></th>
+          <td class="know py-2.5 text-[0.90625rem]/[1.6] text-sub">
+            <b class="block text-[0.9375rem] font-bold text-base-content">{r.link && r.url ? <a href={r.url}>{r.title}</a> : r.title}</b>{r.note}
+          </td>
+          <td class="num py-2.5 text-right max-sm:hidden!">{r.rate === null ? '—' : `${r.rate}%`}</td>
+          <td class="py-2.5 pl-3.5 max-sm:hidden!">{r.stop || '—'}</td>
+          {members.map((m) => {
+            const s = r.who[m];
+            return (
+              <td class="who py-2.5 sm:not-last:pr-2" data-l={m}>
+                <span class:list={['block rounded-[5px] px-2.5 py-1.5 text-[0.90625rem]/[1.4] max-sm:px-1.5 max-sm:text-[0.84375rem]', look[s.kind]]}>
+                  <b class="block whitespace-nowrap">{s.main}</b>{s.more && <small class="text-[0.8125rem]">{s.more}</small>}
+                </span>
+              </td>
+            );
+          })}
+        </tr>
+      ))
+    }
+  </tbody>
+</table>
+
+<style>
+  /* 手机上：题名一行，下面三个人并排 */
+  @media (width < 40rem) {
+    .ups tr {
+      position: relative;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.625rem 0.375rem;
+    }
+    .ups tbody th {
+      position: absolute;
+      top: 0.875rem;
+      left: 0;
+    }
+    .ups .know {
+      grid-column: 1 / -1;
+      padding-left: 2.25rem;
+    }
+    .ups .who::before {
+      display: block;
+      font: 0.75rem/1.6 var(--font-num);
+      white-space: nowrap;
+    }
+  }
+</style>

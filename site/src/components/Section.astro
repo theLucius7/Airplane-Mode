@@ -1,0 +1,19 @@
+---
+// 一节：小字节名，一句结论，再接内容
+interface Props {
+  tag: string;
+  title?: string;
+  id?: string;
+  print?: 'page' | 'whole'; // 打印时另起一页，或者放得下就不拆开
+}
+import { keep } from '../lib/data';
+const { tag, title, id, print } = Astro.props;
+const paper = { page: 'print:break-before-page', whole: 'print:mt-8.5 print:break-inside-avoid', none: 'print:mt-8.5' };
+const small = 'break-after-avoid text-[0.9375rem]/[1.5] font-bold tracking-normal text-primary sm:text-[0.9375rem]/[1.5]';
+---
+
+<section class:list={['wrap pt-11 sm:pt-14 print:pt-0', paper[print ?? 'none']]} id={id}>
+  {title ? <p class={small}>{tag}</p> : <h2 class={small}>{tag}</h2>}
+  {title && <h2>{keep(title)}</h2>}
+  <slot />
+</section>

@@ -1,0 +1,17 @@
+---
+// 同一张图按电脑、平板、手机三种宽度各画一次，CSS 只显示合适的那张。字不会跟着缩小
+import type { Size } from '../lib/figures';
+
+interface Props {
+  draw: (size: Size) => string;
+  text: [number, number, number]; // 三种宽度的字号
+}
+const { draw, text } = Astro.props;
+const sizes: Size[] = [
+  { w: 1200, cls: 'wide', fs: text[0] },
+  { w: 760, cls: 'mid', fs: text[1] },
+  { w: 358, cls: 'phone', fs: text[2] },
+];
+---
+
+<Fragment set:html={sizes.map(draw).join('')} />

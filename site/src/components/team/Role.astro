@@ -1,0 +1,8 @@
+---
+// 大类后面的小标签：主攻还是补短。都是建议，三个人没定
+import { words } from '../../lib/data';
+const { who, kind } = Astro.props as { who: string; kind: string };
+const lead = words[who].lead.includes(kind), weak = words[who].weak === kind;
+---
+
+{(lead || weak) && <em class:list={['role badge h-[21px] border-0 px-[7px] text-[0.78125rem] font-bold not-italic', lead ? 'badge-primary' : 'bg-owe-soft text-warning']}>{lead ? '主攻' : '补短'}</em>}

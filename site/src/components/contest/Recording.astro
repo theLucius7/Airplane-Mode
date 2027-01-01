@@ -1,0 +1,110 @@
+---
+// 3 录屏里的问题：左边选本机的录屏来放，右边点一个时刻就跳过去。视频只在浏览器里播放，不上传
+import { type Part, type Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const hours = Array.from({ length: r.contest.minutes / 60 + 1 }, (_, h) => h);
+// 刻度上挨得太近的编号往右让一点
+let seat = -9;
+const ticks = r.moments.map((m) => {
+  const x = (m.minute / r.contest.minutes) * 100;
+  seat = Math.max(x, seat + 2.9);
+  return { ...m, x, at: seat };
+});
+---
+
+<div class="mt-5 grid items-start gap-5 desk:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] desk:gap-8 print:block">
+  <div class="lg:sticky lg:top-17.5">
+    <div class="relative aspect-16/10 overflow-hidden rounded-lg bg-[#0c1118] text-white print:hidden">
+      <video id="video" class="absolute inset-0 size-full bg-black" controls playsinline hidden></video>
+      <div id="pick" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
+        <label class="btn btn-primary" for="file">选这场的录屏文件</label>
+        <input id="file" class="sr-only" type="file" accept="video/*,.mov,.mp4,.mkv" />
+        <p class="max-w-[30em] text-[0.90625rem]/[1.7] text-balance text-[#c5cfdd]">视频只在这台电脑上播放，不上传。选好以后，点列表里的时刻就跳到那里。</p>
+        <p id="want" class="num text-[0.90625rem]" role="status"></p>
+      </div>
+    </div>
+    <div class="num print:hidden" aria-hidden="true">
+      <div class="relative mt-2.5 h-7.5 border-b-[1.5px] border-base-content">
+        {ticks.map((m) => (
+          <>
+            <i class:list={['absolute bottom-0 -ml-px h-3 w-0.5', m.good ? 'bg-success' : 'bg-error']} style={`left: ${m.x.toFixed(1)}%`} />
+            <b class="absolute bottom-[13px] -translate-x-1/2 text-[0.71875rem]/[1.2]" style={`left: ${m.at.toFixed(1)}%`}>{m.no}</b>
+          </>
+        ))}
+      </div>
+      <div class="flex justify-between text-[0.78125rem]/[1.8] text-sub">{hours.map((h) => <span>{h}:00</span>)}</div>
+    </div>
+    <p id="again" class="mt-2 print:hidden" hidden><label class="btn btn-sm" for="file">换一份录屏</label></p>
+    {r.paragraphs(part).map((p) => <p class="note codes mt-2" set:html={p} />)}
+  </div>
+  <ol class="cuts topline print:mt-3 print:columns-2 print:gap-8">
+    {
+      r.moments.map((m) => (
+        <li class="cut grid scroll-mt-16.5 desk:scroll-mt-[clamp(66px,460px,calc(100vh-160px))] grid-cols-[22px_minmax(0,1fr)] gap-x-3 border-b border-base-300 py-3.5 pr-2" id={`p${m.no}`}>
+          <span class:list={['dot-no badge size-5.5! text-xs!', m.good ? 'badge-success' : 'badge-neutral']}>{m.no}</span>
+          <div class="codes text-[0.9375rem]/[1.55]">
+            <button type="button" class="num group block w-full cursor-pointer text-left text-[0.84375rem]/[1.4] text-sub" data-second={m.second} data-at={m.at}>
+              <b class="mr-3 text-[0.9375rem] text-info underline-offset-3 group-hover:underline">{m.time}</b>录屏 {m.at}
+            </button>
+            <p class="mt-[3px]"><b>{m.name}</b>　<Fragment set:html={m.seen} /></p>
+            <p class="mt-[3px] text-[0.90625rem] text-sub"><b class="mr-2.5 text-base-content">{m.good ? '结果' : '代价'}</b><Fragment set:html={m.cost} /></p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .cut[aria-current] {
+    background: var(--color-up-soft);
+    box-shadow: -10px 0 0 var(--color-up-soft);
+  }
+</style>
+
+<script>
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const video = $<HTMLVideoElement>('video'), pick = $('pick'), file = $<HTMLInputElement>('file'), want = $('want'), again = $('again');
+  let second = 0;
+
+  /** 选中一个时刻。点时间就从那里播放，从图上或正文里的编号跳过来只停在那一帧 */
+  function go(cut: HTMLElement, play: boolean) {
+    document.querySelector('.cut[aria-current]')?.removeAttribute('aria-current');
+    cut.setAttribute('aria-current', 'true');
+    const at = cut.querySelector('button')!.dataset;
+    second = Number(at.second);
+    if (!video.src) {
+      want.textContent = `第 ${cut.id.slice(1)} 个时刻在录屏的 ${at.at}`;
+      return;
+    }
+    video.currentTime = second;
+    if (play) video.play();
+    else video.pause();
+  }
+  for (const b of document.querySelectorAll<HTMLElement>('.cut button')) b.addEventListener('click', () => go(b.closest<HTMLElement>('.cut')!, true));
+
+  function jump() {
+    const cut = /^#p\d+$/.test(location.hash) && document.querySelector<HTMLElement>(location.hash);
+    if (cut) go(cut, false);
+  }
+  addEventListener('hashchange', jump);
+  jump();
+
+  file.addEventListener('change', () => {
+    const chosen = file.files?.[0];
+    if (!chosen) return;
+    if (video.src) URL.revokeObjectURL(video.src);
+    video.src = URL.createObjectURL(chosen);
+    video.hidden = again.hidden = false;
+    pick.hidden = true;
+    video.addEventListener('loadedmetadata', () => (video.currentTime = second), { once: true });
+  });
+  video.addEventListener('error', () => {
+    if (!video.getAttribute('src')) return;
+    video.removeAttribute('src');
+    video.hidden = again.hidden = true;
+    pick.hidden = false;
+    want.textContent = '这个浏览器放不了这个文件。换 Chrome 或 Safari 试试，或者自己打开视频，拖到右边写的时间。';
+  });
+</script>

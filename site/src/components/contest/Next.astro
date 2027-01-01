@@ -1,0 +1,38 @@
+---
+// 5 下一场之前：每人改一件事、做三道题；这一场的问题怎么改、怎么算做到
+import Pill from '../Pill.astro';
+import Plan from '../Plan.astro';
+import Rest from './Rest.astro';
+import Who from '../Who.astro';
+import { members } from '../../lib/data';
+import type { Part, Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const mine = part.subs.find((s) => s.name.startsWith('三个人'));
+const list = part.subs.find((s) => s.name.includes('问题'));
+---
+
+{mine && <Plan fix={r.fix} long />}
+{mine && r.paragraphs(mine).map((p) => <p class="note mt-3" set:html={p} />)}
+{
+  list && (
+    <div class="mt-9 print:mt-0 print:break-before-page">
+      <h3>{list.title}</h3>
+      <table class="table stacked mt-3 [&_:is(td,th)]:align-top">
+        <thead><tr><th scope="col" class="w-[17%]">问题</th><th scope="col" class="w-[32%]">下次怎么做</th><th scope="col" class="w-[13%]">谁</th><th scope="col">怎么算做到</th><th scope="col" class="w-[8%]">状态</th></tr></thead>
+        <tbody>
+          {r.moments.filter((m) => !m.good).map((m) => (
+            <tr>
+              <th scope="row"><a class="flex items-center gap-2.5 font-bold text-base-content" href={`#p${m.no}`}><span class="dot-no badge badge-neutral">{m.no}</span>{m.name}</a></th>
+              <td class="codes" set:html={m.act} />
+              <td data-l="谁">{members.includes(m.who) ? <Who name={m.who} /> : m.who}</td>
+              <td class="codes text-sub" data-l="怎么算做到" set:html={m.how} />
+              <td><Pill state={m.state} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+<Rest r={r} part={part} skip={[mine, list]} />

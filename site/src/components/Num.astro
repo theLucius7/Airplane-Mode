@@ -1,0 +1,14 @@
+---
+// 横幅里的一个大数字，下面一行说明
+interface Props {
+  value: string | number;
+  unit?: string;
+  label: string;
+}
+const { value, unit, label } = Astro.props;
+---
+
+<div class="stat w-auto content-start gap-0 border-0 p-0">
+  <div class="stat-value num text-[1.5625rem]/[1.1] font-bold sm:text-[2rem]/[1.1]">{value}{unit && <small class="text-[0.9375rem] font-normal sm:text-lg/none">{unit}</small>}</div>
+  <div class="stat-title mt-1 text-[0.8125rem]/[1.5] text-on-band sm:text-sm/[1.5]">{label}</div>
+</div>

@@ -1,0 +1,21 @@
+---
+// 贴在顶上的栏目条，滚到哪一节就亮哪一节
+const { to } = Astro.props as { to: { id: string; name: string }[] };
+---
+
+<nav class="sticky top-0 z-5 mt-6.5 border-b border-base-300 bg-base-100 print:hidden" aria-label="这一页">
+  <div class="wrap tabline tabs tabs-border gap-5.5 overflow-x-auto [--tab-height:3.125rem] [--tab-text:0.9375rem] [scrollbar-width:none] desk:gap-7.5" id="jump">
+    {to.map((x, i) => <a class="tab" href={`#${x.id}`} aria-current={i ? undefined : 'true'}>{x.name}</a>)}
+  </div>
+</nav>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLAnchorElement>('#jump .tab')];
+  const sections = tabs.map((a) => document.getElementById(a.hash.slice(1))!);
+  function light() {
+    const on = sections.findLastIndex((s) => s.getBoundingClientRect().top < 140);
+    tabs.forEach((a, i) => (i === Math.max(0, on) ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  }
+  addEventListener('scroll', light, { passive: true });
+  light();
+</script>

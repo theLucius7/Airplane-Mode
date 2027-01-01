@@ -97,8 +97,9 @@ python3 tools/ledger.py render               # 重新生成各页
 
 - `source`：`submissions` 表示有逐条提交；`manual` 表示没有，数字是人确认的，`manual.basis` 写清谁在哪天确认了什么（12-13 的 UCup 是这样）。
 - `recorded`：过题顺序、罚时、被拒、首交通过的题数、最长无通过的分钟数。没和平台榜单核对过就留空（12-30 是这样），页面上的数照逐条提交算。
-- `boards`：折合名次，可以有多张榜，第一张显示在首页。`zone` 是奖牌区，估算的写明“（估）”。
-- `screen`：`occupancy` 是单题最长占机（分钟、哪道题、连续还是累计），`first_board_look` 是第一次看榜的赛时。没有材料填 `null`。
+- `boards`：折合名次，可以有多张榜，第一张显示在首页。`zone` 是奖牌区，估算的写明“（估）”。`medals` 是金、银、铜末位各是第几名，[新网页](../site/README.md)照它画牌线；是按比例估的就加上 `medals_estimated`。没有就不写。
+- `screen`：`occupancy` 是单题最长占机（分钟、哪道题、连续还是累计），`first_board_look` 是第一次看榜的赛时。没有材料填 `null`。`minutes` 是每道题的文件在屏幕上一共多久，写成 `分:秒`，没有就不写。
+- `recording`：录屏的文件名，和它比开赛早开了多久（`offset`，写成 `h:mm:ss`）。录屏里的位置 = 赛时 + `offset`。只写文件名，不写 Drive 的链接。没有就不写。
 - `upsolves_as_of`（文件开头）：补题记录取到哪一天。
 - `queue`（文件开头）：补题队列的规矩。`since` 是启用的日子，`now` 是同时做几道，`drop_after` 是放几场降为选做。
 - `former_names`（文件开头）：改过名的账号，旧名对现在的名字。`add` 读到旧名会换成现在的。

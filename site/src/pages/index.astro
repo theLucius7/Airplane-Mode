@@ -1,0 +1,89 @@
+---
+// 首页：最近复盘的一场，每人改一件事，全部比赛
+import Site from '../layouts/Site.astro';
+import Band from '../components/Band.astro';
+import Figure from '../components/Figure.astro';
+import Goal from '../components/Goal.astro';
+import Key from '../components/Key.astro';
+import Num from '../components/Num.astro';
+import Plan from '../components/Plan.astro';
+import Section from '../components/Section.astro';
+import Strip from '../components/Strip.astro';
+import { atOnce, contestLink, contests, day, goal, keep, plan, reviewed, targets, zh } from '../lib/data';
+import { track } from '../lib/figures';
+import { readReview } from '../lib/review';
+
+const r = readReview(contests.filter((c) => reviewed(c.id)).at(-1)!.id);
+const c = r.contest;
+const board = c.boards[0];
+
+const solved = contests.reduce((sum, x) => sum + x.solved.length, 0);
+const inGoal = (key: 'rejected' | 'gap', max: number) => contests.filter((x) => x[key] <= max).length;
+const [few, short] = [inGoal('rejected', goal('rejected')), inGoal('gap', goal('longest_gap'))];
+const unchecked = contests.filter((x) => !x.checked).map((x) => day(x.date));
+const most = { rejected: Math.max(...contests.map((x) => x.rejected)), gap: Math.max(...contests.map((x) => x.gap)) };
+---
+
+<Site on="比赛">
+  <Band flush={!!r.timeline}>
+    <p class="flex flex-wrap gap-x-4 gap-y-0.5 text-[0.9375rem]/[1.6] text-on-band">
+      <span>最近复盘的一场</span><span class="num">{day(c.date)}</span><span>{c.name}</span><span class="num max-sm:hidden">{c.code}</span>
+    </p>
+    <div class="mt-1.5 items-end justify-between gap-8 sm:flex">
+      <h1>{keep(r.get('结论')?.line || c.name)}</h1>
+      <p class="flex-none max-sm:mt-4 print:hidden"><a class="btn" href={contestLink(c)}>看这场复盘</a></p>
+    </div>
+    <div class="mt-4.5 flex flex-wrap gap-x-6.5 gap-y-3.5 sm:mt-6 sm:gap-x-11 sm:gap-y-4">
+      <Num value={c.solved.length} unit={`/${c.cells.length}`} label="过题" />
+      <Num value={c.penalty} label="罚时" />
+      <Num value={board.rank} unit={`/${board.teams}`} label={[board.name, `前 ${board.percent}%`, board.zone].filter(Boolean).join('，')} />
+      <Num value={c.rejected} unit=" 发" label={`被拒，目标 ${targets.rejected}`} />
+      <Num value={c.gap} unit=" 分钟" label={`最长无通过，目标 ${targets.longest_gap}`} />
+    </div>
+    {r.timeline && <div class="mt-3.5"><Figure draw={(s) => track(c, r.timeline!, s)} text={[13, 13, 12]} /></div>}
+  </Band>
+
+  <Section tag="到下一场之前" title={`每人改一件事，做${zh(atOnce)}道题`}>
+    <Plan fix={r.fix} />
+  </Section>
+
+  <Section id="games" tag="比赛" title={`${zh(contests.length)}场过了 ${solved} 题，${few || short ? `被拒有 ${few} 场进了目标，最长无通过有 ${short} 场` : '被拒和最长无通过一次都没进目标'}`}>
+    <table class="table games mt-5">
+      <thead>
+        <tr>
+          <th scope="col" class="w-[6%]">日期</th>
+          <th scope="col" class="w-[21%]">比赛</th>
+          <th scope="col" class="w-[33%]">每道题</th>
+          <th scope="col" class="w-[6%] text-right">过题</th>
+          <th scope="col" class="w-[7%] text-right">罚时</th>
+          <th scope="col" class="w-[8%] text-right">名次</th>
+          <th scope="col" class="w-[8%] text-right">被拒<small>目标 {targets.rejected}</small></th>
+          <th scope="col" class="w-[11%] text-right">最长无通过<small>目标 {targets.longest_gap}</small></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="text-sub">
+          <td class="day num whitespace-nowrap">待定</td>
+          <th scope="row" class="name text-base-content">下一场<small class="note block">{plan.next.name}</small></th>
+          <td class="wide" colspan="6">{plan.next.note}</td>
+        </tr>
+        {
+          contests.toReversed().map((x) => (
+            <tr>
+              <td class="day num whitespace-nowrap">{day(x.date)}</td>
+              <th scope="row" class="name break-keep"><a class="font-bold text-base-content" href={contestLink(x)}>{x.name}</a><small class="note num block">{x.code}{!x.written && ' · 还没复盘'}</small></th>
+              <td class="wide"><Strip contest={x} /></td>
+              <td class="num text-right" data-l="过题">{x.solved.length}/{x.cells.length}</td>
+              <td class="num text-right narrow:hidden!" data-l="罚时">{x.penalty}</td>
+              <td class="text-right" data-l="名次"><span class="num whitespace-nowrap">前 {x.boards[0].percent}%</span>{x.boards[0].zone && <span class="block whitespace-nowrap">{x.boards[0].zone.replace('（估）', '')}</span>}</td>
+              <td data-l="被拒"><Goal value={x.rejected} max={most.rejected} goal={goal('rejected')} /></td>
+              <td data-l="最长无通过"><Goal value={x.gap} unit="分" max={most.gap} goal={goal('longest_gap')} hot={x.gap === most.gap} /></td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <Key><span class="inline-flex items-center gap-[7px] narrow:hidden"><i class="inline-block h-3 w-0.5 bg-base-content"></i>目标</span></Key>
+    {unchecked.length > 0 && <p class="note mt-2">{unchecked.join('、')} 的成绩是照逐条提交算的，没有和平台的榜单核对过。</p>}
+  </Section>
+</Site>

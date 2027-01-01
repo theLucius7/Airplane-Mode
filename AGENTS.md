@@ -34,6 +34,7 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 | `tools/`、`templates/` | 脚本、复盘的模板 |
 | `tex/` | 成果的 tex 版式 `airplane.cls`。PDF 的版面只在这里改 |
 | `web/` | 网页的样式和脚本。网页的内容就是仓库里的 tex 和 Markdown，见下面的“网页” |
+| [site/](site/README.md) | 新网页：首页、单场复盘、队员、资料，用 Astro 和 daisyUI 搭，发布在 `new/` 下面。还在和旧网页并行，先只接了 12-27 |
 | Google Drive 的 `飞行模式` 文件夹 | 只放原始材料：题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读。有哪些文件看[文件索引](playbook/drive-files.md) |
 
 ### 网页
@@ -70,6 +71,7 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
   ```
 
 - 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接、排不出来的公式和网页认不得的 tex 写法。动了 tex，再跑 `python3 tools/web.py pdf` 把 PDF 编出来逐页看（要装 XeLaTeX）。发布时跑的是同样两步，有一处报错网页就不更新。
+- 动了 `site/` 或者 `data/` 里的字段，再到 `site/` 里跑 `npm ci && npm run build`（要 Node 22.23.4 以上），发布时也跑它。
 - 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、口径照流程来，不用问。
 - 工具的用法和环境见 [tools/README.md](tools/README.md)。
 

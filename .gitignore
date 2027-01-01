@@ -65,3 +65,12 @@ models/
 
 # 网页是生成出来的，见 tools/web.py
 _site/
+
+# 新网页（site/）装的依赖和生成的网页。它自己的 JSON 和 CSV 是源文件
+site/node_modules/
+site/dist/
+site/.astro/
+!/site/package.json
+!/site/package-lock.json
+!/site/content/**/*.json
+!/site/content/**/*.csv

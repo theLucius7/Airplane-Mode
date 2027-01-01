@@ -11,6 +11,7 @@
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
 | [web.py](web.py) | 把仓库里的 tex 和 Markdown 生成网页，再给每一页出 PDF。发布网页的工作流跑的就是它 |
+| [site_data.py](site_data.py) | 给[新网页](../site/README.md)取数：把台账算好的成绩、题目和补题打印成一份 JSON。生成新网页时自动跑，平时不单独运行 |
 | [texdoc.py](texdoc.py) | 读成果的 tex、用 XeLaTeX 编译它。`web.py`、`ledger.py` 和 `check_repo.py` 用它，平时不单独运行 |
 
 改完脚本先用 `python3 -m py_compile tools/*.py` 检查语法，再跑 `python3 tools/ledger.py check` 和 `python3 tools/check_repo.py`。
@@ -59,7 +60,7 @@ python3 tools/check_repo.py
 
 ## 网页和 PDF
 
-[网页](https://thelucius7.github.io/Airplane-Mode/)由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 发布：每次合并进 `main`，在 GitHub 上跑一遍下面的 `build` 和 `pdf`，都成了才换上新的，出错就留着旧的。它只管发布，不带检查和测试。没更新就去仓库的 Actions 页看是哪一步停的，也可以在那里手动重跑。
+[网页](https://thelucius7.github.io/Airplane-Mode/)由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 发布：每次合并进 `main`，在 GitHub 上跑一遍下面的 `build` 和 `pdf`，再生成放在 `new/` 下的[新网页](../site/README.md)，都成了才换上新的，出错就留着旧的。它只管发布，不带检查和测试。没更新就去仓库的 Actions 页看是哪一步停的，也可以在那里手动重跑。
 
 提交前在本机先看一遍：
 

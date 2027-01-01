@@ -1,0 +1,17 @@
+---
+// 能收起来的一块。默认是带箭头的一行标题；big 是电脑上一直摊开、手机上才能收的小节
+interface Props {
+  title: string;
+  aside?: string; // 右边的小字
+  open?: boolean;
+  big?: boolean;
+  plain?: boolean; // 标题像链接一样，里面不缩进
+  class?: string;
+}
+const { title, aside, open = false, big = false, plain = false, class: more } = Astro.props;
+---
+
+<details class:list={['collapse', big ? 'drawer-sm collapse-arrow' : 'fold', plain && 'fold-plain', more]} open={open || big} data-tuck={big || open ? '' : undefined}>
+  <summary class="collapse-title">{big ? <h3>{title}</h3> : title}{aside && <span class="note ml-auto text-right font-normal sm:whitespace-nowrap">{aside}</span>}</summary>
+  <div class="collapse-content"><slot /></div>
+</details>

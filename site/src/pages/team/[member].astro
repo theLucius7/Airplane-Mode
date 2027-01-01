@@ -1,0 +1,248 @@
+---
+// 一个人的页：现在做哪三道题，做得好的和要改的，专攻哪一块，每场到哪了
+import Site from '../../layouts/Site.astro';
+import Band from '../../components/Band.astro';
+import Bar from '../../components/Bar.astro';
+import Fold from '../../components/Fold.astro';
+import Key from '../../components/Key.astro';
+import Num from '../../components/Num.astro';
+import Section from '../../components/Section.astro';
+import Strip from '../../components/Strip.astro';
+import Tile from '../../components/Tile.astro';
+import Todo from '../../components/Todo.astro';
+import Missing from '../../components/team/Missing.astro';
+import Pips from '../../components/team/Pips.astro';
+import Role from '../../components/team/Role.astro';
+import Switch from '../../components/team/Switch.astro';
+import { atOnce, contestLink, contests, day, keep, members, mid, people, reviewed, taskLetter, words, zh, type Task } from '../../lib/data';
+import { spark } from '../../lib/figures';
+import { readReview } from '../../lib/review';
+
+export const getStaticPaths = () => members.map((member) => ({ params: { member } }));
+
+const m = Astro.params.member!;
+const p = people[m], w = words[m];
+const signed = contests.filter((c) => !c.pending); // 每一发是谁写的都认出来了的场
+const recorded = contests.filter((c) => c.written); // 写过复盘的场，才有老问题的记录
+const fresh = contests.filter((c) => !c.written).map((c) => day(c.date));
+const solved = signed.reduce((n, c) => n + c.solved.length, 0);
+const known = mid.filter((x) => x.who[m].status !== '没记录').length;
+const rest: [string, Task[]][] = [[`后面还排着 ${p.queue.length - atOnce} 道`, p.queue.slice(atOnce)], [`放久了，降为选做的 ${p.late.length} 道`, p.late]];
+const fix = readReview(contests.filter((c) => reviewed(c.id)).at(-1)!.id).fix[m];
+
+// 主攻的排前面，再是要补短的，其余按做过的题从多到少
+const sum = (k: string) => p.kinds[k].reduce((a, b) => a + b);
+const tagged = [...w.lead, ...(w.weak ? [w.weak] : [])];
+const kinds = [...tagged, ...Object.keys(p.kinds).filter((k) => !tagged.includes(k)).sort((a, b) => sum(b) - sum(a) || w.practice[b] - w.practice[a])];
+const most = Math.max(...Object.values(w.practice));
+---
+
+<Site on="队员" title={m}>
+  <Band>
+    <Switch on={m} />
+    <p class="mt-5.5 text-[0.9375rem]/[1.6] text-on-band">赛时：{w.role}</p>
+    <h1 class="mt-1.5">{keep(w.line)}</h1>
+    <div class="mt-4.5 flex flex-wrap gap-x-6.5 gap-y-3.5 sm:mt-6 sm:gap-x-11 sm:gap-y-4">
+      <Num value={p.main} unit={`/${solved}`} label={`${zh(signed.length)}场里主写通过`} />
+      <Num value={`${p.first}/${p.firstOf}`} label="主写的题一发过" />
+      <Num value={p.upsolved} label="赛后补过" />
+      <Num value={p.left} unit={`/${known}`} label="中档题还差" />
+      <div class="text-[0.8125rem]/[1.5] text-on-band sm:text-sm/[1.5]">
+        <Fragment set:html={spark(signed.map((c) => ({ day: day(c.date), n: c.people[m].rejected! })))} />
+        <p class="mt-1">每场被拒几发</p>
+      </div>
+    </div>
+  </Band>
+
+  <Section tag="该补哪些题" title={`现在做这${zh(atOnce)}道`}>
+    <div class="mt-5 grid items-start gap-8 desk:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] desk:gap-16">
+      <div>
+        <div class="border-t-2 border-base-content [&>.list]:mt-0 [&>.list]:border-t-0"><Todo who={m} long /></div>
+        {
+          rest.filter(([, list]) => list.length).map(([title, list]) => (
+            <Fold plain title={title}>
+              <ul class="rows list">
+                {list.map((t) => (
+                  <li class="list-row grid-cols-[24px_minmax(0,1fr)_auto_3em]">
+                    <Tile letter={taskLetter(t)} state={t.extra ? 'none' : 'owe'} />
+                    <a href={t.url}>{t.label} {t.name}</a>
+                    <span class="whitespace-nowrap text-sub">{t.kind}</span>
+                    <span class="num text-right">{t.extra ? '专项' : `${t.rate}%`}</span>
+                  </li>
+                ))}
+              </ul>
+            </Fold>
+          ))
+        }
+      </div>
+      <div>
+        <h3>下一场改一件事</h3>
+        <p class="mt-1.5 mb-2.5 text-[1.3125rem]/[1.5] font-bold text-balance" set:html={fix.what} />
+        <p class="text-sub">怎么算做到：<Fragment set:html={fix.how} />。</p>
+        <p class="note mt-3.5">没过的中档题按正式队通过率从高到低排，再插一道专项。过一道，后面的补上来。</p>
+      </div>
+    </div>
+  </Section>
+
+  <Section tag="擅长什么，缺什么">
+    <div class="mt-2.5 grid gap-8 desk:grid-cols-2 desk:gap-12">
+      <div>
+        <h2 class="mb-2.5 text-[1.3125rem]! sm:text-[1.3125rem]!">做得好的</h2>
+        <ul class="rows rows-tall border-t-2 border-success">
+          {w.good.map((x) => <li><b class="text-base">{x.title}</b><p class="text-[0.90625rem]/[1.65] text-sub">{x.text}</p></li>)}
+        </ul>
+      </div>
+      <div>
+        <h2 class="mb-2.5 text-[1.3125rem]! sm:text-[1.3125rem]!">还要改的</h2>
+        <ul class="rows rows-tall border-t-2 border-accent">
+          {w.fix.map((x) => (
+            <li class="text-[0.90625rem]/[1.65]!">
+              <p class="flex justify-between gap-3"><b class="text-base">{x.title}</b><span class="text-[0.84375rem] whitespace-nowrap text-warning">{x.state}</span></p>
+              <p class="text-sub">{x.text}</p>
+              <p class="mt-1"><b class="mr-2.5 text-[0.84375rem] text-primary">下一场</b>{x.next}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="mt-9">
+      <h3>老问题在哪几场出现过</h3>
+      <table class="table issues mt-3">
+        <thead>
+          <tr><th scope="col" class="w-[32%] sm:w-[34%]">问题</th>{recorded.map((c) => <th scope="col" class="num text-center">{c.date.slice(8)}</th>)}<th scope="col" class="w-[19%] max-sm:hidden">现在</th></tr>
+        </thead>
+        <tbody>
+          {w.issues.map((x) => (
+            <tr>
+              <th scope="row">{x.title}</th>
+              {recorded.map((c) => {
+                const seen = x.seen[day(c.date)];
+                return (
+                  <td class="num text-center">
+                    {!seen ? <span class="text-[#9aa4b1]">·</span> : seen === '无' ? <span class="text-[0.8125rem] text-ok-ink">没有</span> : <span class="badge h-5.5 border-0 bg-bad-soft px-1.5 text-[0.8125rem] font-bold whitespace-nowrap text-bad-ink max-sm:px-[3px] max-sm:text-xs">{seen}</span>}
+                  </td>
+                );
+              })}
+              <td class="max-sm:hidden">{x.state}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note mt-2.5">列是 {+recorded[0].date.slice(5, 7)} 月的日期，格子里是出问题的题号或时间，圆点是没有记录。{fresh.length > 0 && `${fresh.join('、')} 还没复盘，这一节没有算进来。`}</p>
+    </div>
+  </Section>
+
+  <Section tag="专攻哪一块　建议，还没定" title={`主攻${w.lead.join('、')}${w.weak ? `，补短${w.weak}` : ''}`}>
+    <table class="table kinds mt-5">
+      <thead>
+        <tr><th scope="col" class="w-[24%]">大类</th><th scope="col" class="w-[15%]">赛时写出</th><th scope="col" class="w-[15%]">赛时想出</th><th scope="col" class="w-[12%]">赛后补过</th><th scope="col">平时过的 1500 分以上的题</th></tr>
+      </thead>
+      <tbody>
+        {
+          kinds.map((k) => {
+            const [wrote, thought, after] = p.kinds[k];
+            return (
+              <tr>
+                <th scope="row" class="py-2.5">{k} <span class="ml-1"><Role who={m} kind={k} /></span></th>
+                <td class="py-2.5" data-l="写"><Pips n={wrote} kind="赛时写出" /></td>
+                <td class="py-2.5" data-l="想"><Pips n={thought} kind="赛时想出" /></td>
+                <td class="py-2.5" data-l="补"><Pips n={after} kind="赛后补过" /></td>
+                <td class="py-2.5" data-l="平时"><Bar value={w.practice[k]} part={w.practice[k] / most} hot={w.lead.includes(k)} room="34px" /></td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+    <p class="note mt-3">一格是一题。写出的一半以上、想出的几乎全部，是按写法和录音推断的。一道平时做的题可以算进几类。</p>
+    <Fold title={`专项题单第一轮的 ${p.drills.length} 题`} class="mt-3.5">
+      <ul class="rows list">
+        {p.drills.map((d) => (
+          <li class="list-row grid-cols-[24px_minmax(0,1fr)_auto]">
+            <Tile letter={d.code.slice(-1)} state="none" />
+            <span><a href={d.url}>{d.code.slice(0, -1).trim()} {d.name}</a><small class="note block">{d.note}</small></span>
+            <span class="note whitespace-nowrap">{d.tier}牌题</span>
+          </li>
+        ))}
+      </ul>
+    </Fold>
+  </Section>
+
+  <Section tag="每场比赛和补题" title={`${zh(contests.length)}场的每道题，现在到了哪一步`}>
+    <table class="table games mt-5">
+      <thead>
+        <tr><th scope="col" class="w-[7%]">日期</th><th scope="col" class="w-[24%]">比赛</th><th scope="col" class="w-[41%]">每道题</th><th scope="col" class="w-[7%] text-right">主写</th><th scope="col" class="w-[7%] text-right">被拒</th><th scope="col" class="w-[7%] text-right">补过</th><th scope="col" class="w-[7%] text-right">还差</th></tr>
+      </thead>
+      <tbody>
+        {
+          contests.toReversed().map((c) => {
+            const count = (s: string) => (c.url ? c.mine[m].filter((x) => x === s).length : '—');
+            return (
+              <tr>
+                <td class="day num whitespace-nowrap">{day(c.date)}</td>
+                <th scope="row" class="name break-keep"><a class="text-base-content" href={contestLink(c)}>{c.name}</a></th>
+                <td class="wide"><Strip contest={c} who={m} /></td>
+                <td class="num text-right" data-l="主写">{c.people[m].solved ?? '—'}</td>
+                <td class="num text-right" data-l="被拒">{c.people[m].rejected ?? '—'}</td>
+                <td class="num text-right" data-l="补过">{count('up')}</td>
+                <td class:list={['num text-right', Number(count('owe')) > 0 && 'font-bold']} data-l="还差">{count('owe')}</td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+    <Key mine />
+    <Missing />
+  </Section>
+</Site>
+
+<style>
+  .issues :is(td, th) {
+    padding-right: 8px;
+  }
+  .issues tbody :is(td, th) {
+    padding-block: 10px;
+    font-size: 0.90625rem;
+  }
+  @media (width < 40rem) {
+    .issues :is(td, th) {
+      padding-right: 2px;
+    }
+    .issues tbody :is(td, th) {
+      font-size: 0.84375rem;
+    }
+    .kinds thead {
+      display: none;
+    }
+    .kinds tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px 10px;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--color-base-300);
+    }
+    .kinds :is(td, tbody th) {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .kinds tbody th,
+    .kinds td:last-child {
+      grid-column: 1 / -1;
+    }
+    .kinds td::before {
+      content: attr(data-l);
+      display: block;
+      color: var(--color-sub);
+      font-size: 0.78125rem;
+      line-height: 1.5;
+    }
+    .kinds td:last-child {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+  }
+</style>

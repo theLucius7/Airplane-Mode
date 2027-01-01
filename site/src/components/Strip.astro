@@ -1,0 +1,15 @@
+---
+// 一场的每道题排成一行。给了 who 就看这个人的状态，不给就看全队的。手机上题多就把格子收窄，不换行
+import Tile from './Tile.astro';
+import { cellTitle, type Contest } from '../lib/data';
+
+interface Props {
+  contest: Contest;
+  who?: string;
+}
+const { contest, who } = Astro.props;
+---
+
+<span class="flex gap-[3px] sm:gap-1 [&>.tile]:max-sm:w-[calc((100vw-4.4375rem)/14)] [&>.tile]:max-sm:max-w-6 [&>.tile]:max-sm:text-xs">
+  {contest.cells.map((c, i) => <Tile letter={c.letter} state={who ? contest.mine[who][i] : c.state} title={cellTitle(c, contest.detailed)} />)}
+</span>

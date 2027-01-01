@@ -1,0 +1,78 @@
+---
+// 单场复盘。节的顺序和文字照 review.md，认得的节用对应的组件排，认不得的照普通 Markdown 排
+import '@fontsource/b612-mono/400.css';
+import 'katex/dist/katex.min.css';
+import Site from '../../../layouts/Site.astro';
+import Band from '../../../components/Band.astro';
+import Jump from '../../../components/Jump.astro';
+import Num from '../../../components/Num.astro';
+import Section from '../../../components/Section.astro';
+import Conclusion from '../../../components/contest/Conclusion.astro';
+import During from '../../../components/contest/During.astro';
+import Hints from '../../../components/contest/Hints.astro';
+import Next from '../../../components/contest/Next.astro';
+import Plain from '../../../components/contest/Plain.astro';
+import Ranks from '../../../components/contest/Ranks.astro';
+import Recording from '../../../components/contest/Recording.astro';
+import Score from '../../../components/contest/Score.astro';
+import Upsolve from '../../../components/contest/Upsolve.astro';
+import { contests, keep, link, reviewed } from '../../../lib/data';
+import { readReview } from '../../../lib/review';
+
+export const getStaticPaths = () => contests.filter((c) => reviewed(c.id)).map((c) => ({ params: { id: c.id } }));
+
+const r = readReview(Astro.params.id!);
+const c = r.contest;
+const body: Record<string, typeof Plain> = {
+  结论: Conclusion,
+  赛中情况: During,
+  表现和名次: Ranks,
+  录屏里的问题: Recording,
+  欠缺的算法和补题: Upsolve,
+  下一场之前: Next,
+  没过的题: Hints,
+};
+// 标题下面的第一段：日期 · 链接 · 几题 · 第几场
+const facts = r.paragraphs(r.top)[0].split(' · ');
+---
+
+<Site on="比赛" title={r.top.title}>
+  <Band paper>
+    <p class="flex flex-wrap gap-x-4 gap-y-0.5 text-[0.9375rem]/[1.6] text-on-band [&_a]:underline [&_a]:decoration-band-line [&_a]:underline-offset-3">
+      <a class="print:hidden" href={link('/#games')}>全部比赛</a>
+      {facts.map((f, i) => <span class:list={['num', i > 1 && 'max-sm:hidden']} set:html={f} />)}
+    </p>
+    <div class="mt-1.5 items-end justify-between gap-8 sm:flex">
+      <h1>{keep(r.top.title.replace(/^[\d-]+ · /, ''))}</h1>
+      <p class="flex flex-none flex-wrap gap-2.5 max-sm:mt-4 print:hidden">
+        <button id="print" type="button" class="btn">导出 PDF</button>
+        <a class="btn btn-outline" href="review.md" download={`${c.id}.md`}>导出 Markdown</a>
+      </p>
+    </div>
+    <div class="mt-4.5 flex flex-wrap gap-x-6.5 gap-y-3.5 sm:mt-6 sm:gap-x-11 sm:gap-y-4">
+      <Num value={c.solved.length} unit={`/${c.cells.length}`} label="过题" />
+      <Num value={c.penalty} label="罚时" />
+      {c.boards.map((b) => <Num value={b.rank} unit={`/${b.teams}`} label={[b.name, `前 ${b.percent}%`, b.zone].filter(Boolean).join('，')} />)}
+    </div>
+  </Band>
+  <div class="wrap"><Score contest={c} /></div>
+  <Jump to={r.sections.map((s, i) => ({ id: `s${i}`, name: s.name }))} />
+  <div class="[&>section:first-child]:pt-10 print:[&>section:first-child]:mt-6.5 print:[&>section:first-child]:pt-0">
+    {
+      r.sections.map((s, i) => {
+        const Body = body[s.name] ?? Plain;
+        return (
+          <Section id={`s${i}`} tag={s.no ? `${s.no}　${s.name}` : s.name} title={s.line} print={['赛中情况', '没过的题'].includes(s.name) ? 'page' : 'whole'}>
+            <Body r={r} part={s} />
+          </Section>
+        );
+      })
+    }
+  </div>
+</Site>
+
+<script>
+  document.getElementById('print')!.addEventListener('click', () => print());
+  // 手机上先收起长的几块
+  if (innerWidth < 640) for (const d of document.querySelectorAll<HTMLDetailsElement>('details[data-tuck]')) d.open = false;
+</script>

@@ -1,0 +1,55 @@
+---
+import '@fontsource/b612/400.css';
+import '@fontsource/b612/700.css';
+import '../styles/site.css';
+import '../styles/print.css';
+import { link, old, upsolvesAsOf } from '../lib/data';
+
+interface Props {
+  title?: string;
+  on: '比赛' | '队员' | '资料';
+}
+const { title, on } = Astro.props;
+const nav = [['比赛', '/'], ['队员', '/team/'], ['资料', '/docs/']];
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="airplane">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · 飞行模式` : '飞行模式'}</title>
+    <slot name="head" />
+  </head>
+  <body>
+    <header class="wrap navbar min-h-14 gap-3.5 py-0 sm:min-h-15 sm:gap-7 print:hidden">
+      <a class="flex flex-none items-center gap-2 text-[1.0625rem] font-bold text-base-content hover:no-underline" href={link('/')} aria-label="飞行模式，首页">
+        <svg class="size-[22px] fill-primary" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.5 1.5 1.5 9.9l7.1 3.1zM22.5 1.5 10.4 14.6l4.2 7.9z"></path></svg>
+        <span class="max-sm:hidden">飞行模式</span>
+      </a>
+      <nav class="tabline tabs tabs-border flex-1 gap-6.5 [--tab-height:3.5rem] sm:[--tab-height:3.75rem]" aria-label="全站">
+        {nav.map(([name, to]) => <a class:list={['tab', name === '资料' && 'ml-auto']} href={link(to)} aria-current={name === on ? 'page' : undefined}>{name}</a>)}
+      </nav>
+    </header>
+    <main><slot /></main>
+    <footer class="mt-18 border-t border-base-300 print:mt-7">
+      <div class="wrap footer footer-horizontal flex flex-wrap justify-between gap-x-7 gap-y-2 pt-6 pb-10 text-sm text-sub print:pt-3 print:pb-0">
+        <span>成绩和名次取自仓库台账，补题查到 {upsolvesAsOf}。</span>
+        <nav class="flex flex-wrap gap-x-5.5 gap-y-2 print:hidden" aria-label="页脚">
+          <a href={old('team/rules.html')}>赛时守则</a><a href={old('training/drills/index.html')}>专项题单</a><a href={old('data/summary.html')}>台账</a>
+        </nav>
+      </div>
+    </footer>
+    <script>
+      // 打印时把收着的都打开，打印完再收回去
+      let closed: HTMLDetailsElement[] = [];
+      addEventListener('beforeprint', () => {
+        closed = [...document.querySelectorAll<HTMLDetailsElement>('details:not([open])')];
+        for (const d of closed) d.open = true;
+      });
+      addEventListener('afterprint', () => {
+        for (const d of closed) d.open = false;
+      });
+    </script>
+  </body>
+</html>

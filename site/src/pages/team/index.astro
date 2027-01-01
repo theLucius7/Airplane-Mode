@@ -1,0 +1,216 @@
+---
+// 队员总览：三个人各到哪了，该补哪些题，每场每题谁写的谁补了，专攻哪一块
+import Site from '../../layouts/Site.astro';
+import Band from '../../components/Band.astro';
+import Fold from '../../components/Fold.astro';
+import Key from '../../components/Key.astro';
+import Section from '../../components/Section.astro';
+import Strip from '../../components/Strip.astro';
+import Ups, { type Row } from '../../components/Ups.astro';
+import Who from '../../components/Who.astro';
+import Missing from '../../components/team/Missing.astro';
+import Pips from '../../components/team/Pips.astro';
+import Role from '../../components/team/Role.astro';
+import Switch from '../../components/team/Switch.astro';
+import { atOnce, contestLink, contests, day, keep, memberLink, members, mid, people, upsolveSpeed as speed, upStatus, words, zh, type Contest, type Mid } from '../../lib/data';
+
+const inTime = `赛后${zh(speed.days)}天内补了 ${speed.within} 题`;
+const late = speed.later ? `${zh(speed.days)}天以后${speed.later < speed.within ? '只' : '又'}补过 ${speed.later} 题` : '之后没有再补';
+
+const now = (x: Mid, m: string) => people[m].queue.slice(0, atOnce).some((t) => t.contest === x.contest && t.letter === x.letter);
+const row = (x: Mid): Row => ({
+  letter: x.letter,
+  state: 'none',
+  url: x.url,
+  title: `${x.label} ${x.name}`,
+  link: true,
+  note: x.kind,
+  rate: x.rate,
+  stop: x.stop,
+  who: Object.fromEntries(members.map((m) => [m, upStatus(x.who[m], now(x, m))])),
+});
+const [first, hard] = [mid.filter((x) => x.rate! > 10), mid.filter((x) => x.rate! <= 10)];
+
+const kinds = Object.keys(people[members[0]].kinds);
+const led = members.flatMap((m) => words[m].lead);
+const total = (kind: string) => members.reduce((n, m) => n + people[m].kinds[kind].reduce((a, b) => a + b), 0);
+const others = kinds.filter((k) => !led.includes(k)).sort((a, b) => total(b) - total(a));
+/** 一个人在一场里有几道题是这个状态。不在 Codeforces 上的场查不到 */
+const tally = (c: Contest, m: string, state: string) => (c.url ? c.mine[m].filter((x) => x === state).length : '—');
+const numbers = (m: string) => [[people[m].main, '主写'], [people[m].rejected, '被拒'], [people[m].upsolved, '补过'], [people[m].left, '还差']];
+---
+
+<Site on="队员" title="队员">
+  <Band>
+    <Switch on="三个人" />
+    <h1 class="mt-5.5">{keep(`${inTime}，${late}`)}</h1>
+    <div class="mt-5.5 border-t-[1.5px] border-band-line desk:grid desk:grid-cols-3">
+      {
+        members.map((m) => (
+          <a class="group flex flex-col border-[#5b8ae6] pt-4.5 pb-5 hover:no-underline not-first:narrow:border-t desk:pr-7 desk:pb-6.5 desk:not-first:border-l desk:not-first:pl-7" href={memberLink(m)}>
+            <b class="num text-[1.375rem]/[1.3] underline-offset-4 group-hover:underline">{m}</b>
+            <span class="mt-0.5 text-sm/[1.6] text-on-band">{words[m].role}</span>
+            <span class="mt-2.5 leading-[1.6] font-bold">{words[m].line}</span>
+            <span class="mt-auto flex gap-6 pt-4 text-[0.84375rem]/[1.5] text-on-band">
+              {numbers(m).map(([n, label]) => <span><b class="num block text-[1.5625rem]/[1.2] text-white">{n}</b>{label}</span>)}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </Band>
+
+  <Section tag="该补哪些题" title={`赛时没过的中档题有 ${mid.length} 道，先做前面的`}>
+    <div class="mt-5"><Ups rows={first.map(row)} head="题名和大类" /></div>
+    {hard.length > 0 && <Fold plain title={`通过率 10% 以下的 ${hard.length} 道`}><Ups rows={hard.map(row)} head="题名和大类" /></Fold>}
+    <p class="note mt-3">中档题是正式队通过率 5% 到 50% 的题。每人同时只做 {atOnce} 道，深色的是现在做的，还有一道是专项，在各自的页上。</p>
+  </Section>
+
+  <Section tag="每场比赛和补题" title="每道题谁写的、谁补了、谁还欠着">
+    <table class="table all mt-5">
+      <thead>
+        <tr><th scope="col" class="w-[7%]">日期</th><th scope="col" class="w-[27%]">比赛</th><th scope="col" class="w-[16%]">账号</th><th scope="col" class="w-[38%]">每道题</th><th scope="col" class="w-[6%] text-right">补过</th><th scope="col" class="w-[6%] text-right">还差</th></tr>
+      </thead>
+      <tbody>
+        {
+          contests.toReversed().map((c) =>
+            members.map((m, i) => {
+              const count = (s: string) => tally(c, m, s);
+              return (
+                <tr class:list={[i === 0 && 'first']}>
+                  <td class="day num whitespace-nowrap">{i === 0 && day(c.date)}</td>
+                  <td class="name break-keep">{i === 0 && <a class="font-bold text-base-content" href={contestLink(c)}>{c.name}</a>}</td>
+                  <th scope="row"><Who name={m} /></th>
+                  <td class="wide"><Strip contest={c} who={m} /></td>
+                  <td class="num text-right" data-l="补过">{count('up')}</td>
+                  <td class:list={['num text-right', Number(count('owe')) > 0 && 'font-bold text-warning']} data-l="还差">{count('owe')}</td>
+                </tr>
+              );
+            }),
+          )
+        }
+      </tbody>
+    </table>
+    <Key mine />
+    <Missing />
+  </Section>
+
+  <Section tag="专攻哪一块　建议，还没定" title={`${zh(led.length)}个大类各有一个人主攻，另外${zh(others.length)}类先不设`}>
+    <table class="table kinds mt-5">
+      <thead>
+        <tr><th scope="col" class="w-[16%]">大类</th>{members.map((m) => <th scope="col" class="w-[28%] pl-3">{m}</th>)}</tr>
+      </thead>
+      <tbody>
+        {
+          [...led, ...others].map((kind) => (
+            <tr>
+              <th scope="row" class="py-[9px]">{kind}</th>
+              {members.map((m) => {
+                const [wrote, thought, after] = people[m].kinds[kind];
+                return (
+                  <td class:list={['py-[9px] pl-3', words[m].lead.includes(kind) ? 'bg-up-soft' : words[m].weak === kind && 'bg-[#fff8ea]']} data-l={m}>
+                    <span class="flex flex-wrap items-center gap-2.5">
+                      <Pips n={wrote} kind="赛时写出" most={4} /><Pips n={thought} kind="赛时想出" most={4} /><Pips n={after} kind="赛后补过" most={4} />
+                      <span class="text-[0.84375rem] whitespace-nowrap text-sub">平时 <span class="num">{words[m].practice[kind]}</span></span>
+                      <span class="mr-2 ml-auto"><Role who={m} kind={kind} /></span>
+                    </span>
+                  </td>
+                );
+              })}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <p class="key mt-4">
+      {(['赛时写出', '赛时想出', '赛后补过'] as const).map((k) => <span class="inline-flex items-center gap-[7px]"><Pips n={1} kind={k} />{k === '赛后补过' ? '赛后补过的新题' : k}</span>)}
+      <span>一格是一题。平时是自己账号过的 1500 分以上的题，三个账号用的时间不一样长，别直接比</span>
+    </p>
+  </Section>
+</Site>
+
+<style>
+  /* 一场三行，只在每场的第一行上面画线 */
+  .all :is(td, tbody th) {
+    padding-block: 4px;
+    border-bottom: 0;
+  }
+  .all .first :is(td, th) {
+    padding-top: 14px;
+    border-top: 1px solid var(--color-base-300);
+  }
+  .all .first:first-child :is(td, th) {
+    border-top: 0;
+  }
+  @media screen and (width < 60rem) {
+    .all thead {
+      display: none;
+    }
+    .all tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 2px 14px;
+      padding-bottom: 10px;
+    }
+    .all tr :is(td, th),
+    .all .first :is(td, th) {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .all .first {
+      padding-top: 14px;
+      border-top: 1px solid var(--color-base-300);
+    }
+    .all .day,
+    .all .name {
+      grid-column: 1 / -1;
+    }
+    .all .day {
+      color: var(--color-sub);
+    }
+    .all .first .name {
+      padding-bottom: 6px;
+    }
+    .all tr:not(.first) :is(.day, .name) {
+      display: none;
+    }
+    .all .wide {
+      order: 1;
+      grid-column: 1 / -1;
+    }
+    .all td[data-l]::before {
+      content: attr(data-l) ' ';
+      color: var(--color-sub);
+      font-size: 0.84375rem;
+      font-weight: 400;
+    }
+  }
+  @media (width < 40rem) {
+    .kinds thead {
+      display: none;
+    }
+    .kinds tr {
+      display: block;
+      padding-block: 12px;
+      border-bottom: 1px solid var(--color-base-300);
+    }
+    .kinds tr :is(td, th) {
+      display: block;
+      padding: 0;
+      border: 0;
+    }
+    .kinds tr td {
+      padding: 3px 8px;
+    }
+    .kinds tbody th {
+      font-weight: 700;
+    }
+    .kinds td::before {
+      content: attr(data-l);
+      display: block;
+      color: var(--color-sub);
+      font: 0.78125rem/1.6 var(--font-num);
+    }
+  }
+</style>

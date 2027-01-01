@@ -1,0 +1,12 @@
+---
+// 页面最上面的蓝色横幅
+interface Props {
+  flush?: boolean; // 底下不留空，图一直画到边
+  paper?: boolean; // 打印时改成白底，省墨
+}
+const { flush, paper } = Astro.props;
+---
+
+<section class:list={['band bg-primary text-primary-content', paper && 'band-paper']}>
+  <div class:list={['wrap pt-5.5 sm:pt-7 desk:pt-9', !flush && 'pb-7.5']}><slot /></div>
+</section>

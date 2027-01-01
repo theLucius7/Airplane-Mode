@@ -62,6 +62,8 @@ Lucius7、xiandehuangyu、kingofscout，三个人的 ICPC / CCPC 队伍。我们
 
 每场一个目录，在 [vp/](vp/README.md) 下：一页事实（成绩、每个人的明细、每一发提交）和一份复盘。复盘写成 tex，在 GitHub 上打开看到的是源文件。排好版的在[网页](https://thelucius7.github.io/Airplane-Mode/)上看，合并进 `main` 就自动更新：复盘的标题下面有“正文”“PDF”“tex”三个按钮，其余每一页也能导出 PDF。
 
+新的网页在 [new/](https://thelucius7.github.io/Airplane-Mode/new/) 下面，还在搭：全部比赛、每场复盘、每个人该补什么都照台账排出来，复盘先接了 12-27 这一场。说明见 [site/README.md](site/README.md)。
+
 一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)，赛后当场填的[整理单](playbook/after-vp/sheet.md)也在那里。
 
 ## 怎么用

@@ -1,0 +1,21 @@
+---
+// 4 欠缺的算法和补题：列哪几道题由复盘定，补到哪了照补题表的最新记录
+import Rest from './Rest.astro';
+import Ups, { type Row } from '../Ups.astro';
+import { members, upStatus } from '../../lib/data';
+import type { Part, Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const c = r.contest;
+const rows: Row[] = r.rows(part).map(([letter]) => {
+  const q = c.cells.find((x) => x.letter === letter.text)!;
+  const who = members.map((m) => [m, q.state === 'ok' && q.by.includes(m) ? { kind: 'ok', main: '赛时过', more: q.time } : upStatus(c.ups[q.letter][m])]);
+  return { letter: q.letter, state: q.state, url: q.url, title: q.kind, note: q.know, rate: q.rate, stop: q.stop, who: Object.fromEntries(who) };
+});
+const [first, ...more] = r.paragraphs(part);
+---
+
+{first && <p class="codes mt-2 max-w-184" set:html={first} />}
+<div class="mt-5"><Ups rows={rows} head="缺什么" /></div>
+{more.map((p) => <p class="note mt-3" set:html={p} />)}
+<Rest r={r} part={part} />

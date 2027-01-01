@@ -1,0 +1,18 @@
+---
+// 表格里的一个数，下面按比例画一条，小竖线是目标
+interface Props {
+  value: number;
+  unit?: string;
+  max: number;
+  goal: number;
+  hot?: boolean; // 最差的那一场，画成蓝色
+}
+const { value, unit, max, goal, hot } = Astro.props;
+const at = (x: number) => `${Math.round((x / max) * 100)}%`;
+---
+
+<span class="relative flex flex-col items-end narrow:items-start">
+  <span class="num">{value}{unit && <small> {unit}</small>}</span>
+  <i class:list={['mt-1 block h-1.5 self-start rounded-r-[3px] narrow:hidden', hot ? 'bg-primary' : 'bg-bar']} style={`width: ${at(value)}`}></i>
+  <i class="absolute -bottom-[3px] h-3 w-0.5 bg-base-content narrow:hidden" style={`left: ${at(goal)}`}></i>
+</span>

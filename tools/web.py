@@ -38,6 +38,7 @@ NAME = "飞行模式"
 NAME_EN = "Airplane Mode"
 KATEX = "0.19.4"
 SKIP = {"CLAUDE.md"}
+NEW = "site/"  # 新网页的源文件，由 Astro 生成，这里不管
 PICTURES = {".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp"}
 # 顶栏的栏目：名字、归它管的目录、点进去先到哪一页。
 SECTIONS = [
@@ -396,6 +397,8 @@ class Site:
 
     def is_page(self, name):
         """Markdown 都是页面。tex 只有能单独编译的成果才是，图和被读进去的片段不是。"""
+        if name.startswith(NEW):
+            return False
         if name.endswith(".md"):
             return name not in SKIP
         if not name.endswith(".tex"):

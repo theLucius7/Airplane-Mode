@@ -1,0 +1,23 @@
+---
+// 7 没过的题：每道题一块，里面的提示一层一层折叠
+import Fold from '../Fold.astro';
+import type { Part, Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const board = r.contest.boards[0].name.replace(/（.*|榜$/g, '');
+const list = part.subs.map((s) => {
+  const [, letter, name] = s.title.match(/^([A-Z]) (.+)$/) ?? [];
+  const q = r.contest.cells.find((c) => c.letter === letter);
+  // Markdown 里写的 <details> 换成网页的折叠。自检数据是拿去复制的，不打印
+  const html = r.html(s.nodes).replace(
+    /<details>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g,
+    (_, title, body) => `<details class="collapse fold${title === '自检数据' ? ' print:hidden' : ''}"><summary class="collapse-title">${title}</summary><div class="collapse-content">${body}</div></details>`,
+  );
+  return { title: letter ? `${letter}　${name}` : s.title, aside: q?.rate != null ? `${board} ${q.rate}% 的队通过` : undefined, html };
+});
+---
+
+{part.nodes.length > 0 && <div class="text-md codes mt-2 max-w-184" set:html={r.html(part.nodes)} />}
+<div class="topline mt-5">
+  {list.map((x, i) => <Fold title={x.title} aside={x.aside} open={i === 0}><div class="text-md codes" set:html={x.html} /></Fold>)}
+</div>

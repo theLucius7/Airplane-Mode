@@ -1,0 +1,499 @@
+@import 'tailwindcss' source('..'); /* 只从 src/ 里找用到的类名，说明和复盘正文里的词不算 */
+@plugin 'daisyui' {
+  themes: false;
+}
+
+/* 全站的颜色和圆角。daisyUI 的零件都从这里取，改一处全站跟着变 */
+@plugin 'daisyui/theme' {
+  name: 'airplane';
+  default: true;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f2f5fa;
+  --color-base-300: #dbe0e6;
+  --color-base-content: #11161d;
+  --color-primary: #1553cf;
+  --color-primary-content: #ffffff;
+  --color-secondary: #0f41a8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #c77700;
+  --color-accent-content: #ffffff;
+  --color-neutral: #11161d;
+  --color-neutral-content: #ffffff;
+  --color-info: #1b4fc0;
+  --color-info-content: #ffffff;
+  --color-success: #157f3d;
+  --color-success-content: #ffffff;
+  --color-warning: #8f4e00;
+  --color-warning-content: #ffffff;
+  --color-error: #c4352b;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.375rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* daisyUI 没有的几种颜色，和字体、断点。写 static 是因为图里直接用这些变量，不写的话没当类名用过的会被省掉 */
+@theme static {
+  --breakpoint-lg: 60rem;
+  --breakpoint-xl: 65rem;
+  --font-sans: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', system-ui, sans-serif;
+  --font-num: 'B612', 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
+  --font-mono: 'B612 Mono', ui-monospace, Menlo, Consolas, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', monospace;
+  --color-sub: #525d6a; /* 次要的字 */
+  --color-bar: #b9c4d3; /* 普通的条 */
+  --color-ok-soft: #d9eee0;
+  --color-ok-ink: #0f6a31;
+  --color-bad-soft: #fbe5e2;
+  --color-bad-ink: #9c241c;
+  --color-owe-soft: #ffefd2;
+  --color-up-soft: #dbe6ff;
+  --color-on-band: #dbe6ff; /* 蓝底上次要的字 */
+  --color-band-line: #8fb2f5;
+  --color-p1: #257de0; /* 三个人固定的颜色，按 contests.json 里成员的顺序 */
+  --color-p2: #f47230;
+  --color-p3: #00b894;
+}
+
+/* desk：电脑的宽度，打印也按它排（A4 缩小以后就是这么宽）。narrow：手机和平板的屏幕 */
+@custom-variant desk {
+  @media (width >= 60rem), print {
+    @slot;
+  }
+}
+@custom-variant narrow {
+  @media screen and (width < 60rem) {
+    @slot;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 1.875rem;
+  }
+  body {
+    @apply bg-base-100 text-base/[1.75] text-base-content antialiased;
+  }
+  h1 {
+    @apply text-[1.6875rem]/[1.3] font-bold tracking-[-0.01em] text-balance break-keep wrap-anywhere sm:text-[2.125rem]/[1.22] lg:text-[2.625rem]/[1.22];
+  }
+  h2 {
+    @apply text-[1.375rem]/[1.35] font-bold tracking-[-0.005em] text-balance break-keep wrap-anywhere sm:text-[1.625rem]/[1.35];
+  }
+  h3 {
+    @apply text-[1.0625rem]/[1.5] font-bold;
+  }
+  a {
+    @apply text-info hover:underline hover:underline-offset-3;
+  }
+  :focus-visible {
+    @apply rounded-[3px] outline-2 outline-offset-2 outline-primary;
+  }
+  svg text {
+    font-family: var(--font-num);
+  }
+}
+
+/* 页面两边留的空 */
+@utility wrap {
+  max-width: 79rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant sm {
+    padding-inline: 1.5rem;
+  }
+  @variant lg {
+    padding-inline: 2rem;
+  }
+}
+/* 数字用的字体，位数对齐 */
+@utility num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+@utility small {
+  font-size: 0.84375rem;
+  line-height: 1.65;
+}
+@utility note {
+  font-size: 0.84375rem;
+  line-height: 1.65;
+  color: var(--color-sub);
+}
+/* 列表和表格顶上的那条粗线 */
+@utility topline {
+  border-top: 1.5px solid var(--color-base-content);
+}
+
+/* 表格：daisyUI 的 table 改成左边对齐、表头一条粗线、行之间一条细线 */
+@utility table {
+  border-radius: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  & :where(th, td) {
+    padding: 0.75rem 1rem 0.75rem 0;
+    border-bottom: 1px solid var(--color-base-300);
+    font-weight: 400;
+    white-space: normal;
+  }
+  & :where(th, td):where(:last-child) {
+    padding-right: 0;
+  }
+  & :where(thead) :where(th, td) {
+    padding-block: 0 0.5rem;
+    border-bottom: 1.5px solid var(--color-base-content);
+    color: var(--color-sub);
+    font-size: 0.84375rem;
+    line-height: 1.5;
+    vertical-align: bottom;
+  }
+  & :where(thead small) {
+    display: block;
+    font-size: 0.8125rem;
+  }
+}
+/* 手机上表格放不下：每一行拆成一块，格子前面写上 data-l 里的列名 */
+@utility stacked {
+  @media (width < 40rem) {
+    & thead {
+      display: none;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+      padding-block: 0.8125rem;
+      border-bottom: 1px solid var(--color-base-300);
+    }
+    & :is(td, tbody th) {
+      display: block;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    & td[data-l]::before {
+      content: attr(data-l) '　';
+      color: var(--color-sub);
+      font-size: 0.84375rem;
+    }
+  }
+}
+
+/* 一场一行的成绩表。屏幕窄的时候一场一块：先是日期和比赛，再是题格，最后几个数 */
+@utility games {
+  @variant narrow {
+    & thead {
+      display: none;
+    }
+    & tr {
+      display: grid;
+      grid-template-columns: repeat(3, auto) 1fr;
+      gap: 0.25rem 1rem;
+      align-items: baseline;
+      padding-block: 0.875rem;
+      border-bottom: 1px solid var(--color-base-300);
+    }
+    & :is(td, tbody th) {
+      display: block;
+      order: 4;
+      padding: 0;
+      border: 0;
+      text-align: left;
+    }
+    & td[data-l] {
+      font-size: 0.875rem;
+    }
+    & td[data-l]::before {
+      content: attr(data-l);
+      display: block;
+      color: var(--color-sub);
+      font-size: 0.78125rem;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+    & .day {
+      order: 1;
+      color: var(--color-sub);
+    }
+    & .name {
+      order: 2;
+      grid-column: 2 / -1;
+    }
+    & .wide {
+      order: 3;
+      grid-column: 1 / -1;
+      padding-block: 0.25rem;
+    }
+  }
+}
+
+/* 一行一条的列表：daisyUI 的 list 改成通栏的细线 */
+@utility rows {
+  & > li {
+    gap: 0.125rem 0.625rem;
+    align-items: center;
+    padding: 0.5625rem 0;
+    border-bottom: 1px solid var(--color-base-300);
+    border-radius: 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  & > li::after {
+    display: none;
+  }
+}
+@utility rows-tall {
+  & > li {
+    padding-block: 0.8125rem;
+  }
+}
+
+/* 题格，和它下面那行颜色说明 */
+@utility tile {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border-width: 1.5px;
+  font: 700 0.8125rem/1 var(--font-num);
+}
+@utility key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  color: var(--color-sub);
+  font-size: 0.84375rem;
+  line-height: 1.5rem;
+  & .tile {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 0.6875rem;
+  }
+}
+/* 圆里的编号，指到录屏里的一个时刻 */
+@utility dot-no {
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: 700 0.71875rem/1 var(--font-num);
+}
+
+/* 顶栏和栏目条：daisyUI 的 tabs-border，下划线和字一样宽 */
+@utility tabline {
+  flex-wrap: nowrap;
+  & > .tab {
+    --tab-p: 0px;
+    flex: none;
+    border-radius: 0;
+    color: var(--color-sub);
+    font-size: var(--tab-text, 0.96875rem);
+  }
+  & > .tab:hover {
+    color: var(--color-base-content);
+    text-decoration: none;
+  }
+  & > .tab[aria-current] {
+    color: var(--color-base-content);
+    font-weight: 700;
+  }
+  & > .tab::before {
+    border-radius: 0;
+    color: var(--color-primary);
+  }
+}
+
+/* 蓝色横幅里的链接和按钮 */
+@utility band {
+  & a:not(.btn, .tab) {
+    color: inherit;
+  }
+  & .btn {
+    --btn-color: #fff;
+    --btn-fg: var(--color-secondary);
+    min-height: 2.75rem;
+    padding-inline: 1.125rem;
+    border-width: 1.5px;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  & .btn:hover {
+    text-decoration: none;
+  }
+  & .btn-outline {
+    --btn-fg: #fff;
+    border-color: var(--color-band-line);
+  }
+  & .btn-outline:hover {
+    --btn-fg: var(--color-secondary);
+  }
+}
+
+/* 折叠的一块：daisyUI 的 collapse 去掉外框，箭头放在字的前面 */
+@utility fold {
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-base-300);
+  & > .collapse-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+    min-height: 0;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  & > .collapse-title::before {
+    content: '';
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin: 0 4px 0 2px;
+    border: solid var(--color-sub);
+    border-width: 0 2px 2px 0;
+    transform: rotate(-45deg);
+  }
+  &[open] > .collapse-title::before {
+    transform: rotate(45deg);
+  }
+  & > .collapse-content {
+    max-width: 48rem;
+    padding: 0 0 0.875rem;
+    @variant sm {
+      padding-left: 1.625rem;
+    }
+  }
+}
+/* 标题像链接一样的折叠，里面通栏 */
+@utility fold-plain {
+  & > .collapse-title {
+    color: var(--color-info);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  & > .collapse-content {
+    max-width: none;
+    padding-left: 0;
+  }
+}
+/* 电脑上一直摊开、手机上能收起来的一块 */
+@utility drawer-sm {
+  border-radius: 0;
+  & > .collapse-title {
+    padding: 0;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+  }
+  & > .collapse-content {
+    padding: 0;
+  }
+  @media (width < 40rem) {
+    border-bottom: 1px solid var(--color-base-300);
+  }
+  @variant desk {
+    & > .collapse-title {
+      pointer-events: none;
+      min-height: 0;
+      margin-bottom: 0.75rem;
+    }
+    & > .collapse-title::after {
+      display: none;
+    }
+  }
+}
+
+/* 三种宽度各画一张图，只显示一张 */
+@utility fig {
+  width: 100%;
+  height: auto;
+  &[data-w='wide'] {
+    display: none;
+    @variant xl {
+      display: block;
+    }
+  }
+  &[data-w='mid'] {
+    display: none;
+    @variant sm {
+      display: block;
+    }
+    @variant xl {
+      display: none;
+    }
+  }
+  &[data-w='phone'] {
+    display: block;
+    @variant sm {
+      display: none;
+    }
+  }
+}
+
+/* 从 Markdown 转来的正文 */
+@utility text-md {
+  font-size: 1rem;
+  line-height: 1.75;
+  & :is(p, ul, ol, pre, blockquote, .table, .katex-display) {
+    margin-block: 0.625rem 0;
+  }
+  &,
+  & .collapse-content {
+    & > :first-child {
+      margin-top: 0;
+    }
+  }
+  & :is(ul, ol) {
+    padding-left: 1.375rem;
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li {
+    margin-top: 0.25rem;
+  }
+  & li::marker {
+    color: var(--color-sub);
+  }
+  & pre {
+    overflow-x: auto;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: var(--color-base-200);
+    font: 0.8125rem/1.7 var(--font-mono);
+  }
+  & blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--color-base-300);
+    color: var(--color-sub);
+  }
+  & .katex-display {
+    overflow: auto hidden;
+    padding-block: 0.125rem;
+  }
+  & > .fold:last-child {
+    border-bottom: 0;
+  }
+}
+/* 紧跟在公式后面的标点，换回正文的字体和大小 */
+@utility after-math {
+  font-family: var(--font-sans);
+  font-size: calc(1em / 1.21);
+}
+/* 行内代码 */
+@utility codes {
+  & :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    font-weight: 400;
+    background: var(--color-base-200);
+    padding: 1px 5px;
+    border: 0;
+    border-radius: 3px;
+  }
+}

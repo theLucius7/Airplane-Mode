@@ -1,0 +1,51 @@
+---
+// 每道题一格，按正式队通过率分组，先看该过的题过了没有
+import Who from '../Who.astro';
+import { cellTitle, color, members, type Contest } from '../../lib/data';
+
+const { contest: c } = Astro.props as { contest: Contest };
+const cells = [...c.cells].sort((a, b) => b.passed - a.passed);
+const bands: [number, string][] = [[50, '过半的队能过'], [30, '30% 到 50%'], [5, '5% 到 30%'], [0, '不到 5%']];
+const groups = bands
+  .map(([low, name], i) => ({ name, cells: cells.filter((q) => q.rate !== null && q.rate >= low && (!i || q.rate < bands[i - 1][0])) }))
+  .filter((g) => g.cells.length);
+const look = { ok: 'border-transparent bg-success text-success-content', bad: 'border-error bg-bad-soft text-error', none: 'border-base-300 text-sub' };
+const line = (q: Contest['cells'][number]) => (q.state === 'ok' ? q.time + (q.rejected ? ` +${q.rejected}` : '') : q.rejected ? `没过 −${q.rejected}` : '没交');
+---
+
+<div class="score mt-5 grid gap-1 desk:flex desk:gap-7" style={`--all: ${cells.length}; --half: ${Math.ceil(cells.length / 2)}`}>
+  {
+    groups.map((g) => (
+      <div class="contents desk:block" style={`flex: ${g.cells.length} 1 0`}>
+        <p class="note hidden pb-2 whitespace-nowrap desk:block">{g.cells.length === 1 ? `${g.cells[0].rate}%` : g.name}</p>
+        <div class="contents gap-1 desk:grid" style={`grid-template-columns: repeat(${g.cells.length}, minmax(0, 1fr))`}>
+          {g.cells.map((q) => (
+            <div class:list={['num flex min-h-20.5 flex-col justify-between rounded-md border-[1.5px] p-1.5 text-[0.71875rem]/[1.35] whitespace-nowrap sm:min-h-22 sm:text-xs/[1.35] desk:min-h-26 desk:px-[9px] desk:py-2 desk:text-[0.8125rem]/[1.35]', look[q.state]]} title={cellTitle(q)}>
+              <span class:list={['flex items-start justify-between text-[1.3125rem]/[1.1]', q.state !== 'none' && 'font-bold']}>
+                {q.letter}
+                {q.by && <i class="-m-px box-content size-3 rounded-full border-2 border-base-100" style={`background: ${color(q.by.split('、')[0])}`} />}
+              </span>
+              <span class="max-sm:tracking-[-0.02em]">{line(q)}</span>
+              <span class="opacity-86">{q.rate}%</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))
+  }
+</div>
+<p class="key mt-3.5">
+  {members.map((m) => <Who name={m} />)}
+  <span>+1 是通过前被拒 1 发，−5 是交了 5 发没过，百分数是{c.boards[0].name}正式队的通过率</span>
+</p>
+
+<style>
+  .score {
+    grid-template-columns: repeat(var(--half), minmax(0, 1fr));
+  }
+  @media (width >= 40rem) {
+    .score {
+      grid-template-columns: repeat(var(--all), minmax(0, 1fr));
+    }
+  }
+</style>

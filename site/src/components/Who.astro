@@ -1,0 +1,7 @@
+---
+// 账号前面带一个固定颜色的点
+import { color } from '../lib/data';
+const { name } = Astro.props as { name: string };
+---
+
+<span class="num inline-flex items-center gap-[7px] whitespace-nowrap"><i class="inline-block size-2.5 flex-none rounded-full" style={`background:${color(name)}`}></i>{name}</span>

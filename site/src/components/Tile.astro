@@ -1,0 +1,26 @@
+---
+// 题格：一道题一格，颜色是状态
+interface Props {
+  letter: string;
+  state: 'ok' | 'bad' | 'none' | 'up' | 'owe' | 'mate';
+  title?: string;
+  url?: string; // 给了就能点到题面
+}
+const { letter, state, title, url } = Astro.props;
+const look = {
+  ok: 'badge-success',
+  bad: 'badge-outline badge-error',
+  none: 'border-base-300 text-sub font-normal',
+  up: 'badge-soft badge-info border-transparent bg-up-soft shadow-[inset_0_-3px_0_var(--color-info)]',
+  mate: 'badge-soft badge-success border-transparent bg-ok-soft text-ok-ink',
+  owe: 'badge-dash badge-warning bg-owe-soft',
+};
+---
+
+{
+  url ? (
+    <a class:list={['badge tile hover:no-underline', look[state]]} href={url} title={title}>{letter}</a>
+  ) : (
+    <span class:list={['badge tile', look[state]]} title={title}>{letter}</span>
+  )
+}

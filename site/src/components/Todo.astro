@@ -1,0 +1,30 @@
+---
+// 一个人现在该做的题，队列里的前几道。过了一道，后面的补上来
+import Tile from './Tile.astro';
+import { atOnce, people, progressText, taskLetter } from '../lib/data';
+
+interface Props {
+  who: string;
+  long?: boolean; // 把“要会什么”和补到哪了也写出来
+}
+const { who, long } = Astro.props;
+const list = people[who].queue.slice(0, atOnce);
+---
+
+<ul class:list={['rows list mt-3 border-t border-base-300', long && 'rows-tall']}>
+  {
+    list.map((t) => (
+      <li class="list-row grid-cols-[24px_minmax(0,1fr)_auto]">
+        <Tile letter={taskLetter(t)} state={t.extra ? 'none' : 'owe'} />
+        <span>
+          <a href={t.url}>{t.label} {t.name}</a>
+          {long && <small class="note block">{t.know}</small>}
+        </span>
+        <span class="note whitespace-nowrap">
+          {t.extra ? '专项' : `${t.rate}% 的队过`}
+          {long && <><br />{progressText(t.progress)}</>}
+        </span>
+      </li>
+    ))
+  }
+</ul>

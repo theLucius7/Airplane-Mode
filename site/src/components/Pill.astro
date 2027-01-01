@@ -1,0 +1,13 @@
+---
+// 一个结果：做到、部分、没做到……颜色看意思
+import { tone } from '../lib/data';
+const { state } = Astro.props as { state: string };
+const look: Record<string, string> = {
+  yes: 'bg-ok-soft text-ok-ink',
+  half: 'bg-owe-soft text-warning',
+  no: 'bg-bad-soft text-bad-ink',
+  unknown: 'bg-base-200 text-sub',
+};
+---
+
+<span class:list={['badge w-15 border-0 p-0 text-[0.8125rem] font-bold', look[tone(state)]]}>{state}</span>

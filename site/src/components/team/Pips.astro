@@ -1,0 +1,15 @@
+---
+// 一格一题：赛时写出是实心，赛时想出是空心，赛后补过是蓝的
+// 超过 most 题就只画一格，后面写数，不然一行放不下
+const { n, kind, most = 10 } = Astro.props as { n: number; kind: '赛时写出' | '赛时想出' | '赛后补过'; most?: number };
+const look = { 赛时写出: 'border-success bg-success', 赛时想出: 'border-success', 赛后补过: 'border-info bg-up-soft' };
+---
+
+{
+  n > 0 && (
+    <span class="inline-flex items-center gap-[3px] align-middle" role="img" aria-label={`${kind} ${n} 题`}>
+      {Array.from({ length: n > most ? 1 : n }, () => <i class:list={['size-3 rounded-[2px] border-[1.5px]', look[kind]]} />)}
+      {n > most && <span class="num ml-0.5 text-[0.84375rem]/none">{n}</span>}
+    </span>
+  )
+}

@@ -1,0 +1,15 @@
+---
+// 表格里按比例画的一条，后面跟着数
+interface Props {
+  value: string | number;
+  part: number; // 占最长那条的几成，0 到 1
+  hot?: boolean;
+  room: string; // 给数字留多宽
+}
+const { value, part, hot, room } = Astro.props;
+---
+
+<span class="flex items-center gap-2.5">
+  <i class:list={['block h-2.5 flex-none rounded-r-[3px]', hot ? 'bg-primary' : 'bg-bar']} style={`width: calc((100% - ${room}) * ${part.toFixed(3)})`}></i>
+  <span class="num">{value}</span>
+</span>

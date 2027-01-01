@@ -1,0 +1,105 @@
+---
+// 1 赛中情况：时间线，每道题的经过，上次定的事
+import Bar from '../Bar.astro';
+import Figure from '../Figure.astro';
+import Fold from '../Fold.astro';
+import Pill from '../Pill.astro';
+import Rest from './Rest.astro';
+import Tile from '../Tile.astro';
+import Who from '../Who.astro';
+import { members, type Cell } from '../../lib/data';
+import { lanes } from '../../lib/figures';
+import type { Part, Review } from '../../lib/review';
+
+const { r, part } = Astro.props as { r: Review; part: Part };
+const each = part.subs.find((s) => s.name === '每道题');
+const before = part.subs.find((s) => s.name === '上次定的事');
+
+// 经过是手写的，按题号列；数都取自台账
+const story = (each ? r.find(each.nodes, 'list').children : []).map((li: any) => {
+  const [letter, ...rest] = li.children[0].children;
+  return { q: r.contest.cells.find((c) => c.letter === r.text(letter))!, text: r.line(rest) };
+});
+const minutes = (t: string) => (t ? t.split(':').reduce((a, b) => a * 60 + +b, 0) / 60 : 0);
+const most = Math.max(1, ...story.map((s: any) => minutes(s.q.onScreen)));
+/** 谁想、谁写。想和写是同一个人就只写一个账号 */
+const hands = (q: Cell) => (q.idea === q.by ? [[q.by, '']] : [[q.idea, '想'], [q.by, '写']]).filter(([m]) => m);
+---
+
+{
+  r.timeline && (
+    <figure class="mt-4">
+      <Figure draw={(s) => lanes(r.contest, r.timeline!, r.moments, s)} text={[13.5, 12.5, 11.5]} />
+      <figcaption class="key mt-3.5">
+        <span class="inline-flex items-center gap-[7px]"><i class="size-3 rounded-full bg-success" />通过</span>
+        <span class="inline-flex items-center gap-[7px]"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5l9 9m0-9l-9 9" stroke="var(--color-error)" stroke-width="2.4" /></svg>被拒</span>
+        {members.map((m) => <Who name={m} />)}
+        {r.paragraphs(part).map((p) => <span set:html={p} />)}
+      </figcaption>
+    </figure>
+  )
+}
+<div class="split mt-7 grid items-start gap-3 sm:mt-10 sm:gap-9 desk:grid-cols-[minmax(0,1.95fr)_minmax(0,1fr)] desk:gap-14">
+  {
+    each && (
+      <Fold big title="每道题">
+        <table class="table stacked each">
+          <thead>
+            <tr>
+              <th scope="col" class="w-[6%]">题</th>
+              <th scope="col" class="w-[20%]">谁想、谁写</th>
+              <th scope="col" class="w-[8%] text-right">通过</th>
+              <th scope="col" class="w-[8%] text-right">被拒</th>
+              <th scope="col" class="w-[24%] pl-4">上屏多久</th>
+              <th scope="col">经过</th>
+            </tr>
+          </thead>
+          <tbody>
+            {story.map(({ q, text }: any) => (
+              <tr>
+                <th scope="row"><Tile letter={q.letter} state={q.state} url={q.url} title={q.name} /></th>
+                <td>{hands(q).length ? hands(q).map(([m, did]) => <span class="block whitespace-nowrap"><Who name={m} />{did && <small class="ml-1.5 text-sm text-sub">{did}</small>}</span>) : '—'}</td>
+                <td class="num text-right" data-l="通过">{q.time || (q.state === 'bad' ? '没过' : '没交')}</td>
+                <td class="num text-right" data-l="被拒">{q.rejected}</td>
+                <td class="pl-4 max-sm:[&_i]:hidden" data-l="上屏"><Bar value={q.onScreen || '—'} part={minutes(q.onScreen) / most} room="58px" /></td>
+                <td class="codes text-sub" set:html={text} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {r.paragraphs(each).map((p) => <p class="note codes mt-3" set:html={p} />)}
+      </Fold>
+    )
+  }
+  {
+    before && (
+      <Fold big title={before.name}>
+        <ul class="rows topline">
+          {r.rows(before).map(([state, what]) => <li class="flex items-baseline! gap-3.5!"><Pill state={state.text} /><span class="codes" set:html={what.html} /></li>)}
+        </ul>
+      </Fold>
+    )
+  }
+</div>
+<Rest r={r} part={part} skip={[each, before]} />
+
+<style>
+  /* 手机上：题号和谁写的一行，三个数一行，经过一行 */
+  @media (width < 40rem) {
+    .each tr {
+      grid-template-columns: 24px auto auto 1fr;
+      gap: 3px 14px;
+    }
+    .each td:nth-child(2),
+    .each td:nth-child(6) {
+      grid-column: 2 / -1;
+    }
+    .each td:nth-child(3) {
+      grid-column: 2;
+    }
+    .each td[data-l] {
+      display: flex;
+      white-space: nowrap;
+    }
+  }
+</style>

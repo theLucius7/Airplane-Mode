@@ -1,0 +1,13 @@
+---
+// 题格颜色的说明
+import Tile from './Tile.astro';
+const { mine = false } = Astro.props as { mine?: boolean };
+const list = mine
+  ? ([['ok', '赛中自己写过'], ['up', '赛后补过'], ['owe', '中档题，还欠着'], ['mate', '队里赛中过'], ['none', '没过，不排']] as const)
+  : ([['ok', '过了'], ['bad', '交了没过'], ['none', '没交']] as const);
+---
+
+<p class="key mt-4.5">
+  {list.map(([state, text]) => <span class="inline-flex items-center gap-[7px]"><Tile letter="A" state={state} />{text}</span>)}
+  <slot />
+</p>
