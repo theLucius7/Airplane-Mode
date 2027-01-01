@@ -1,6 +1,6 @@
 # VP 赛后整理单
 
-打印出来填：在[网页上的这一页](https://thelucius7.github.io/Airplane-Mode/playbook/after-vp/sheet.html)点“导出 PDF”，双面打印成一张 A4。第一面刚下场就填，第二面留给当天的复盘会。怎么用见 [一场 VP 打完要学会什么](README.md#5-打完以后的三个时间点)。
+打印出来填：下载[排好版的 PDF](https://thelucius7.github.io/Airplane-Mode/pdf/sheet.pdf)，双面打印成一张 A4。第一面刚下场就填，第二面留给当天的复盘会。怎么用见 [一场 VP 打完要学会什么](README.md#5-打完以后的三个时间点)。
 
 <small>仅供队内填写。把第一面和读题纸一起拍照。原件留在本场的 Drive 目录，赛后修改另存。</small>
 
@@ -66,7 +66,7 @@
 |---|
 | &nbsp; |
 
-<!-- pagebreak -->
+<div class="page-break"></div>
 
 ## 第二面 · 复盘会与补题
 

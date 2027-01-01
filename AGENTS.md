@@ -14,9 +14,9 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 
 | Lucius7 要什么 | 先读 | 产出放哪 |
 |---|---|---|
-| 打完一场，做复盘 | [playbook/review.md](playbook/review.md) | `vp/<场次>/`，事实进 `data/` |
+| 打完一场，做复盘 | [playbook/review.md](playbook/review.md) | 事实和发现的问题进 `data/`，判断写 `vp/<场次>/` |
 | 看每个人现在的状态 | [playbook/member-state.md](playbook/member-state.md) | `training/` |
-| 推下一场打什么、每个人补什么题 | [playbook/next-problems.md](playbook/next-problems.md) | 当场的报告和 `training/` |
+| 推下一场打什么、每个人补什么题 | [playbook/next-problems.md](playbook/next-problems.md) | `data/tasks.csv`，候选场写 `training/` |
 | 问以前的事：成绩、谁写的、定过什么 | [data/summary.md](data/summary.md)、[team/decisions.md](team/decisions.md)、`vp/` | 直接回答，带出处 |
 
 流程按需读，不用一次读完，目录在 [playbook/README.md](playbook/README.md)。
@@ -25,20 +25,20 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 
 | 位置 | 放什么 |
 |---|---|
-| [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。数字只在这里改 |
-| `vp/<场次>/` | 每场的成果：复盘 `review.tex`、事实页，有的还有 `参考代码/`（会剧透）和 `对拍/`。全部场次的目录在 [vp/README.md](vp/README.md) |
+| [data/](data/README.md) | 公开台账：成绩、逐发归属、录屏里发现的问题、题目、待办和补题记录。数字只在这里改 |
+| `vp/<场次>/` | 每场的成果：复盘 `review.md`、分层提示 `hints.md`、生成的事实页，有的还有 `参考代码/`（会剧透）和 `对拍/`。前六场的长复盘是 `long.md`。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向，[专项题单](training/drills/README.md) |
 | `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
 | `tools/`、`templates/` | 脚本、复盘的模板 |
-| `tex/` | 成果的 tex 版式 `airplane.cls`。PDF 的版面只在这里改 |
-| `web/` | 网页的样式和脚本。网页的内容就是仓库里的 tex 和 Markdown，见下面的“网页” |
+| [site/](site/README.md) | 网页的程序。只管怎么排，内容在上面那些目录里，见下面的“网页” |
+| `web/`、`tex/`、`tools/web.py`、`tools/texdoc.py` | 2027-01-01 换网站以前的生成脚本，留作退路，不用看也不用改。新网站用顺一两场以后一起删 |
 | Google Drive 的 `飞行模式` 文件夹 | 只放原始材料：题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读。有哪些文件看[文件索引](playbook/drive-files.md) |
 
 ### 网页
 
-仓库里的 tex 和 Markdown 就是[网页](https://thelucius7.github.io/Airplane-Mode/)的内容，合并进 `main` 就自动更新。成果（复盘、题解）写成 tex，网页上看正文，同一页上也能看 XeLaTeX 编出来的 PDF；说明、流程、台账这些页写成 Markdown。怎么写、提交前怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。发布用的工作流只管发布，不往里加检查和测试。
+`data/` 里的表和仓库里的 Markdown 就是[网页](https://thelucius7.github.io/Airplane-Mode/)的内容，合并进 `main` 就自动更新。能进表的写进表，网页会把它排到这一场、每个人和跨场的页上；表里放不下的判断写 Markdown。每一样写在哪、怎么写，见 [playbook/report.md](playbook/report.md)；怎么在本机看、怎么改版面，见 [site/README.md](site/README.md)。每一页的 PDF 是网页自己打印的，不另外排。发布用的工作流只管发布，不往里加检查和测试。
 
 ### 读 Drive
 
@@ -54,8 +54,8 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 - **人名只写账号。** Lucius7、xiandehuangyu、kingofscout。不写甲乙丙、发言人 2，也不用“你”指某一个人。
 - **结论跟着证据走。** 能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。** 没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
-- **数字只有一个来源。** 成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
-- **成果只有一份。** 复盘这类成果只写 tex，网页上看正文，同一页也能看它编出来的 PDF。仓库里不放 PDF，也不把同一份成果另存一份 Markdown。说明、流程和台账这些页只写 Markdown。
+- **数字只有一个来源。** 成绩、补题和每个人的合计只改 `data/`。两个 `ledger` 标记之间的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
+- **成果只有一份。** 都写成 Markdown，网页和 PDF 从它生成。仓库里不放 PDF 和 tex，也不把同一份成果另存一份。
 - **不另立规则和计划。** 守则只有 [team/rules.md](team/rules.md) 一份，改它要三个人都同意。你可以提建议。
 
 ## 怎么干活
@@ -69,7 +69,7 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
   python3 tools/check_repo.py
   ```
 
-- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接、排不出来的公式和网页认不得的 tex 写法。动了 tex，再跑 `python3 tools/web.py pdf` 把 PDF 编出来逐页看（要装 XeLaTeX）。发布时跑的是同样两步，有一处报错网页就不更新。
+- 动了 `data/`、Markdown 或 `site/`，再到 `site/` 里跑 `npm run build` 和 `npm run pdf` 看一遍（第一次先 `npm ci`，要 Node 22.23.4 以上）。它会报对不上的数、断掉的链接、写错的公式和会悄悄排错的 Markdown。发布时跑的是同样两步，有一处报错网页就不更新。
 - 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、口径照流程来，不用问。
 - 工具的用法和环境见 [tools/README.md](tools/README.md)。
 
@@ -86,7 +86,8 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 
 | 新知道的 | 写到哪 |
 |---|---|
-| 新的一场、补题进度 | `data/`，再运行 `python3 tools/ledger.py render` |
+| 新的一场 | `data/`，再运行 `python3 tools/ledger.py render` |
+| 补题进度 | 运行 `python3 tools/sync.py`。查不到的平台问本人，记进 `data/tasks.csv` |
 | 这一场的成果 | `vp/<场次>/` |
 | Lucius7 新定的事、改了的口径 | [team/decisions.md](team/decisions.md)，带日期 |
 | 归属得到确认、码风变了 | [team/attribution.md](team/attribution.md) |
