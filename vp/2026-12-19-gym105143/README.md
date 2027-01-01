@@ -17,9 +17,29 @@
 
 | 账号 | 主写通过 | 被拒 | 赛后补过 |
 |---|---|---|---|
-| Lucius7 | I 0:20、F 3:20 | 5：I 1、F 4 | — |
+| Lucius7 | I 0:20、F 3:20 | 5：I 1、F 4 | E |
 | xiandehuangyu | K 0:26（一发过）、B 1:37 | 0 | E |
 | kingofscout | M 3:54 | 4：B 2、M 2 | F |
+
+## 每道题
+
+| 题 | 大类 | 正式队通过 | 赛时停在 | 思路 | 赛后 |
+|---|---|---|---|---|---|
+| [A · Shaking Trees](https://codeforces.com/gym/105143/problem/A) | 计数与概率 | 0% | 没读 | — | 没交 |
+| [B · Countless Me](https://codeforces.com/gym/105143/problem/B) | 贪心与结论 | 81% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [C · TreeBag and LIS](https://codeforces.com/gym/105143/problem/C) | 构造与交互 | 5% | 没读 | — | 没交 |
+| [D · ICPC](https://codeforces.com/gym/105143/problem/D) | 枚举与模拟 | 16% | 写了没交 | — | 没交 |
+| [E · Boomerang](https://codeforces.com/gym/105143/problem/E) | 树 | 18% | 读了没写 | xiandehuangyu（推断） | Lucius7 01-01 被拒 3 发后过；xiandehuangyu 12-24 一发过 |
+| [F · Custom-Made Clothes](https://codeforces.com/gym/105143/problem/F) | 构造与交互 | 46% | 过了，Lucius7 写的 | Lucius7（确认） | kingofscout 12-19 一发过 |
+| [G · Pack](https://codeforces.com/gym/105143/problem/G) | 数论与数学 | 4% | 没读 | — | 没交 |
+| [H · Wings of Crystals](https://codeforces.com/gym/105143/problem/H) | 动态规划 | 0% | 没读 | — | 没交 |
+| [I · Cyclic Apple Strings](https://codeforces.com/gym/105143/problem/I) | 贪心与结论 | 99% | 过了，Lucius7 写的 | Lucius7（确认） | — |
+| [J · Gensokyo Autobahn](https://codeforces.com/gym/105143/problem/J) | 计数与概率 | 1% | 没读 | — | 没交 |
+| [K · Party Games](https://codeforces.com/gym/105143/problem/K) | 贪心与结论 | 98% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [L · Magic Fairies](https://codeforces.com/gym/105143/problem/L) | 数据结构 | 0% | 没读 | — | 没交 |
+| [M · Merge](https://codeforces.com/gym/105143/problem/M) | 贪心与结论 | 10% | 过了，kingofscout 写的 | xiandehuangyu（推断） | — |
+
+每一列的意思见 [data/README.md](../../data/README.md#problemscsv)。
 
 ## 提交
 

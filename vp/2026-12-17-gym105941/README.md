@@ -21,6 +21,26 @@
 | xiandehuangyu | D 0:06（一发过）、H 0:16（一发过）、F 3:25 | 3：F 3 | — |
 | kingofscout | M 0:31、E 1:56 | 2：M 1、E 1 | B、C |
 
+## 每道题
+
+| 题 | 大类 | 正式队通过 | 赛时停在 | 思路 | 赛后 |
+|---|---|---|---|---|---|
+| [A · Toxel 与独一无二的序列](https://codeforces.com/gym/105941/problem/A) | 动态规划 | 0% | — | — | 没交 |
+| [B · 随机栈 II](https://codeforces.com/gym/105941/problem/B) | 计数与概率 | 6% | 写了没交 | kingofscout（推断） | Lucius7 交了 3 发没过；kingofscout 12-18 一发过 |
+| [C · Toxel 与宝可梦图鉴](https://codeforces.com/gym/105941/problem/C) | 数据结构 | 8% | 读了没写 | xiandehuangyu（推断） | kingofscout 12-18 一发过 |
+| [D · 2025](https://codeforces.com/gym/105941/problem/D) | — | 100% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [E · 双生魔咒](https://codeforces.com/gym/105941/problem/E) | 字符串 | 42% | 过了，kingofscout 写的 | xiandehuangyu（推断） | — |
+| [F · 幻形之路](https://codeforces.com/gym/105941/problem/F) | 图论与搜索 | 64% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | Lucius7 12-17 一发过 |
+| [G · 直径与最大独立集](https://codeforces.com/gym/105941/problem/G) | 构造与交互 | 63% | 过了，Lucius7 写的 | Lucius7（推断） | — |
+| [H · 树论函数](https://codeforces.com/gym/105941/problem/H) | 数论与数学 | 85% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [I · 有的兄弟，有的](https://codeforces.com/gym/105941/problem/I) | 构造与交互 | 1% | — | — | 没交 |
+| [J · Ring Trick](https://codeforces.com/gym/105941/problem/J) | 枚举与模拟 | 100% | 过了，Lucius7 写的 | Lucius7（推断） | — |
+| [K · Ring Trick II](https://codeforces.com/gym/105941/problem/K) | 计数与概率 | 2% | — | — | 没交 |
+| [L · Astral Decay](https://codeforces.com/gym/105941/problem/L) | 几何 | 0% | — | — | 没交 |
+| [M · 川陀航空学院](https://codeforces.com/gym/105941/problem/M) | 图论与搜索 | 92% | 过了，kingofscout 写的 | Lucius7、kingofscout（推断） | — |
+
+每一列的意思见 [data/README.md](../../data/README.md#problemscsv)。
+
 ## 提交
 
 | 序号 | 赛时 | 题 | 结果 | 测试点 | 作者 | 依据 | 备注 |

@@ -17,8 +17,27 @@
 | 账号 | 主写通过 | 被拒 | 赛后补过 |
 |---|---|---|---|
 | Lucius7 | C 0:09（一发过）、L 4:50 | 1：L 1 | — |
-| xiandehuangyu | F 1:07 | 1：F 1 | B、L、K |
-| kingofscout | I 0:25、A 1:24 | 9：I 1、A 3、B 5 | B、L |
+| xiandehuangyu | F 1:07 | 1：F 1 | B、K、L |
+| kingofscout | I 0:25、A 1:24 | 9：I 1、A 3、B 5 | B、K、L |
+
+## 每道题
+
+| 题 | 大类 | 正式队通过 | 赛时停在 | 思路 | 赛后 |
+|---|---|---|---|---|---|
+| [A · Dancing Zombie](https://codeforces.com/gym/106550/problem/A) | 贪心与结论 | 62% | 过了，kingofscout 写的 | kingofscout（推断） | — |
+| [B · Galaxy of Stars in a Dream](https://codeforces.com/gym/106550/problem/B) | 数论与数学 | 34% | 交了没过 | — | xiandehuangyu 12-27 被拒 6 发后过；kingofscout 12-27 一发过 |
+| [C · Binary String](https://codeforces.com/gym/106550/problem/C) | 构造与交互 | 99% | 过了，Lucius7 写的 | Lucius7（推断） | — |
+| [D · Bracket Convex Hull](https://codeforces.com/gym/106550/problem/D) | 几何 | 2% | — | — | 没交 |
+| [E · High-Dimensional Geometry](https://codeforces.com/gym/106550/problem/E) | 构造与交互 | 1% | — | — | 没交 |
+| [F · Counting](https://codeforces.com/gym/106550/problem/F) | 贪心与结论 | 72% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [G · Passing Ball Problem](https://codeforces.com/gym/106550/problem/G) | 计数与概率 | 0% | — | — | 没交 |
+| [H · Treasure Island](https://codeforces.com/gym/106550/problem/H) | 贪心与结论 | 2% | — | — | 没交 |
+| [I · The Test of the Clever Pig](https://codeforces.com/gym/106550/problem/I) | 枚举与模拟 | 85% | 过了，kingofscout 写的 | kingofscout（推断） | — |
+| [J · Splendor](https://codeforces.com/gym/106550/problem/J) | 动态规划 | 3% | — | — | 没交 |
+| [K · Stock Trading](https://codeforces.com/gym/106550/problem/K) | 数据结构 | 22% | 没读 | — | xiandehuangyu 12-28 一发过；kingofscout 12-29 被拒 4 发后过 |
+| [L · Two-Player Game](https://codeforces.com/gym/106550/problem/L) | 贪心与结论 | 30% | 过了，Lucius7 写的 | Lucius7（推断） | xiandehuangyu 12-27 被拒 1 发后过；kingofscout 12-29 一发过 |
+
+每一列的意思见 [data/README.md](../../data/README.md#problemscsv)。
 
 ## 提交
 

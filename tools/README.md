@@ -4,7 +4,7 @@
 
 | 脚本 | 做什么 |
 |---|---|
-| [ledger.py](ledger.py) | 台账：对账、出表、把新的一场并进来。说明见 [data/README.md](../data/README.md) |
+| [ledger.py](ledger.py) | 台账：对账、出表、把新的一场并进来、刷新补题记录、排每个人的补题队列。说明见 [data/README.md](../data/README.md) |
 | [cf_pull.py](cf_pull.py) | 从 Codeforces 拉一场 VP 的提交记录和三个人的赛后练习 |
 | [drill.py](drill.py) | 看[专项题单](../training/drills/README.md)做到哪了：每个人过了哪些、是不是一发过。不带参数就是三个人，也可以只写一个账号 |
 | [srk_rank.py](srk_rank.py) | 把成绩放回原赛榜单：折合名次、奖牌线、各题通过数、榜上的下一题 |
@@ -29,7 +29,7 @@ python3 "$REPO/tools/cf_pull.py" 106550 Lucius7 xiandehuangyu kingofscout
 - 只有 Codeforces 上的场能拉。网页会被拦，只用 `/api/`。
 - 改过名的账号写旧名也能拉，脚本会问 Codeforces 现在叫什么，并打印出来。
 
-拉完按 [playbook/facts.md](../playbook/facts.md) 并进台账。
+拉完按 [playbook/facts.md](../playbook/facts.md) 并进台账。只想刷新补题进度时不用它，直接运行 `python3 tools/ledger.py upsolves`。
 
 ## 折合名次
 

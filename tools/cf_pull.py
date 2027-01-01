@@ -170,7 +170,15 @@ def report(vp, code, practiced=()):
     return files
 
 
-def practice(handle, rows):
+def day(s=None):
+    """一发提交是哪天交的，按北京时间。不给提交就是今天。"""
+    return time.strftime(
+        "%Y-%m-%d", time.gmtime((s["creationTimeSeconds"] if s else time.time()) + 28800)
+    )
+
+
+def tried(rows):
+    """赛后自己交的题，rows 按先后排好：过了的题和日期（北京时间），每道题通过之前被拒几发。"""
     ok, bad = {}, {}
     for s in rows:
         if s["author"]["participantType"] != "PRACTICE":
@@ -179,10 +187,15 @@ def practice(handle, rows):
         if p in ok:
             continue
         if s.get("verdict") == "OK":
-            ok[p] = time.strftime("%Y-%m-%d", time.gmtime(int(s["creationTimeSeconds"]) + 28800))
+            ok[p] = day(s)
         elif SHORT.get(s.get("verdict")) in REJECTED:
             bad[p] = bad.get(p, 0) + 1
-    items = [f"{p} 已过（{day}）" for p, day in ok.items()]
+    return ok, bad
+
+
+def practice(handle, rows):
+    ok, bad = tried(rows)
+    items = [f"{p} 已过（{when}）" for p, when in ok.items()]
     items += [f"{p} 交了 {count} 次未过" for p, count in bad.items() if p not in ok]
     print(f"PRACTICE 单列（UTC+8） · {handle}：" + ("，".join(items) or "没有提交"))
     done = [[handle, p, "已过", day, bad.get(p, 0)] for p, day in ok.items()]

@@ -20,6 +20,26 @@
 | xiandehuangyu | E 0:35 | 4：E 1、A 3 | A |
 | kingofscout | — | 2：A 2 | A、F、G |
 
+## 每道题
+
+| 题 | 大类 | 正式队通过 | 赛时停在 | 思路 | 赛后 |
+|---|---|---|---|---|---|
+| [A · Arcade Lights](https://codeforces.com/contest/2296/problem/A) | 贪心与结论 | 37% | 交了没过 | — | Lucius7 过了不计入，要自己重写；xiandehuangyu 12-16 一发过；kingofscout 12-16 一发过 |
+| [B · Broken Log](https://codeforces.com/contest/2296/problem/B) | 图论与搜索 | 6% | — | — | 没交 |
+| [C · Cactus Oracle](https://codeforces.com/contest/2296/problem/C) | 构造与交互 | 0% | — | — | 没交 |
+| [D · DevOps Best Practices 2](https://codeforces.com/contest/2296/problem/D) | 枚举与模拟 | 80% | 过了，Lucius7 写的 | Lucius7（推断） | — |
+| [E · Enchanted Typewriter](https://codeforces.com/contest/2296/problem/E) | 字符串 | 62% | 过了，xiandehuangyu 写的 | xiandehuangyu（推断） | — |
+| [F · Final Answer](https://codeforces.com/contest/2296/problem/F) | 计数与概率 | 50% | 过了，Lucius7 写的 | Lucius7（推断） | kingofscout 12-16 一发过 |
+| [G · Garland Giveaway](https://codeforces.com/contest/2296/problem/G) | 树 | 27% | 没读 | — | kingofscout 12-16 一发过 |
+| [H · Hannibal's Hammocks](https://codeforces.com/contest/2296/problem/H) | 几何 | 10% | — | — | 没交 |
+| [I · Ice Skating](https://codeforces.com/contest/2296/problem/I) | 枚举与模拟 | 6% | — | — | 没交 |
+| [J · Janus's Lock](https://codeforces.com/contest/2296/problem/J) | — | 0% | — | — | 没交 |
+| [K · Kirino's Patrol](https://codeforces.com/contest/2296/problem/K) | 几何 | 0% | — | — | 没交 |
+| [L · Library of Infinity](https://codeforces.com/contest/2296/problem/L) | 构造与交互 | 0% | — | — | 没交 |
+| [M · Matching Skies](https://codeforces.com/contest/2296/problem/M) | 数论与数学 | 2% | — | — | 没交 |
+
+每一列的意思见 [data/README.md](../../data/README.md#problemscsv)。
+
 ## 提交
 
 | 序号 | 赛时 | 题 | 结果 | 测试点 | 作者 | 依据 | 备注 |

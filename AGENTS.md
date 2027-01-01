@@ -25,7 +25,7 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 
 | 位置 | 放什么 |
 |---|---|
-| [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。数字只在这里改 |
+| [data/](data/README.md) | 公开台账：成绩、逐发归属、每道题和补题记录。数字只在这里改 |
 | `vp/<场次>/` | 每场的成果：复盘 `review.tex`、事实页，有的还有 `参考代码/`（会剧透）和 `对拍/`。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
 | `training/` | 三个人的训练情况和方向，[专项题单](training/drills/README.md) |
@@ -54,7 +54,7 @@ Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP
 - **人名只写账号。** Lucius7、xiandehuangyu、kingofscout。不写甲乙丙、发言人 2，也不用“你”指某一个人。
 - **结论跟着证据走。** 能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。** 没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
-- **数字只有一个来源。** 成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
+- **数字只有一个来源。** 成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md`、每场的 `README.md` 和 `training/` 里的补题清单由脚本生成，不手改。
 - **成果只有一份。** 复盘这类成果只写 tex，网页上看正文，同一页也能看它编出来的 PDF。仓库里不放 PDF，也不把同一份成果另存一份 Markdown。说明、流程和台账这些页只写 Markdown。
 - **不另立规则和计划。** 守则只有 [team/rules.md](team/rules.md) 一份，改它要三个人都同意。你可以提建议。
 

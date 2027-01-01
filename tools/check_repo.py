@@ -21,7 +21,12 @@ import texdoc
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 20 * 1024 * 1024
-LEDGER = {"data/contests.json", "data/submissions.csv", "data/upsolves.csv"}
+LEDGER = {
+    "data/contests.json",
+    "data/submissions.csv",
+    "data/problems.csv",
+    "data/upsolves.csv",
+}
 BANNED = {
     "录屏或音频": {".mov", ".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".aac", ".flac"},
     "字幕": {".srt", ".vtt"},
@@ -126,7 +131,7 @@ def check_name(name, ids):
         if suffix in group:
             yield f"{label}不进仓库"
     if parts[0] == "data" and suffix in {".csv", ".json"} and name not in LEDGER:
-        yield "data/ 下的 CSV 和 JSON 只收三份公开台账，导出表留在工作目录"
+        yield "data/ 下的 CSV 和 JSON 只收四份公开台账，导出表留在工作目录"
     if {"赛场讨论", "VP记录"} & set(parts[:-1]) or re.search(
         r"逐字稿|转写|赛场讨论|讨论节选|对话记录|对话整理稿|transcript|^trans(?:[_.-]|$)",
         stem,

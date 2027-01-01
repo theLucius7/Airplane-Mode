@@ -19,6 +19,7 @@ VP 的成绩只有放回原比赛的榜单才有参照：排在第几，离奖�
 | Gym 105143 · 2024 ICPC 武汉邀请赛 | `official/icpc/icpc2024/icpc2024invitational-wuhan.srk.json` |
 | Gym 105941 · 2025 CCPC 郑州邀请赛 | `official/ccpc/ccpc2025/ccpc2025invitational-zhengzhou.srk.json` |
 | Gym 105158 · 2024 CCPC 郑州邀请赛暨河南省赛 | `official/provincial/ha/haccpc6th.srk.json` |
+| Gym 104396 · 2023 江苏省赛、CCPC 湖南邀请赛 | 网页版的 [jscpc8th](https://rl.algoux.cn/ranklist/jscpc8th) 和 [ccpc2023invitational-xiangtan](https://rl.algoux.cn/ranklist/ccpc2023invitational-xiangtan)，仓库里的路径没核对 |
 | Gym 106550 · 2026 江苏省赛、广东省赛 | `official/provincial/js/jscpc11th.srk.json`、`official/provincial/gd/gdcpc23rd.srk.json` |
 
 找的时候注意两点：
