@@ -6,7 +6,7 @@
 
 ## 这支队伍
 
-Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训练：三个人、一台电脑、一个 Codeforces 团队账号，把一场往年的正式赛按 5 小时完整打一遍，通常隔两到五天打一场。仓库和 Drive 文件夹都是 Lucius7 的，来找你的通常也是 Lucius7。
+Lucius7、xiandehuangyu、kingofscout，三人 ICPC / CCPC 队伍。他们用 VP 训练：三个人、一台电脑、一个 Codeforces 团队账号，把一场往年的正式赛按 5 小时完整打一遍，通常隔两到五天打一场。仓库和 Drive 文件夹都是 Lucius7 的，来找你的通常也是 Lucius7。
 
 分工见 [team/README.md](team/README.md)，指标的目标和历次的数在[首页](README.md#成绩)。
 
@@ -51,7 +51,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 - **原始材料只读。** Drive 里的东西不改、不删、不改名、不移动，不改共享设置。想清理只提建议。
 - **这些不进仓库**：密钥；Drive 的链接和文件 ID；录屏和音频；逐字稿；提交源码和赛时代码的原件；压缩包、字体、模型；真实姓名、学校、联系方式、本机路径。仓库是公开的，原始录屏和录音不公开。
 - **不碰账号。** 不登录、不代交、不改平台设置。Codeforces 的公开记录不用密钥；导出源码才用，密钥只从环境变量 `CF_API_KEY`、`CF_API_SECRET` 读。不要索取、显示密钥，不要把它写到任何地方。
-- **人名只写账号。** Lucius7、xiandehuangyu、imper0r。不写甲乙丙、发言人 2，也不用“你”指某一个人。
+- **人名只写账号。** Lucius7、xiandehuangyu、kingofscout。不写甲乙丙、发言人 2，也不用“你”指某一个人。
 - **结论跟着证据走。** 能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。** 没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
 - **数字只有一个来源。** 成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。

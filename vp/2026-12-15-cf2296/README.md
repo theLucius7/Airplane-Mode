@@ -18,7 +18,7 @@
 |---|---|---|---|
 | Lucius7 | D 0:12（一发过）、F 3:36 | 4：F 3、A 1 | A（不计） |
 | xiandehuangyu | E 0:35 | 4：E 1、A 3 | A |
-| imper0r | — | 2：A 2 | A、F、G |
+| kingofscout | — | 2：A 2 | A、F、G |
 
 ## 提交
 
@@ -30,12 +30,12 @@
 | 4 | 1:34:38 | A | WA | 2 | xiandehuangyu | 推断 | — |
 | 5 | 1:55:41 | A | WA | 2 | xiandehuangyu | 推断 | — |
 | 6 | 2:07:39 | A | WA | 4 | xiandehuangyu | 推断 | — |
-| 7 | 2:51:05 | A | WA | 4 | imper0r | 推断 | — |
+| 7 | 2:51:05 | A | WA | 4 | kingofscout | 推断 | — |
 | 8 | 3:13:12 | F | WA | 1 | Lucius7 | 推断 | 把 D 的代码交到了 F |
 | 9 | 3:13:32 | F | WA | 2 | Lucius7 | 推断 | — |
 | 10 | 3:23:02 | F | WA | 2 | Lucius7 | 推断 | — |
 | 11 | 3:36:01 | F | AC | — | Lucius7 | 推断 | — |
 | 12 | 4:20:57 | A | WA | 2 | Lucius7 | 推断 | — |
-| 13 | 4:34:03 | A | WA | 1 | imper0r | 推断 | — |
+| 13 | 4:34:03 | A | WA | 1 | kingofscout | 推断 | — |
 
 对账：13 发 = 首次通过 3 + 被拒 10 + 编译错误 0 + 过题后再交 0 + 其他 0。作者一栏写“推断”的是按写法认的，认法见 [team/attribution.md](../../team/attribution.md)。

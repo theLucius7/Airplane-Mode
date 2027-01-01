@@ -2,7 +2,8 @@
   "team": {
     "name": "飞行模式",
     "name_en": "Airplane Mode",
-    "members": ["Lucius7", "xiandehuangyu", "imper0r"],
+    "members": ["Lucius7", "xiandehuangyu", "kingofscout"],
+    "former_names": {"imper0r": "kingofscout"},
     "vp_account": "Lucius7"
   },
   "targets": {
@@ -28,7 +29,7 @@
         "members": {
           "Lucius7": {"solved": ["D", "H", "E", "J"], "rejected": 6},
           "xiandehuangyu": {"solved": ["F"], "rejected": 0},
-          "imper0r": {"solved": ["I"], "rejected": 8}
+          "kingofscout": {"solved": ["I"], "rejected": 8}
         }
       },
       "boards": [

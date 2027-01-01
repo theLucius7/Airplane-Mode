@@ -18,7 +18,7 @@
 1. 先核对已有提交表。缺记录或需要刷新时，在仓库和同步盘以外的空目录里拉取。
 
    ```sh
-   python3 "$REPO/tools/cf_pull.py" <比赛编号> Lucius7 xiandehuangyu imper0r
+   python3 "$REPO/tools/cf_pull.py" <比赛编号> Lucius7 xiandehuangyu kingofscout
    ```
 
    它写出 `<比赛编号>/提交记录/提交记录.csv` 和 `赛后练习.csv`。只统计 Lucius7 账号的 VIRTUAL 提交，三个人各自账号的赛后 PRACTICE 单列。公开记录不用密钥。

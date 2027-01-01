@@ -19,7 +19,7 @@
 
 ```sh
 mkdir work && cd work        # 仓库和同步盘以外的空目录
-python3 "$REPO/tools/cf_pull.py" 106550 Lucius7 xiandehuangyu imper0r
+python3 "$REPO/tools/cf_pull.py" 106550 Lucius7 xiandehuangyu kingofscout
 ```
 
 - 第一个参数是比赛编号，后面第一个账号是 VP 用的账号，其余是队友。只导出第一个账号的 `VIRTUAL` 提交；每个账号的赛后 `PRACTICE` 按 UTC+8 单列。
@@ -27,7 +27,7 @@ python3 "$REPO/tools/cf_pull.py" 106550 Lucius7 xiandehuangyu imper0r
 - 打印过题、按每错 20 分钟估的罚时、判错数。重判、别的赛制和编译错误要另查。
 - 公开记录不用密钥。只有导出 VP 账号本人的源码才加 `--sources`，这时从环境变量 `CF_API_KEY` 和 `CF_API_SECRET` 读密钥，缺一个就停。不要把值写进文档、源码、聊天或日志。服务没返回全部源码时保留已拿到的记录，返回状态码 3。
 - 只有 Codeforces 上的场能拉。网页会被拦，只用 `/api/`。
-- 账号改过名的照旧写原来的名字，脚本会问 Codeforces 现在叫什么，并打印出来。
+- 改过名的账号写旧名也能拉，脚本会问 Codeforces 现在叫什么，并打印出来。
 
 拉完按 [playbook/facts.md](../playbook/facts.md) 并进台账。
 

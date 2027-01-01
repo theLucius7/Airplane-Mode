@@ -1,6 +1,6 @@
 # 飞行模式 · Airplane Mode
 
-Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 VP 训练：三个人、一台电脑、一个团队账号，把往年的正式赛按 5 小时打一遍，打完做复盘。
+Lucius7、xiandehuangyu、kingofscout，三个人的 ICPC / CCPC 队伍。我们用 VP 训练：三个人、一台电脑、一个团队账号，把往年的正式赛按 5 小时打一遍，打完做复盘。
 
 这个仓库是我们的复盘 Agent。把它交给任意一个 AI，它读 [AGENTS.md](AGENTS.md) 就知道怎么帮我们做四件事：每次打完做总结，看每个人的状态，推下一次的题，记住以前的事。原始材料（代码、录屏、题面）在我们自己的 Google Drive 里，AI 用连着的 Drive 去读；做出来的成果放在这里。
 
@@ -48,7 +48,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 |---|---|---|---|---|
 | Lucius7 | 17（9） | 24（8） | 6/13 | 1 |
 | xiandehuangyu | 11（6） | 9（2） | 5/10 | 7 |
-| imper0r | 7（4） | 28（20） | 0/6 | 11 |
+| kingofscout | 7（4） | 28（20） | 0/6 | 11 |
 
 括号里是 Lucius7 或本人确认过归属的，其余是按写法推断的。另有 1 发被拒只计入团队（12-19 的 B）。一发过只统计有逐条提交的 5 场，分母是这几场里主写通过的题数。赛后补过按各人自己账号在 Codeforces 上的赛后提交算，截至 2026-12-29。主写多的人被拒自然多，这张表只看走势。
 <!-- ledger:end members -->

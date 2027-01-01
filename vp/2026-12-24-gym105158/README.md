@@ -19,23 +19,23 @@
 |---|---|---|---|
 | Lucius7 | F 0:05（一发过）、J 0:30、H 1:19、K 2:36（一发过）、C 4:41（一发过） | 2：J 1、H 1 | — |
 | xiandehuangyu | M 0:28（一发过）、A 0:59（一发过）、L 1:53 | 1：L 1 | C、D |
-| imper0r | B 0:39 | 3：B 1、L 2 | M、K、C |
+| kingofscout | B 0:39 | 3：B 1、L 2 | M、K、C |
 
 ## 提交
 
 | 序号 | 赛时 | 题 | 结果 | 测试点 | 作者 | 依据 | 备注 |
 |---|---|---|---|---|---|---|---|
 | 1 | 0:05:42 | F | AC | — | Lucius7 | 确认 | — |
-| 2 | 0:08:31 | B | WA | 5 | imper0r | 确认 | — |
+| 2 | 0:08:31 | B | WA | 5 | kingofscout | 确认 | — |
 | 3 | 0:27:26 | J | WA | 2 | Lucius7 | 确认 | — |
 | 4 | 0:28:59 | M | AC | — | xiandehuangyu | 确认 | — |
 | 5 | 0:30:18 | J | AC | — | Lucius7 | 确认 | — |
-| 6 | 0:39:45 | B | AC | — | imper0r | 确认 | — |
+| 6 | 0:39:45 | B | AC | — | kingofscout | 确认 | — |
 | 7 | 0:59:40 | A | AC | — | xiandehuangyu | 确认 | — |
 | 8 | 1:04:50 | H | WA | 7 | Lucius7 | 确认 | — |
 | 9 | 1:19:40 | H | AC | — | Lucius7 | 确认 | — |
-| 10 | 1:31:51 | L | WA | 6 | imper0r | 确认 | — |
-| 11 | 1:41:46 | L | WA | 6 | imper0r | 确认 | — |
+| 10 | 1:31:51 | L | WA | 6 | kingofscout | 确认 | — |
+| 11 | 1:41:46 | L | WA | 6 | kingofscout | 确认 | — |
 | 12 | 1:51:32 | L | WA | 20 | xiandehuangyu | 确认 | — |
 | 13 | 1:53:06 | L | AC | — | xiandehuangyu | 确认 | — |
 | 14 | 2:36:50 | K | AC | — | Lucius7 | 确认 | 接手后改用缩点 |

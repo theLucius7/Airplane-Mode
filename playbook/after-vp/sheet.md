@@ -39,7 +39,7 @@
 |---|---|---|---|
 | Lucius7 | | | |
 | xiandehuangyu | | | |
-| imper0r | | | |
+| kingofscout | | | |
 
 ### 03 分工与进展
 
@@ -119,7 +119,7 @@
 |---|---|---|---|
 | Lucius7 | | | |
 | xiandehuangyu | | | |
-| imper0r | | | |
+| kingofscout | | | |
 
 | 补题期限 | 下次遇到什么条件，可以想到什么办法 |
 |---|---|

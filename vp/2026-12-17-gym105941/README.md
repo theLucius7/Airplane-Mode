@@ -19,24 +19,24 @@
 |---|---|---|---|
 | Lucius7 | J 0:14（一发过）、G 1:37 | 6：G 1、F 5 | F；B 交了 3 发没过 |
 | xiandehuangyu | D 0:06（一发过）、H 0:16（一发过）、F 3:25 | 3：F 3 | — |
-| imper0r | M 0:31、E 1:56 | 2：M 1、E 1 | B、C |
+| kingofscout | M 0:31、E 1:56 | 2：M 1、E 1 | B、C |
 
 ## 提交
 
 | 序号 | 赛时 | 题 | 结果 | 测试点 | 作者 | 依据 | 备注 |
 |---|---|---|---|---|---|---|---|
 | 1 | 0:06:22 | D | AC | — | xiandehuangyu | 推断 | — |
-| 2 | 0:11:31 | M | WA | 11 | imper0r | 推断 | — |
+| 2 | 0:11:31 | M | WA | 11 | kingofscout | 推断 | — |
 | 3 | 0:14:21 | J | AC | — | Lucius7 | 推断 | — |
 | 4 | 0:16:12 | H | AC | — | xiandehuangyu | 推断 | — |
-| 5 | 0:31:51 | M | AC | — | imper0r | 推断 | — |
+| 5 | 0:31:51 | M | AC | — | kingofscout | 推断 | — |
 | 6 | 1:17:15 | F | MLE | 19 | xiandehuangyu | 推断 | — |
 | 7 | 1:23:11 | F | TLE | 2 | xiandehuangyu | 推断 | — |
 | 8 | 1:26:11 | F | MLE | 19 | xiandehuangyu | 推断 | — |
 | 9 | 1:35:45 | G | WA | 2 | Lucius7 | 推断 | — |
 | 10 | 1:37:49 | G | AC | — | Lucius7 | 推断 | — |
-| 11 | 1:54:24 | E | WA | 24 | imper0r | 推断 | — |
-| 12 | 1:56:46 | E | AC | — | imper0r | 推断 | — |
+| 11 | 1:54:24 | E | WA | 24 | kingofscout | 推断 | — |
+| 12 | 1:56:46 | E | AC | — | kingofscout | 推断 | — |
 | 13 | 2:16:40 | F | WA | 2 | Lucius7 | 推断 | 重写的版本 |
 | 14 | 2:24:17 | F | WA | 2 | Lucius7 | 推断 | 重写的版本 |
 | 15 | 2:29:21 | F | WA | 2 | Lucius7 | 推断 | 重写的版本 |

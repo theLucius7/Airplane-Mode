@@ -160,10 +160,15 @@ class Ledger:
         self.root = Path(root)
         self.meta = json.loads((self.root / "data/contests.json").read_text(encoding="utf-8"))
         self.members = self.meta["team"]["members"]
+        self.former = self.meta["team"].get("former_names", {})
         self.contests = sorted(self.meta["contests"], key=lambda c: c["date"])
         self.subs = read_table(self.root / "data/submissions.csv", SUBS)
         self.ups = read_table(self.root / "data/upsolves.csv", UPS)
         self._cache = {}
+
+    def now(self, name):
+        """改过名的账号换成现在的名字。以前导出的记录里还是旧名。"""
+        return self.former.get(name, name)
 
     def rows(self, cid):
         return [r for r in self.subs if r["场次"] == cid]
@@ -678,7 +683,7 @@ def cmd_add(args):
     new = []
     for r in sorted(pulled, key=lambda r: int(r["序号"])):
         seconds(r["赛时"])
-        author = r["作者"] if r["作者"] in ledger.members else ""
+        author = ledger.now(r["作者"])
         new.append(
             {
                 "场次": args.contest,
@@ -688,7 +693,7 @@ def cmd_add(args):
                 "结果": r["结果"],
                 "失败测试点": r["失败测试点"],
                 "提交编号": r["提交编号"],
-                "作者": author,
+                "作者": author if author in ledger.members else "",
                 "依据": "待确认",
                 "备注": "",
             }
@@ -717,6 +722,7 @@ def cmd_upsolves(args):
     old = {(u["账号"], u["题号"]): u for u in ledger.ups if u["场次"] == args.contest}
     new = []
     for r in read_table(Path(args.csv), PULLED):
+        r["账号"] = ledger.now(r["账号"])
         if r["账号"] not in ledger.members:
             continue
         kept = old.get((r["账号"], r["题号"]), {})

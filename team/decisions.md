@@ -6,6 +6,7 @@ Lucius7 或三个人定下来的事，按日期记。新定的加在最上面，
 
 ## 2027-01-01
 
+- **imper0r 改名叫 kingofscout，仓库里都换成新名。** 原话是“都换成：kingofscout”。（Lucius7）Drive 的原件不改，脚本读到旧名会当成同一个人。
 - **Drive 只放原始材料，其余都在仓库。** 原话是“把原始材料放在 Drive 里面，其他对 AI 说的话就放到 GitHub 仓库里面这样弄。产出的东西也在 GitHub 上面产出，然后部署上”。（Lucius7）落实成：Drive 上原来的 `AGENTS.md`、`README.md` 和专项题单并进仓库，各场的参考代码和对拍也搬过来，以后不往 Drive 放说明和成果。
 - **Drive 的文件索引放进仓库，不放链接。** 原话是“不放链接，只放索引，不放链接”。（Lucius7）就是 [playbook/drive-files.md](../playbook/drive-files.md)。
 - **合并以后网页自动更新。** 在几种部署方式里选了这一种：加回一个只管发布的工作流，每次合并进 `main` 更新网页和 PDF，不带检查和测试，网址不变。（Lucius7）

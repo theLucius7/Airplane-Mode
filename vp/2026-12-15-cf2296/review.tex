@@ -1,12 +1,12 @@
 \documentclass{airplane}
 \title{12-15 · NERC 2026 决赛镜像赛 · VP 复盘与题解}
-\subtitle{虚拟赛复盘 · 2026 年 12 月 15 日。NERC 2026–2027 北欧亚决赛，Codeforces 2296 线上镜像，13:10–18:10，三人一机。队伍 Airplane Mode（imper0r、xiandehuangyu、Lucius7）。}
+\subtitle{虚拟赛复盘 · 2026 年 12 月 15 日。NERC 2026–2027 北欧亚决赛，Codeforces 2296 线上镜像，13:10–18:10，三人一机。队伍 Airplane Mode（kingofscout、xiandehuangyu、Lucius7）。}
 
 \begin{document}
 \maketitle
 
 \begin{note}
-这一页是这场 VP 当时交付的 PDF 报告，原样转成网页，文字没有改。报告里的“队友乙”是 xiandehuangyu，“队友丙”是 imper0r，“你”是 Lucius7。成绩和归属以 \href{README.md}{这一场的事实页} 为准。文中提到的《VP记录》和提交源码留在队伍的网盘，不公开。\texttt{vp-report/duipai/} 里的暴力和生成器现在放在\href{对拍/}{对拍/}，对拍脚本统一用 \href{../../tools/stress.py}{tools/stress.py}。
+这一页是这场 VP 当时交付的 PDF 报告，原样转成网页，文字没有改，只把队友的旧账号名换成了 kingofscout。报告里的“队友乙”是 xiandehuangyu，“队友丙”是 kingofscout，“你”是 Lucius7。成绩和归属以 \href{README.md}{这一场的事实页} 为准。文中提到的《VP记录》和提交源码留在队伍的网盘，不公开。\texttt{vp-report/duipai/} 里的暴力和生成器现在放在\href{对拍/}{对拍/}，对拍脚本统一用 \href{../../tools/stress.py}{tools/stress.py}。
 \end{note}
 
 \begin{tabularx}{\linewidth}{@{}l l l Y l@{}}
@@ -57,7 +57,7 @@ D、E、F & E 通过时排在第 35 名 & 0:35 到 3:36 & 全场的 61\%，赛�
 
 你给的《VP记录》（屏幕时间线和语音转写）已经并入第 2、3 节，摘要在附录 B。\textbf{那个文件夹里的 \texttt{比赛记录.md} 第 5 节写了 A 题的完整思路，想自己做 A 的话先别看。}
 
-团队提交用的是同一个账号，“谁写了哪一版”是按代码写法分的：Lucius7 写了 D、F 和 A 的 \#12；写 E 和 A 前三版的记作\textbf{队友乙}；写 A 的 \#7、\#13 和赛后两版的记作\textbf{队友丙}。乙、丙分别是 imper0r 和 xiandehuangyu 中的哪一位，我从材料里判断不出来。录音只用来说明“当时有人说过什么”，不用来判断是谁。
+团队提交用的是同一个账号，“谁写了哪一版”是按代码写法分的：Lucius7 写了 D、F 和 A 的 \#12；写 E 和 A 前三版的记作\textbf{队友乙}；写 A 的 \#7、\#13 和赛后两版的记作\textbf{队友丙}。乙、丙分别是 kingofscout 和 xiandehuangyu 中的哪一位，我从材料里判断不出来。录音只用来说明“当时有人说过什么”，不用来判断是谁。
 \end{key}
 
 \section{1 比赛概况}\label{sec:1}
@@ -68,7 +68,7 @@ D、E、F & E 通过时排在第 35 名 & 0:35 到 3:36 & 全场的 61\%，赛�
 \toprule
 比赛 & Codeforces 2296，2026–2027 ICPC NERC（北欧亚决赛）线上镜像，ICPC 赛制，13 题，5 小时 \\
 VP 时间 & 2026 年 12 月 15 日 13:10:00–18:10:00（北京时间），下文的“比赛时间”都从 13:10:00 起算 \\
-队伍与形式 & Airplane Mode：imper0r、xiandehuangyu、Lucius7。三个人共用一台电脑，一个账号提交 \\
+队伍与形式 & Airplane Mode：kingofscout、xiandehuangyu、Lucius7。三个人共用一台电脑，一个账号提交 \\
 开场时的目标 & 开赛第 5 分钟录音里有人说“做五六道应该” \\
 结果 & 通过 D、E、F 共 3 题，罚时 343，在镜像赛 386 支正式队伍里相当于第 168 名 \\
 A 题 & 比赛中 6 次提交全部错误，赛后第 17 分钟通过 \\
@@ -1540,7 +1540,7 @@ Lucius7 & 全部带 \texttt{std::} 前缀，运算符两边有空格，\texttt{u
 \bottomrule
 \end{tabularx}
 
-你确认了 D 和 F 是你写的，也确认了赛后那两次提交是队友交的。《VP记录》独立得到了同样的三分法。\textbf{乙和丙分别是 imper0r 和 xiandehuangyu 中的哪一位，我没有依据判断}。正文里的人名由 \texttt{preamble.tex} 末尾的三个宏控制，改那三行就能替换；图和表里的“乙”“丙”是缩写，需要另外改。
+你确认了 D 和 F 是你写的，也确认了赛后那两次提交是队友交的。《VP记录》独立得到了同样的三分法。\textbf{乙和丙分别是 kingofscout 和 xiandehuangyu 中的哪一位，我没有依据判断}。正文里的人名由 \texttt{preamble.tex} 末尾的三个宏控制，改那三行就能替换；图和表里的“乙”“丙”是缩写，需要另外改。
 
 \subsection{C.3 榜单的口径}
 
