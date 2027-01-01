@@ -1,7 +1,7 @@
 name: 网页
 
-# 每次合并进 main：生成网页和全部 PDF，发布到 GitHub Pages。只管发布，不跑检查和测试。
-# 成果的 PDF 用 XeLaTeX 从 tex 编出来，其余的页面用 Chrome 打印。
+# 每次合并进 main：从台账和 Markdown 生成网页，用 Chrome 打印 PDF，发布到 GitHub Pages。只管发布，不跑检查和测试。
+# 手动运行时可以选别的分支：只生成，不发布，用来看这个分支能不能编过。
 
 on:
   push:
@@ -19,88 +19,25 @@ jobs:
   build:
     name: 生成网页和 PDF
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0 # 每一页的“更新于”从提交历史里取
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - name: 取回以前下载的安装包
-        uses: actions/cache@v6
-        with:
-          path: ~/debs
-          key: debs-noble-pandoc-fonts-tex-1
-      - name: 装 pandoc、字体和 TeX Live
-        timeout-minutes: 22
-        run: |
-          # pandoc 读 tex 和 Markdown，XeLaTeX 把成果的 tex 编成 PDF，poppler 把 tex 画的图转成网页用的 SVG。
-          # 这些包连同依赖一共约 275 MB。Azure 的镜像站慢起来二十分钟也下不完，所以下过一次就留在缓存里，
-          # 以后直接装缓存里的，不碰镜像站。
-          # 没有缓存时最多等它几分钟，还没下完就换 Ubuntu 的官方源再试一次。
-          # 日志里要是每次都写“缓存里的安装包没装上”：把上一步 key 末尾的数字加一，让它重新存一份。
-          # 要加包就加进下面的 packages，同样把 key 末尾的数字加一。
-          packages="pandoc fontconfig poppler-utils fonts-noto-cjk fonts-inter fonts-jetbrains-mono fonts-dejavu-core fonts-lmodern texlive-xetex texlive-lang-chinese texlive-fonts-recommended"
-          debs="$HOME/debs"
-          mkdir -p "$debs"
-          # 下载和安装都只认这个目录里的安装包。第一个参数是最多等几秒
-          apt_install() {
-            local limit="$1"
-            shift
-            sudo timeout -k 10 "$limit" apt-get install -y --no-install-recommends -o Dir::Cache::archives="$debs" "$@"
-          }
-          installed() {
-            local tool
-            for tool in pandoc xelatex pdftocairo fc-list; do
-              command -v "$tool" > /dev/null || { echo "没有装上 $tool"; return 1; }
-            done
-            # 版式找不到 Noto 会悄悄换成别的字体，分页就和以前不一样了，所以在这里拦住
-            local fonts font
-            fonts="$(fc-list : family)"
-            for font in "Noto Serif CJK SC" "Noto Sans CJK SC" "JetBrains Mono" "Inter" "DejaVu Sans" "Latin Modern Roman"; do
-              grep -qF "$font" <<< "$fonts" || { echo "没有装上字体 $font"; return 1; }
-            done
-          }
-          if compgen -G "$debs/*.deb" > /dev/null; then
-            if sudo dpkg -i "$debs"/*.deb && installed; then
-              echo "用缓存里的安装包装好了"
-              exit 0
-            fi
-            echo "缓存里的安装包没装上，重新下载"
-          fi
-          # 只下载不安装：apt 自己算出这台机器上还缺哪些包，连依赖一起放进 $debs
-          fetch() {
-            sudo rm -rf "$debs"/*.deb "$debs/partial" "$debs/lock"
-            sudo timeout -k 10 "$1" apt-get update || return 1
-            # 上面用缓存装到一半没装上的话，先把系统补齐，不然 apt 不肯往下做
-            apt_install "$2" --fix-broken || return 1
-            apt_install "$2" --download-only $packages
-          }
-          if ! fetch 90 240; then
-            echo "镜像站太慢或者连不上，换 Ubuntu 的官方源再试一次"
-            sudo sed -i '/azure\.archive/d' /etc/apt/apt-mirrors.txt || true
-            fetch 120 420 || { echo; echo "两个源都没在限时内下完，这一次没有装。重跑这个任务；还不行就看上面 apt 的输出"; exit 1; }
-          fi
-          # apt 留下的锁和半成品不进缓存；安装包改成当前用户的，存缓存的那一步才读得了
-          sudo rm -rf "$debs/partial" "$debs/lock"
-          sudo chown -R "$(id -u):$(id -g)" "$debs"
-          # 和以后用缓存时走同一条路：用 dpkg 装目录里的文件。
-          # dpkg 不会自己排依赖的先后，装不上就交给 apt，它用的还是目录里这些包，不再下载。
-          if ! sudo dpkg -i "$debs"/*.deb; then
-            apt_install 600 --fix-broken
-            apt_install 600 $packages
-            sudo rm -rf "$debs/partial" "$debs/lock"
-            sudo chown -R "$(id -u):$(id -g)" "$debs"
-          fi
-          installed
+          node-version: ^22.23.4
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --no-audit --no-fund
       - name: 生成网页
-        run: python3 tools/web.py build --math katex
-      - name: 出 PDF
-        run: python3 tools/web.py pdf
+        run: npm run build
+      - name: 打印 PDF
+        run: npm run pdf
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: site/dist
 
   deploy:
     name: 发布

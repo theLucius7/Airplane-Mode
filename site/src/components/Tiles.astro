@@ -1,0 +1,13 @@
+---
+// 一场的题号格子：全队这一题怎么样了
+import { stuck, TEAM, team, type Contest } from '../lib/book';
+const { c } = Astro.props as { c: Contest };
+---
+
+<div class="tiles">
+  {c.list.map((q) => (
+    <span class={`tile ${team(q)}`} title={`${q.p} ${q.name}：${team(q) === 'none' ? stuck(q, c) : TEAM[team(q)]}`}>
+      {q.p}
+    </span>
+  ))}
+</div>

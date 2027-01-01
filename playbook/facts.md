@@ -11,7 +11,9 @@
 
 ## 把一场记进台账
 
-**没有逐发记录时**，在 `data/contests.json` 里仿照 12-13 登记，`source` 写 `manual`。核对成绩、每人的通过题和被拒数、只计团队的被拒数。`manual.basis` 注明谁确认了哪些数字、哪些没验证。只有总数、拆分还不齐，先列缺项，别把未知分给某个人。材料齐了直接做第 6、7 步。
+每张表的每一列是什么，见 [data/README.md](../data/README.md)。
+
+**没有逐发记录时**，在 `data/contests.json` 里仿照 12-13 登记，`source` 写 `manual`。核对成绩、每人的通过题和被拒数、只计团队的被拒数。`manual.basis` 注明谁确认了哪些数字、哪些没验证。只有总数、拆分还不齐，先列缺项，别把未知分给某个人。材料齐了从第 6 步做起。
 
 **有逐发记录时**，按下面的顺序做。
 
@@ -21,16 +23,27 @@
    python3 "$REPO/tools/cf_pull.py" <比赛编号> Lucius7 xiandehuangyu kingofscout
    ```
 
-   它写出 `<比赛编号>/提交记录/提交记录.csv` 和 `赛后练习.csv`。只统计 Lucius7 账号的 VIRTUAL 提交，三个人各自账号的赛后 PRACTICE 单列。公开记录不用密钥。
+   它写出 `<比赛编号>/提交记录/提交记录.csv`，打印开赛时刻。只统计 Lucius7 账号的 VIRTUAL 提交。公开记录不用密钥。
 
-2. 在 `data/contests.json` 里加上这一场。id 写成 `日期-平台编号`（比如 `2026-12-27-gym106550`），`source` 写 `submissions`，`recorded` 先留空对象。
-3. 回仓库运行 `python3 tools/ledger.py add <场次 id> <提交记录.csv>`。有完整的赛后记录时再运行 `python3 tools/ledger.py upsolves <场次 id> <赛后练习.csv>`。两个输入都指向工作目录里的文件。
+2. 在 `data/contests.json` 里加上这一场。id 写成 `日期-平台编号`（比如 `2026-12-27-gym106550`），`source` 写 `submissions`，`recorded` 先留空对象，`start` 填刚才打印的时刻。
+3. 回仓库运行 `python3 tools/ledger.py add <场次 id> <提交记录.csv>`，输入指向工作目录里的文件。
 4. 在 `data/submissions.csv` 里逐条填“作者”和“依据”，办法见 [team/attribution.md](../team/attribution.md)。认不出的留空，依据写“待确认”，集中问 Lucius7。
 5. 把脚本算出来的题数和罚时，同 Codeforces 榜上显示的对一下，对得上再写进 `recorded`；对不上就查，写明差在哪。
 6. 折合名次（[ranking.md](ranking.md)）写进 `boards`，从录屏得到的占机和看榜写进 `screen`。没有材料的填 `null`，页面上会显示“—”。
-7. `python3 tools/ledger.py render`，再 `python3 tools/ledger.py check`。
+7. 在 `data/problems.csv` 里给每道题加一行：题名、链接、大类，和榜单上过了这题的正式队数。没过的题再写一句“要会什么”。“赛时停在”和“思路”从对话、录屏和[整理单](after-vp/sheet.md)第一面的表里找，找不到的空着，过了的题集中问 Lucius7。没过的中档题填好，就会自动排进三个人的[补题队列](../data/README.md#补题队列怎么排)。
+8. `python3 tools/ledger.py render`，再 `python3 tools/ledger.py check`。
 
-几天后想刷新补题进度，在另一个空目录再拉一次。先看[整场替换的注意事项](../data/README.md#upsolvescsv)，只跑第 3 步的 `upsolves`。核对差异和统计截止日期，再更新 `upsolves_as_of` 并运行第 7 步。
+后面几步的表接着往里加：被拒的错因按 [diagnosis.md](diagnosis.md)，录屏里发现的按 [recording.md](recording.md)，谁补哪道按 [next-problems.md](next-problems.md)。每次加完都再跑第 8 步。
+
+## 补题进度
+
+```sh
+python3 tools/sync.py
+```
+
+取三个人账号的公开提交，把打过的场补了哪些、专项题单做到哪，一次更新到台账和各页。每次复盘时跑一遍，平时想看也可以跑。看一眼它打印的改动，问清楚每道是怎么过的，填进“怎么过的”；照别人代码写的再改一格，见 [data/README.md](../data/README.md#upsolvescsv)。洛谷、牛客、QOJ 上的查不到，问本人，记进 `data/tasks.csv`。
+
+连不上 Codeforces 接口时台账不会动，换一台连得上的机器再跑。
 
 ## 计分口径
 
@@ -60,4 +73,4 @@
 
 ## 榜上的下一题
 
-官方榜各题按通过数从多到少排，我们没过的题里排最前的一两道；通过数比我们过掉的某道题还多的，全部列出。每道注明下场：没读、读了没写、写了没交、交了没过。没有录屏时只能写到“没有文件、没有提交”。它只写进复盘，没补的进补题清单。算法和命令见 [ranking.md](ranking.md)。
+官方榜各题按通过数从多到少排，我们没过的题里排最前的一两道；通过数比我们过掉的某道题还多的，全部列出。每道注明下场：没读、读了没写、写了没交、交了没过。没有录屏时只能写到“没有文件、没有提交”。它只写进复盘，没过的会自动进补题清单。算法和命令见 [ranking.md](ranking.md)。

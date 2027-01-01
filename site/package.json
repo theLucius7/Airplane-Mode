@@ -1,0 +1,27 @@
+{
+  "name": "airplane-mode-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "data": "python3 ../tools/ledger.py export",
+    "dev": "npm run data && ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "npm run data && ASTRO_TELEMETRY_DISABLED=1 astro build --force",
+    "pdf": "node pdf.mjs",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@fontsource/b612": "6.0.1",
+    "@fontsource/b612-mono": "6.0.1",
+    "@fontsource/noto-sans-sc": "5.3.1",
+    "astro": "7.5.8",
+    "katex": "0.16.47",
+    "playwright-core": "1.63.0",
+    "rehype-katex": "7.0.1",
+    "remark-cjk-friendly": "2.3.6",
+    "remark-math": "6.0.0"
+  }
+}

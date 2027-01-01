@@ -1,0 +1,46 @@
+---
+// 下一场全队要改的动作，写在这一场 review.md 的开头。每件都指得回录屏里的那几分钟
+import { contestUrl, hm, type Contest } from '../lib/book';
+import { line } from '../lib/md';
+interface Step {
+  when: string;
+  who: string;
+  do: string;
+  check: string;
+  from: number[];
+}
+const { list, c } = Astro.props as { list: Step[]; c: Contest };
+const path = `vp/${c.id}/review.md`;
+const source = (n: number) => {
+  const i = c.issues.find((x) => x.n === n);
+  if (!i) throw new Error(`${path} 的 next 引用了第 ${n} 条，data/issues.csv 里这一场没有这一条`);
+  return i;
+};
+---
+
+<ol class="next">
+  {list.map(async (s) => (
+    <li>
+      <p class="when">
+        {s.when}
+        <span class="chip hi">{s.who}</span>
+      </p>
+      <p set:html={await line(s.do, path)} />
+      <p class="quiet small">
+        怎么算做到：
+        <Fragment set:html={await line(s.check, path)} />
+      </p>
+      <p class="quiet small">
+        依据{' '}
+        {s.from.map(source).map((i, k) => (
+          <>
+            {k > 0 && '、'}
+            <a href={`${contestUrl(c)}#i${i.n}`} title={i.kind}>
+              {hm(i.from)}
+            </a>
+          </>
+        ))}
+      </p>
+    </li>
+  ))}
+</ol>

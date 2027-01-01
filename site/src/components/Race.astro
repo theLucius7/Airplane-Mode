@@ -1,0 +1,94 @@
+---
+// 赛时图：顶上的竖条是录屏里发现的，中间是每道题的提交，下面是屏幕上开着谁的文件
+import { hm, members, type Contest, type Submission } from '../lib/book';
+const { c } = Astro.props as { c: Contest };
+const total = c.minutes * 60;
+const at = (s: number) => `${((100 * Math.min(s, total)) / total).toFixed(3)}%`;
+const order = [...new Set(c.submissions.map((s) => s.p))];
+const describe = (s: Submission) =>
+  [
+    `${s.p} 题 第 ${s.n} 发 · ${hm(s.at)}`,
+    s.verdict + (s.test && `，错在第 ${s.test} 个测试点`),
+    `${s.who || '作者待确认'}（${s.basis}）`,
+    s.note,
+  ]
+    .filter(Boolean)
+    .join('\n');
+const hours = Array.from({ length: c.minutes / 60 + 1 }, (_, h) => h);
+---
+
+<div class="race" tabindex="0" role="group" aria-label="赛时图，可以左右滑动">
+  <div class="plot">
+    {c.issues.length > 0 && (
+      <div class="lane">
+        <div class="who thin">录屏里发现</div>
+        <div class="track thin marks">
+          {c.issues.map((i) => (
+            <a
+              class:list={['mark', { good: i.good }]}
+              style={`left:${at(i.from)}`}
+              href={`#i${i.n}`}
+              data-tip={`${hm(i.from)} ${i.kind}${i.p.length ? `，${i.p.join(' ')} 题` : ''}\n${i.what}`}
+              aria-label={`${hm(i.from)} ${i.kind}`}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+    {order.map((p) => (
+      <div class="lane">
+        <div class="who">
+          <span class={`tile mid ${c.solved.includes(p) ? 'ac' : 'bad'}`}>{p}</span>
+        </div>
+        <div class="track">
+          {c.submissions
+            .filter((s) => s.p === p)
+            .map((s) => (
+              <button
+                type="button"
+                class={`hit ${s.verdict === 'AC' ? 'ac' : 'bad'}`}
+                style={`left:${at(s.at)}`}
+                data-tip={describe(s)}
+                aria-label={describe(s)}
+              />
+            ))}
+        </div>
+      </div>
+    ))}
+    {c.span && (
+      <div class="lane">
+        <div class="who thin">没有通过</div>
+        <div class="track thin">
+          <div class="gap" style={`left:${at(c.span[0] * 60)};width:${((100 * c.gap) / c.minutes).toFixed(2)}%`}>
+            最长 {c.gap} 分钟
+          </div>
+        </div>
+      </div>
+    )}
+    {c.screen.length > 0 &&
+      members.map((m) => (
+        <div class="lane">
+          <div class="who thin">{m}</div>
+          <div class="track thin">
+            {c.screen
+              .filter((s) => s.who === m)
+              .map((s) => (
+                <div
+                  class="seg"
+                  style={`left:${at(s.from)};width:${((100 * (s.to - s.from)) / total).toFixed(3)}%`}
+                  data-tip={`${m}：${s.what}\n${hm(s.from)}–${hm(s.to)}`}
+                />
+              ))}
+          </div>
+        </div>
+      ))}
+    <div class="lane">
+      <div class="who axis"></div>
+      <div class="axis">
+        {hours.map((h) => (
+          <span style={`left:${(100 * h * 60) / c.minutes}%`}>{h}:00</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/book';
+---
+
+<Base title="没有这一页">
+  <div class="band">
+    <div class="in">
+      <h1>
+        <span>没有这一页</span>
+      </h1>
+      <p class="sub">
+        地址可能写错了，或者这一页换了地方。从上面的栏目找，或者<a href={href('/')}>回总览</a>。
+      </p>
+    </div>
+  </div>
+</Base>

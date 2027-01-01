@@ -1,0 +1,18 @@
+---
+// 前六场写的长复盘和题解
+import { getCollection, type CollectionEntry } from 'astro:content';
+import Doc from '../../../components/Doc.astro';
+import Base from '../../../layouts/Base.astro';
+import { contests, contestUrl, type Contest } from '../../../lib/book';
+export const getStaticPaths = async () =>
+  (await getCollection('long')).map((e) => {
+    const [id, long] = e.id.split('/');
+    return { params: { id, long }, props: { e, c: contests.find((c) => c.id === id) } };
+  });
+const { c, e } = Astro.props as { c: Contest; e: CollectionEntry<'long'> };
+const pdf = e.id.replace('/', '-');
+---
+
+<Base title={`${c.day} ${e.id.endsWith('solutions') ? '题解' : '长复盘'}`} here="比赛" pdf={pdf}>
+  <Doc e={e} up={[`${c.day} ${c.name}`, contestUrl(c)]} pdf={pdf} />
+</Base>

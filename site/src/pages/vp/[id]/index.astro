@@ -1,0 +1,196 @@
+---
+// 一场比赛一页。数字、题目、补题来自 data/，判断来自这一场的 review.md；没写复盘时只出数据部分
+import { getCollection, render } from 'astro:content';
+import { contests, contestUrl, hm, members, memberUrl, phrases, type Contest } from '../../../lib/book';
+import { contestMarkdown, contestText } from '../../../lib/export';
+import { line } from '../../../lib/md';
+import Base from '../../../layouts/Base.astro';
+import Issues from '../../../components/Issues.astro';
+import Missing from '../../../components/Missing.astro';
+import Next from '../../../components/Next.astro';
+import Problems from '../../../components/Problems.astro';
+import Race from '../../../components/Race.astro';
+import Rejects from '../../../components/Rejects.astro';
+import Toc from '../../../components/Toc.astro';
+export const getStaticPaths = () => contests.map((c) => ({ params: { id: c.id }, props: { c } }));
+const { c } = Astro.props as { c: Contest };
+const path = `vp/${c.id}/review.md`;
+const entry = (await getCollection('reviews')).find((e) => e.id === c.id);
+const r = entry?.data;
+const body = entry && (await render(entry));
+const own = async (name: 'hints' | 'long') =>
+  (await getCollection(name)).map((e) => e.id).filter((id) => id.split('/')[0] === c.id);
+const others = [
+  ...(await own('long')).map((id) => [id.split('/')[1], id.endsWith('solutions') ? '题解' : '长复盘']).sort(),
+  ...(await own('hints')).map(() => ['hints', '没过的题，分层提示']),
+];
+const why = c.submissions.filter((s) => s.cause).length;
+const figs = [
+  ['过题', `${c.solved.length} / ${c.problems}`, `罚时 ${c.penalty}`],
+  ...c.boards.map((b) => [b.name, `${b.rank} / ${b.teams}`, `前 ${b.percent}%${b.zone && `，${b.zone}`}`]),
+  ['首交通过', `${c.first_try} / ${c.solved.length}`, `全场被拒 ${c.rejected} 发`],
+  ['最长没有通过', `${c.gap} 分`, c.span ? `${hm(c.span[0] * 60)} 到 ${hm(c.span[1] * 60)}` : ''],
+  ...(c.occupancy
+    ? [['一题占机最久', `${c.occupancy.minutes} 分`, `${c.occupancy.problem} 题，${c.occupancy.kind}`]]
+    : []),
+];
+const title = r?.title ?? `过 ${c.solved.length} 题${c.boards[0] ? `，折合前 ${c.boards[0].percent}%` : ''}`;
+const sections = (
+  [
+    r && ['next', '下一场'],
+    ['race', '赛时'],
+    c.issues.length && ['issues', '录屏里发现的'],
+    why && ['wrong', '被拒的'],
+    ['lack', '欠缺的算法'],
+    ['problems', '每道题'],
+    r && ['people', '三个人'],
+    r && ['text', '正文'],
+  ] as ([string, string] | 0 | undefined)[]
+).filter((x) => !!x);
+---
+
+<Base title={`${c.day} ${c.name}`} here="比赛" pdf={c.id}>
+  <div class="band">
+    <div class="in split lead">
+      <div>
+        <p class="small">{[c.date, c.name, c.code].filter(Boolean).join(' · ')}</p>
+        <h1>
+          {phrases(title).map((x) => (
+            <span>{x}</span>
+          ))}
+        </h1>
+        {r?.sub && <p class="sub" set:html={await line(r.sub, path)} />}
+        {others.length > 0 && (
+          <p class="more-docs no-print">
+            {others.map(([to, name]) => (
+              <a href={`${contestUrl(c)}${to}/`}>{name}</a>
+            ))}
+          </p>
+        )}
+      </div>
+      <dl class="figs">
+        {figs.map(([k, v, s]) => (
+          <div>
+            <dt>{k}</dt>
+            <dd>
+              {v}
+              <small>{s}</small>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </div>
+  <Toc items={sections} pdf={c.id} text={contestText(c, r)} md={contestMarkdown(c, r, entry?.body)} />
+  <main class="in">
+    {r && (
+      <section class="first" id="next">
+        <div class="head">
+          <h2>下一场做这 {r.next.length} 件事</h2>
+          {r.last_time && <p set:html={await line(r.last_time, path)} />}
+        </div>
+        <Next list={r.next} c={c} />
+      </section>
+    )}
+    <section id="race" class={r ? '' : 'first'}>
+      <div class="head">
+        <h2>赛时</h2>
+        <p class="key">
+          <span>
+            <i class="dot ac"></i>通过
+          </span>
+          <span>
+            <i class="dot bad"></i>被拒
+          </span>
+          {c.screen.length > 0 && (
+            <span>
+              <i class="bar" />
+              屏幕上开着谁的文件（不能说明谁在打字）
+            </span>
+          )}
+        </p>
+      </div>
+      {c.detailed ? (
+        <Race c={c} />
+      ) : (
+        <p class="quiet">这一场不在 Codeforces 上，没有逐发提交，画不出赛时图。过题顺序是 {c.solved.join('、')}。</p>
+      )}
+      {r && (
+        <div class="two">
+          <div>
+            <h3>最值得保留</h3>
+            <p set:html={await line(r.keep, path)} />
+          </div>
+          <div class="bad">
+            <h3>最可惜</h3>
+            <p set:html={await line(r.regret, path)} />
+          </div>
+        </div>
+      )}
+    </section>
+    {c.issues.length > 0 && (
+      <section id="issues">
+        <div class="head">
+          <h2>录屏里发现的</h2>
+          <p>
+            {c.partial && `这一场${c.partial}。`}
+            <span class="no-print">{c.start ? '点时间，直接看那一刻的录屏。' : '没有录屏，依据是提交和对话。'}</span>
+          </p>
+        </div>
+        <Issues c={c} />
+      </section>
+    )}
+    {why > 0 && (
+      <section id="wrong">
+        <div class="head">
+          <h2>被拒的 {c.rejected} 发</h2>
+          <p>{why < c.rejected ? `错因写清了的 ${why} 发，别的看长复盘。` : '每一发在交之前，都有一步能拦下来。'}</p>
+        </div>
+        <Rejects c={c} />
+      </section>
+    )}
+    <section id="lack">
+      <div class="head">
+        <h2>欠缺的算法</h2>
+        <p>赛中没过、5% 以上的队过了的题。名次差在这里。</p>
+      </div>
+      <Missing c={c} />
+    </section>
+    <section id="problems">
+      <div class="head">
+        <h2>每道题，和谁补了</h2>
+        <p>
+          {c.detailed && `约定补到加 2：${members.map((m) => `${m} ${c.ups[m]}/2`).join('，')}。`}
+          <span class="no-print">模糊的字是做法，点开会剧透。</span>
+        </p>
+      </div>
+      <Problems c={c} />
+    </section>
+    {r && (
+      <section id="people">
+        <div class="head">
+          <h2>三个人</h2>
+        </div>
+        <div class="cols people2">
+          {members.map(async (m) => {
+            const p = r.people[m as keyof typeof r.people];
+            return (
+              <article>
+                <h3>
+                  <a href={memberUrl(m)}>{m}</a>
+                </h3>
+                <p set:html={await line(p.good, path)} />
+                <p class="fix" set:html={await line(p.fix, path)} />
+              </article>
+            );
+          })}
+        </div>
+      </section>
+    )}
+    {body && (
+      <section class="prose" id="text">
+        <body.Content />
+      </section>
+    )}
+  </main>
+</Base>

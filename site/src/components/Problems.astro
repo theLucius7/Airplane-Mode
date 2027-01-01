@@ -1,0 +1,85 @@
+---
+// 每道题：按通过率从高到低，看得出能过的题到哪里断。没人碰的难题收起来
+import { hm, members, rateOf, stuck, team, type Contest, type Problem } from '../lib/book';
+import Status from './Status.astro';
+const { c } = Astro.props as { c: Contest };
+const all = [...c.list].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
+const far = (q: Problem) => !q.due && q.rate != null && team(q) === 'none';
+const hard = all.filter(far);
+const groups = [all.filter((q) => !far(q)), hard];
+// 思路和主写是同一个人的不另写。还没问到是谁的，表下面说一句
+const others = (q: Problem) => (q.ideas.join() === q.by ? '' : q.ideas.join('、'));
+const asking = c.list.filter((q) => q.ideaBasis === '待确认').map((q) => q.p);
+---
+
+{groups.map((list, i) => {
+  const Box = i ? 'details' : 'div';
+  return (
+    list.length > 0 && (
+      <Box class="more">
+        {i > 0 && (
+          <summary>
+            还有 {hard.length} 道难题没人碰，通过率最高的 {hard[0].share}，先不急
+          </summary>
+        )}
+        <table class="probs">
+          <thead>
+            <tr>
+              <th>题</th>
+              <th>{rateOf(c)}</th>
+              <th>大类</th>
+              <th>赛中</th>
+              {members.map((m) => (
+                <th class="m">{m}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((q) => (
+              <tr>
+                <td class="t1">
+                  <span class={`tile ${team(q)}`}>{q.p}</span> {q.link ? <a href={q.link}>{q.name}</a> : q.name}
+                </td>
+                <td class="t2">
+                  {q.share || '—'}
+                  {q.tier && <span class="quiet"> {q.tier}</span>}
+                </td>
+                <td class="t3">
+                  {q.topic || '—'}
+                  {q.kind && (
+                    <button type="button" class="veil" aria-label="具体做法，会剧透">
+                      {q.kind}
+                    </button>
+                  )}
+                </td>
+                <td class="t4">
+                  {q.solved ? (
+                    <>
+                      {q.at == null ? '过了' : `${hm(q.at)} ${q.by || '作者待确认'}`}
+                      {q.basis === '推断' && <span class="quiet">（推断）</span>}
+                      {q.wrong > 0 && <span class="bad">，被拒 {q.wrong}</span>}
+                    </>
+                  ) : (
+                    <span class={q.wrong ? 'bad' : 'quiet'}>{stuck(q, c)}</span>
+                  )}
+                  {others(q) && (
+                    <span class="quiet">
+                      ，思路 {others(q)}
+                      {q.ideaBasis === '推断' && '（推断）'}
+                    </span>
+                  )}
+                </td>
+                {members.map((m) => (
+                  <td class="m" data-h={m}>
+                    <Status q={q} m={m} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Box>
+    )
+  );
+})}
+{asking.length > 0 && <p class="quiet small after">{asking.join('、')} 的关键一步是谁先说的，还没问到。</p>}

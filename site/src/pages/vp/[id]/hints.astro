@@ -1,0 +1,34 @@
+---
+// 没过的题的分层提示，一层一层点开看
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { contests, contestUrl, type Contest } from '../../../lib/book';
+export const getStaticPaths = async () =>
+  (await getCollection('hints')).map((e) => ({
+    params: { id: e.id },
+    props: { e, c: contests.find((c) => c.id === e.id) },
+  }));
+const { c, e } = Astro.props as { c: Contest; e: CollectionEntry<'hints'> };
+const { Content } = await render(e);
+---
+
+<Base title={`${c.day} 分层提示`} here="比赛">
+  <div class="band">
+    <div class="in">
+      <p class="crumb">
+        <a href={contestUrl(c)}>
+          {c.day} {c.name}
+        </a>
+      </p>
+      <h1>
+        <span>没过的题，分层提示</span>
+      </h1>
+      <p class="sub">一层一层点开。能自己想下去就先别看下一层。</p>
+    </div>
+  </div>
+  <main class="in">
+    <section class="first prose hints">
+      <Content />
+    </section>
+  </main>
+</Base>

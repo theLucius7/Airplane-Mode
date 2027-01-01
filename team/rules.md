@@ -17,6 +17,6 @@
 
 ## 复盘时怎么用
 
-- 每场复盘把七条逐条判一遍：做到、部分、没做到、看不出，每条带赛时和证据。没有触发机会的写“未触发”。表在 [templates/review.tex](../templates/review.tex)。
+- 每场复盘把七条逐条判一遍：做到、部分、没做到、看不出，每条带赛时和证据。没有触发机会的写“未触发”。表在 [templates/review.md](../templates/review.md)。
 - 复盘不另立规则和计划。觉得哪条该改，把理由和证据写在复盘最后一节，由三个人决定；定了再来改这一页，并在 [decisions.md](decisions.md) 记一行。
 - 哪几条靠什么材料才判得了，见 [playbook/materials.md](../playbook/materials.md) 的“材料不全时做到哪一步”。

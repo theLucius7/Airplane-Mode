@@ -1,0 +1,180 @@
+---
+// 总览：最近一场怎么样，下一场改什么，各自补什么，欠缺哪几块
+import { getCollection, getEntry } from 'astro:content';
+import Contests from '../components/Contests.astro';
+import Gaps from '../components/Gaps.astro';
+import Key from '../components/Key.astro';
+import Next from '../components/Next.astro';
+import Base from '../layouts/Base.astro';
+import { book, caught, contests, contestUrl, href, latest, mark, members, memberUrl, plan } from '../lib/book';
+// 折线画最近 12 场。超过 7 场，字隔一个写一个，没写的点上去看
+const ranked = contests.filter((c) => c.boards.length).slice(-12);
+const said = (i: number) => ranked.length <= 7 || (ranked.length - 1 - i) % 2 === 0;
+const top = Math.max(60, ...ranked.map((c) => c.boards[0].percent + 10));
+const ticks = Array.from({ length: Math.floor(top / 20) + 1 }, (_, i) => i * 20);
+const points = ranked.map((c, i) => ({
+  c,
+  b: c.boards[0],
+  x: (100 * (i + 0.35)) / (ranked.length - 0.3),
+  y: (100 * c.boards[0].percent) / top,
+}));
+// 标签避开折线：比左右都好（更靠上）的点写上面，其余写下面；折线从下面穿过来时往右让
+const place = (i: number) => {
+  const a = points[i - 1]?.y ?? 999,
+    b = points[i + 1]?.y ?? 999,
+    y = points[i].y;
+  return y <= a && y <= b ? 'up' : a > y && b < y ? 'right' : 'down';
+};
+const now = latest.boards[0],
+  before = contests.at(-2)?.boards[0];
+const title = [
+  `过 ${latest.solved.length} 题`,
+  now && `折合前 ${now.percent}%`,
+  now && before && `上一场是前 ${before.percent}%`,
+].filter((x) => !!x) as string[];
+// 复盘写在最近一场；这一场还没写，就看上一份
+const reviews = await getCollection('reviews');
+const reviewed = contests.findLast((c) => reviews.some((e) => e.id === c.id));
+const review = reviewed && (await getEntry('reviews', reviewed.id));
+const people = Object.fromEntries((await getCollection('people')).map((e) => [e.id, e.data]));
+const all = contests.flatMap((c) => c.list),
+  easy = all.filter((q) => q.tier === '签到' && !q.solved).length,
+  mid = all.filter((q) => q.tier === '中档');
+const middle = `名次差在中档题，${mid.length} 道过了 ${mid.filter((q) => q.solved).length} 道。`;
+---
+
+<Base title="飞行模式" here="总览">
+  <div class="band">
+    <div class="in split">
+      <div>
+        <p class="over">
+          最近一场 · {latest.day} {latest.name}
+        </p>
+        <h1>
+          {title.map((x, i) => (
+            <span>{x + (i < title.length - 1 ? '，' : '')}</span>
+          ))}
+        </h1>
+        <p class="sub">
+          {now && `第 ${now.rank} / ${now.teams} 名${now.zone && `，${now.zone}`}。`}被拒 {latest.rejected} 发，中间有{' '}
+          {latest.gap} 分钟没有通过。
+        </p>
+        <a class="go" href={contestUrl(latest)}>
+          看这一场
+        </a>
+      </div>
+      <figure aria-label="各场 VP 折合正式榜的位置">
+        <div class="flight">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            {ticks.map((p) => (
+              <line class="grid" x1="0" x2="100" y1={(100 * p) / top} y2={(100 * p) / top} />
+            ))}
+            <polyline class="path" points={points.map((t) => `${t.x},${t.y}`).join(' ')}></polyline>
+          </svg>
+          {ticks.map((p) => (
+            <span class="y" style={`top:${(100 * p) / top}%`}>
+              {p ? `${p}%` : '榜首'}
+            </span>
+          ))}
+          {points.map(({ c, b, x, y }, i) => (
+            <>
+              <a
+                class="pt"
+                style={`left:${x}%;top:${y}%`}
+                href={contestUrl(c)}
+                aria-label={`${c.day} ${c.name} 前 ${b.percent}%`}
+                data-tip={`${c.day} ${c.name}\n${b.name}第 ${b.rank} / ${b.teams} 名，前 ${b.percent}%${b.zone && `，${b.zone}`}\n过 ${c.solved.length}/${c.problems} 题，罚时 ${c.penalty}`}
+              />
+              {said(i) && (
+                <>
+                  <span class={`lab ${place(i)}`} style={`left:${x}%;top:${y}%`}>
+                    <b>前 {b.percent}%</b>
+                    {b.zone.replace('（估）', '')}
+                  </span>
+                  <span class="x" style={`left:${x}%`}>
+                    {c.day}
+                  </span>
+                </>
+              )}
+            </>
+          ))}
+        </div>
+      </figure>
+    </div>
+  </div>
+  <main class="in">
+    {review && (
+      <section>
+        <div class="head">
+          <h2>下一场全队改这 {review.data.next.length} 件事</h2>
+          {reviewed !== latest && <p>{reviewed!.day} 那场定的，最近一场还没写复盘。</p>}
+        </div>
+        <Next list={review.data.next} c={reviewed!} />
+      </section>
+    )}
+    <section>
+      <div class="head">
+        <h2>现在做这几道</h2>
+        <p>每人同时最多 {book.queue.now} 道，做完一道补一道。点账号看后面排着的、每场补题和训练方向。</p>
+      </div>
+      <div class="people">
+        {members.map((m) => {
+          const { now, wait } = plan(m),
+            { all, done } = caught(m);
+          return (
+            <article>
+              <h3>
+                <a href={memberUrl(m)}>{m}</a>
+              </h3>
+              <p class="quiet small">{people[m.toLowerCase()].role}</p>
+              <ul>
+                {now.map((t) => (
+                  <li>
+                    <span class={`tile wide ${mark(t)}`}>
+                      <small>{t.short}</small>
+                      {t.p}
+                    </span>
+                    <span>{t.link ? <a href={t.link}>{t.name}</a> : t.name}</span>
+                    <span class:list={['chip', { no: t.status === '交过没过' }]}>{t.status}</span>
+                  </li>
+                ))}
+              </ul>
+              <p class="small quiet">
+                后面还排着 {wait.length} 道。该补的 {all} 道，补了 {done} 道。
+              </p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+    <section>
+      <div class="head">
+        <h2>欠缺哪几块</h2>
+        <p>{easy ? `过半正式队能过的题还漏了 ${easy} 道。` : `过半正式队能过的题都过了。${middle}`}</p>
+      </div>
+      <Gaps />
+      <p class="key after">
+        <span>
+          <i class="tile up">A</i>赛后有人补过
+        </span>
+        <span>
+          <i class="tile bad">A</i>交过没过
+        </span>
+        <span>
+          <i class="tile none">A</i>还没人补
+        </span>
+        <span>收的是赛中没过、5% 以上的队过了的题</span>
+      </p>
+    </section>
+    <section id="成绩">
+      <div class="head">
+        <h2>最近几场</h2>
+        <Key />
+      </div>
+      <Contests list={contests.slice(-6)} />
+      <p class="after">
+        <a href={href('/vp/')}>全部 {contests.length} 场，每场的指标和反复出现的问题</a>
+      </p>
+    </section>
+  </main>
+</Base>

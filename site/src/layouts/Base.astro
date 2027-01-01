@@ -1,0 +1,72 @@
+---
+import '@fontsource/b612/latin-400.css';
+import '@fontsource/b612/latin-700.css';
+import '@fontsource/b612-mono/latin-400.css';
+import 'katex/dist/katex.min.css';
+import '../styles/site.css';
+import '../styles/print.css';
+import { book, href } from '../lib/book';
+import { GITHUB } from '../lib/paths.mjs';
+interface Props {
+  title: string;
+  /** 现在在哪一栏 */
+  here?: string;
+  /** 写了就会打印成 pdf/<名字>.pdf */
+  pdf?: string;
+}
+const { title, here, pdf } = Astro.props;
+const date = book.asof.slice(0, 10);
+const NAV = [
+  ['总览', '/'],
+  ['比赛', '/vp/'],
+  ['队员', '/members/'],
+  ['补题', '/upsolve/'],
+  ['资料', '/docs/'],
+];
+---
+
+<!doctype html>
+<html lang="zh-CN" style={`--print-title:"${title}";--print-stamp:"飞行模式，数据截至 ${date}"`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{here === '总览' ? title : `${title} · 飞行模式`}</title>
+    {pdf && <meta name="pdf" content={pdf} />}
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('theme');
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <header class="top no-print">
+      <div class="in">
+        <a class="brand" href={href('/')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21.5 2.5 2.5 9.8l7.6 4.1 4.1 7.6z"></path>
+            <path d="m21.5 2.5-11.4 11.4"></path>
+          </svg>
+          <span>飞行模式</span>
+        </a>
+        <nav aria-label="栏目">
+          {NAV.map(([name, to]) => (
+            <a href={href(to)} aria-current={here === name ? 'page' : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
+        <button class="theme" type="button" aria-label="切换深色和浅色"></button>
+      </div>
+    </header>
+    <slot />
+    <footer class="foot no-print">
+      <div class="in">
+        补题数据截至 {book.asof}。内容都在 <a href={GITHUB}>GitHub 仓库</a>里，合并进 main 就更新。
+      </div>
+    </footer>
+    <script>
+      import '../lib/page.ts';
+    </script>
+  </body>
+</html>

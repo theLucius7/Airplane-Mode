@@ -1,0 +1,42 @@
+---
+// 全队欠缺哪几块：该补的题按大类摊开，漏得多的在前。谁补了哪一道，看“补题”页
+import { contests, contestUrl, missed, TEAM, team, topics } from '../lib/book';
+const passed = contests.flatMap((c) => c.list.filter((q) => q.solved));
+const by = [...topics, '']
+  .map((k) => ({ k, no: missed.filter((q) => q.topic === k), yes: passed.filter((q) => q.topic === k).length }))
+  .sort((a, b) => b.no.length - a.no.length || a.yes - b.yes);
+const clear = by.filter((x) => x.k && !x.no.length).map((x) => x.k);
+---
+
+<ul class="topics">
+  {by
+    .filter((x) => x.no.length)
+    .map((x) => (
+      <li>
+        <h3>
+          {x.k || '还没归类'}{' '}
+          <span class="quiet small">
+            没过 {x.no.length}，过了 {x.yes}
+          </span>
+        </h3>
+        <div class="tiles">
+          {x.no.map((q) => (
+            <a
+              class={`tile wide ${team(q)}`}
+              href={`${contestUrl(q.c)}#lack`}
+              title={`${q.name}：${q.share} 的队过了，${team(q) === 'none' ? '还没人补' : TEAM[team(q)]}`}
+            >
+              <small>{q.c.day}</small>
+              {q.p}
+            </a>
+          ))}
+        </div>
+      </li>
+    ))}
+  {clear.length > 0 && (
+    <li>
+      <h3 class="quiet">没有漏的</h3>
+      <p class="quiet">{clear.join('、')}</p>
+    </li>
+  )}
+</ul>
