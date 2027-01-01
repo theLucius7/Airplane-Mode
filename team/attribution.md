@@ -23,7 +23,7 @@
 |---|---|
 | Lucius7 | 不写 `using namespace std`，全程 `std::`；`for (int i = 0; i < n; i++)`，关键字后面和运算符两边都有空格；下标从 0 开始；换行用 `"\n"` |
 | xiandehuangyu | `using namespace std`。声明不留空格：`vector<int>b(n),a(n);`；单行 `if(...)` 后面直接接语句：`if(k < 0)continue;`；随手加 `LL` 后缀：`(ll + rr) / 2LL`、`ll = mmid + 1LL`；二分写闭区间：`while(l <= r)`、`(l + r) / 2`；变量名里有拼音和 temp：`pan`、`wei`、`ami`、`ansheng`、`ltemp`、`templ`、`now`、`ll`、`rr` |
-| imper0r | `using namespace std`。声明留空格：`vector<int> a(n + 1),ok(n + 1,1);`；单行 `if(...)` 后面空一格：`if(i > m) break;`；`const int N` 加全局表加 `init()`；二分写开区间：`while(l + 1 < r)`、`int mid = l + r >> 1;`；lambda 写成 `[&](int t) -> int{`，递归写成 `auto dfs = [&](auto &self,int u)`；留着注释掉的调试语句：`// cerr << x << endl;` |
+| kingofscout | `using namespace std`。声明留空格：`vector<int> a(n + 1),ok(n + 1,1);`；单行 `if(...)` 后面空一格：`if(i > m) break;`；`const int N` 加全局表加 `init()`；二分写开区间：`while(l + 1 < r)`、`int mid = l + r >> 1;`；lambda 写成 `[&](int t) -> int{`，递归写成 `auto dfs = [&](auto &self,int u)`；留着注释掉的调试语句：`// cerr << x << endl;` |
 
 ### 码风会骗人的三种情况
 
@@ -35,9 +35,9 @@
 
 队员之间的称呼（外号、姓）对不上账号，不要拿它去猜谁是谁。
 
-### 已经分不开 xiandehuangyu 和 imper0r 的写法
+### 已经分不开 xiandehuangyu 和 kingofscout 的写法
 
-xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;i++)`），12-24 开始在运算符两边留空格，12-27 起循环和分支也写成 `for(int i = 0;i < n;i++){`、`}else{`、`return ;`，和 imper0r 一样。下面这几样不要再用来分这两个人：
+xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;i++)`），12-24 开始在运算符两边留空格，12-27 起循环和分支也写成 `for(int i = 0;i < n;i++){`、`}else{`、`return ;`，和 kingofscout 一样。下面这几样不要再用来分这两个人：
 
 - 运算符两边留不留空格、`for(...){` 的写法、`}else{`、`return ;`、`endl`、下标从 0 还是从 1 开始。
 - `max(x,0LL)` 里的 `LL` 是 `#define int long long` 逼出来的，也不算。
@@ -57,7 +57,7 @@ xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;
 | 2026-12-25 | 12-19 的 B 最后通过的那一版是 xiandehuangyu 写的 |
 | 2026-12-25 | 12-24 交上去的代码各是谁写的 |
 | 2026-12-27 | 12-27 的 F 是 xiandehuangyu 写的 |
-| 2026-12-27 之后 | 12-27 的 I、A、B 的全部赛中提交是 imper0r 写的。B 指赛中 5 发提交，不能把讲二分思路的人当作这 5 发的作者 |
+| 2026-12-27 之后 | 12-27 的 I、A、B 的全部赛中提交是 kingofscout 写的。B 指赛中 5 发提交，不能把讲二分思路的人当作这 5 发的作者 |
 
 还没确认的：12-27 的 C、L 按码风和录音推断是 Lucius7 写的；12-15、12-17 全部和 12-19 的其余提交按码风推断；所有没交的草稿。
 
@@ -65,9 +65,11 @@ xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;
 
 ## 读以前的报告
 
+kingofscout 以前叫 imper0r，是同一个人。Drive 的原件和以前导出的记录里还是旧名，仓库里都换成了新名。
+
 前四份复盘各自起了代号，而且互相错位。读的时候按下表换算，以后一律写账号。
 
-| 场次 | Lucius7 | xiandehuangyu | imper0r |
+| 场次 | Lucius7 | xiandehuangyu | kingofscout |
 |---|---|---|---|
 | 12-13 UCup | 甲（你） | 丙 | 乙 |
 | 12-15 NERC | 甲、你 | 乙（队友乙） | 丙（队友丙） |
@@ -75,4 +77,4 @@ xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;
 | 12-19 Gym 105143 | 你（发言人 1） | 发言人 2 | 发言人 3 |
 | 12-24 Gym 105158 | 你 | 直接写账号 | 直接写账号 |
 
-主写的算法：合写或接手的题，算在写出通过那一版的人名下；被拒记在写那一发的人名下。12-13 的 I 例外，它是 imper0r 写的，xiandehuangyu 只补了一行，记在 imper0r 名下。
+主写的算法：合写或接手的题，算在写出通过那一版的人名下；被拒记在写那一发的人名下。12-13 的 I 例外，它是 kingofscout 写的，xiandehuangyu 只补了一行，记在 kingofscout 名下。

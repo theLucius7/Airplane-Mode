@@ -1,6 +1,6 @@
 # 队伍
 
-飞行模式（Airplane Mode），三人 ICPC / CCPC 队伍：Lucius7、xiandehuangyu、imper0r。
+飞行模式（Airplane Mode），三人 ICPC / CCPC 队伍：Lucius7、xiandehuangyu、kingofscout。
 
 VP 用一个 Codeforces 团队账号交题，队名 Airplane Mode。电脑和编辑器环境是 Lucius7 的，拉提交记录时把 Lucius7 的账号放在最前面。
 
@@ -10,7 +10,7 @@ VP 用一个 Codeforces 团队账号交题，队名 Airplane Mode。电脑和编
 |---|---|---|
 | Lucius7 | 签到题和实现题主写，调度键盘，看榜 | 目录、编译命令、模板，合并三个人的板子 |
 | xiandehuangyu | 出思路，自己的想法自己写，提交前把关 | 常用结论清单 |
-| imper0r | 主码手，写对拍，计时和止损 | 对拍脚本、交互器模板、常用暴力 |
+| kingofscout | 主码手，写对拍，计时和止损 | 对拍脚本、交互器模板、常用暴力 |
 
 每场至少有一道题由 Lucius7 和另一个人合作完成。出思路的人如果不自己写，就全程坐在旁边看代码。
 
