@@ -2,7 +2,7 @@
 
 读的人是三个人，通常隔两到五天打下一场。前四场的复盘 7 天里出了 148 页，证据扎实，但两场之间没有人消化得完；每份报告都另提一套规则，后一份没有回头检查前一份执行了没有。这一页的写法都是为了改这两点。
 
-复盘只写一份 tex，仓库里不放 PDF（Lucius7 2026-12-29 定的）。排好版的用 [tools/web.py](../tools/README.md#网页和-pdf) 在本机生成：网页上看正文，同一页上也能看 XeLaTeX 用同一份 tex 编出来的 PDF。说明、流程和台账这些页还是 Markdown，写法见 [tools/README.md](../tools/README.md#markdown-页面的写法)。
+复盘只写一份 tex，仓库里不放 PDF（Lucius7 2026-12-29 定的）。排好版的在[网页](https://thelucius7.github.io/Airplane-Mode/)上，合并进 `main` 就自动更新：网页上看正文，同一页上也能看 XeLaTeX 用同一份 tex 编出来的 PDF。说明、流程和台账这些页还是 Markdown，写法见 [tools/README.md](../tools/README.md#markdown-页面的写法)。
 
 ## 交什么，放哪
 
@@ -132,6 +132,8 @@ A & WA 2 & 40 & 边界 $n = 1$ 没判\newline 第二行 \\
 - 不放截图和位图。
 
 ## 生成网页，逐页看 PDF
+
+开 PR 之前先在本机生成一遍，看过再交。合并以后发布的工作流跑同样的前两步，有一处报错网页就不更新。
 
 1. `python3 tools/web.py build`。它会报出断掉的链接、对不上的 `\label`、网页排不出来的命令和公式，有一处就不算过。环境见 [tools/README.md](../tools/README.md#网页和-pdf)。
 2. `python3 tools/web.py pdf vp/<场次>/review.html`。它用 XeLaTeX 编这一份的 PDF，放在网页旁边。编不过会报出是哪一行；缺字、找不到的 `\label` 和排到页面外面的内容也算没过。开头带“！”的一行是说有一行字伸出了版心，要打开看。
