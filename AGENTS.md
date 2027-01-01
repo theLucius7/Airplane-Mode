@@ -26,23 +26,23 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | 位置 | 放什么 |
 |---|---|
 | [data/](data/README.md) | 公开台账：成绩、逐发归属和补题记录。数字只在这里改 |
-| `vp/<场次>/` | 每场的成果：复盘 `review.tex` 和事实页。全部场次的目录在 [vp/README.md](vp/README.md) |
+| `vp/<场次>/` | 每场的成果：复盘 `review.tex`、事实页，有的还有 `参考代码/`（会剧透）和 `对拍/`。全部场次的目录在 [vp/README.md](vp/README.md) |
 | `team/` | 分工、赛时守则、怎么认出提交是谁写的、码风、定过的事 |
-| `training/` | 三个人的训练情况和方向 |
+| `training/` | 三个人的训练情况和方向，[专项题单](training/drills/README.md) |
 | `cp-templates/` | 三个人的竞赛板子，按账号分目录。原样收录，有的是片段，用之前先编译 |
 | `playbook/` | 流程 |
 | `tools/`、`templates/` | 脚本、复盘的模板 |
 | `tex/` | 成果的 tex 版式 `airplane.cls`。PDF 的版面只在这里改 |
 | `web/` | 网页的样式和脚本。网页的内容就是仓库里的 tex 和 Markdown，见下面的“网页” |
-| Google Drive 的 `飞行模式` 文件夹 | 题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读 |
+| Google Drive 的 `飞行模式` 文件夹 | 只放原始材料：题面、题解、赛时代码、提交源码、录屏、整理好的对话和时间线。只读。有哪些文件看[文件索引](playbook/drive-files.md) |
 
 ### 网页
 
-`tools/web.py` 在本机把仓库里的 tex 和 Markdown 排成网页。成果（复盘、题解）写成 tex，网页上看正文，同一页上也能看 XeLaTeX 编出来的 PDF；说明、流程、台账这些页写成 Markdown。怎么写、怎么生成和看，见 [playbook/report.md](playbook/report.md)。
+仓库里的 tex 和 Markdown 就是[网页](https://thelucius7.github.io/Airplane-Mode/)的内容，合并进 `main` 就自动更新。成果（复盘、题解）写成 tex，网页上看正文，同一页上也能看 XeLaTeX 编出来的 PDF；说明、流程、台账这些页写成 Markdown。怎么写、提交前怎么在本机生成和看，见 [playbook/report.md](playbook/report.md)。发布用的工作流只管发布，不往里加检查和测试。
 
 ### 读 Drive
 
-查历史先读仓库。需要查原件时，用连着的 Google Drive 或本机同步盘找 `飞行模式`，按[材料目录与处理规则](playbook/materials.md)定位场次并处理。先用 Lucius7 整理的对话和已有时间线，缺证据再查对应时段的录屏。整理稿也留在 Drive。
+查历史先读仓库。需要查原件时，先看[文件索引](playbook/drive-files.md)里有什么、在哪，再用连着的 Google Drive 或本机同步盘找 `飞行模式`，按[处理规则](playbook/materials.md)处理。先用 Lucius7 整理的对话和已有时间线，缺证据再查对应时段的录屏。整理稿也留在 Drive。
 
 找不到，或者同名的不止一个，就问 Lucius7。没有连 Drive 时直说，只做仓库里的材料够做的部分。
 
@@ -55,7 +55,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 - **结论跟着证据走。** 能复现的就复现。数字写明来源。验证不了的写“没验证”，材料不够的填“—”，不用推测补齐。归属分清“确认”“推断”“待确认”。
 - **不替他们做题。** 没过的题只给分层提示，完整做法和代码单独放并标明会剧透。
 - **数字只有一个来源。** 成绩和每个人的合计只改 `data/`，首页的表、`data/summary.md` 和每场的 `README.md` 由脚本生成，不手改。
-- **成果只有一份。** 复盘这类成果只写 tex，在本机生成的网页上看正文，也能在同一页看它编出来的 PDF。仓库里不放 PDF，也不把同一份成果另存一份 Markdown。说明、流程和台账这些页只写 Markdown。
+- **成果只有一份。** 复盘这类成果只写 tex，网页上看正文，同一页也能看它编出来的 PDF。仓库里不放 PDF，也不把同一份成果另存一份 Markdown。说明、流程和台账这些页只写 Markdown。
 - **不另立规则和计划。** 守则只有 [team/rules.md](team/rules.md) 一份，改它要三个人都同意。你可以提建议。
 
 ## 怎么干活
@@ -69,7 +69,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
   python3 tools/check_repo.py
   ```
 
-- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接、排不出来的公式和网页认不得的 tex 写法。动了 tex，再跑 `python3 tools/web.py pdf` 把 PDF 编出来逐页看（要装 XeLaTeX）。
+- 动了页面，再跑 `python3 tools/web.py build` 看一遍网页（要装 pandoc）。它会报断掉的链接、排不出来的公式和网页认不得的 tex 写法。动了 tex，再跑 `python3 tools/web.py pdf` 把 PDF 编出来逐页看（要装 XeLaTeX）。发布时跑的是同样两步，有一处报错网页就不更新。
 - 需要问 Lucius7 的只有两类事：归属拿不准，材料缺了能不能补。格式、篇幅、口径照流程来，不用问。
 - 工具的用法和环境见 [tools/README.md](tools/README.md)。
 
@@ -91,6 +91,7 @@ Lucius7、xiandehuangyu、imper0r，三人 ICPC / CCPC 队伍。他们用 VP 训
 | Lucius7 新定的事、改了的口径 | [team/decisions.md](team/decisions.md)，带日期 |
 | 归属得到确认、码风变了 | [team/attribution.md](team/attribution.md) |
 | 某个人的状态有新证据 | `training/` |
+| Drive 里多了或少了原始材料 | [playbook/drive-files.md](playbook/drive-files.md) |
 | 流程踩了坑 | 改 `playbook/` 里对应的那一份 |
 
 最后告诉 Lucius7：做了什么，哪些是推断，缺什么材料，哪些等确认。没做完就停下时，在 PR 说明里留下已核对的产物、待确认的归属、没复现的提交、时间偏移和能重复的命令，下一个接手的才不用重来。

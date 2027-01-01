@@ -6,10 +6,11 @@
 |---|---|
 | [ledger.py](ledger.py) | 台账：对账、出表、把新的一场并进来。说明见 [data/README.md](../data/README.md) |
 | [cf_pull.py](cf_pull.py) | 从 Codeforces 拉一场 VP 的提交记录和三个人的赛后练习 |
+| [drill.py](drill.py) | 看[专项题单](../training/drills/README.md)做到哪了：每个人过了哪些、是不是一发过。不带参数就是三个人，也可以只写一个账号 |
 | [srk_rank.py](srk_rank.py) | 把成绩放回原赛榜单：折合名次、奖牌线、各题通过数、榜上的下一题 |
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
-| [web.py](web.py) | 把仓库里的 tex 和 Markdown 生成网页，再给每一页出 PDF |
+| [web.py](web.py) | 把仓库里的 tex 和 Markdown 生成网页，再给每一页出 PDF。发布网页的工作流跑的就是它 |
 | [texdoc.py](texdoc.py) | 读成果的 tex、用 XeLaTeX 编译它。`web.py`、`ledger.py` 和 `check_repo.py` 用它，平时不单独运行 |
 
 改完脚本先用 `python3 -m py_compile tools/*.py` 检查语法，再跑 `python3 tools/ledger.py check` 和 `python3 tools/check_repo.py`。
@@ -26,6 +27,7 @@ python3 "$REPO/tools/cf_pull.py" 106550 Lucius7 xiandehuangyu imper0r
 - 打印过题、按每错 20 分钟估的罚时、判错数。重判、别的赛制和编译错误要另查。
 - 公开记录不用密钥。只有导出 VP 账号本人的源码才加 `--sources`，这时从环境变量 `CF_API_KEY` 和 `CF_API_SECRET` 读密钥，缺一个就停。不要把值写进文档、源码、聊天或日志。服务没返回全部源码时保留已拿到的记录，返回状态码 3。
 - 只有 Codeforces 上的场能拉。网页会被拦，只用 `/api/`。
+- 账号改过名的照旧写原来的名字，脚本会问 Codeforces 现在叫什么，并打印出来。
 
 拉完按 [playbook/facts.md](../playbook/facts.md) 并进台账。
 
@@ -56,6 +58,10 @@ python3 tools/check_repo.py
 查仓库里所有会被提交的文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；录屏、音频、字体、模型、压缩包；提交源码的原件和逐字稿；`vp/` 下的目录是不是台账里的场次；PDF 和编译留下的中间文件（成果的源文件是 tex，PDF 由网页编出来）；tex 是不是放在 `vp/`、`training/`、`playbook/`、`templates/` 下，版式是不是在 `tex/` 下；Markdown 和 tex 里的相对链接，tex 用到的图在不在；单个文件的大小。图片只收在 `vp/`、`training/`、`playbook/` 下，SVG 里不能嵌位图、脚本和外链。它查不到图片里的字，也认不出真实姓名，公开前自己再看一遍。
 
 ## 网页和 PDF
+
+[网页](https://thelucius7.github.io/Airplane-Mode/)由 [.github/workflows/pages.yml](../.github/workflows/pages.yml) 发布：每次合并进 `main`，在 GitHub 上跑一遍下面的 `build` 和 `pdf`，都成了才换上新的，出错就留着旧的。它只管发布，不带检查和测试。没更新就去仓库的 Actions 页看是哪一步停的，也可以在那里手动重跑。
+
+提交前在本机先看一遍：
 
 ```sh
 python3 tools/web.py build                                    # 生成 _site/

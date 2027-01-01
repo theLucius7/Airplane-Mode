@@ -57,7 +57,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 ## 成果怎么看
 
-每场一个目录，在 [vp/](vp/README.md) 下：一页事实（成绩、每个人的明细、每一发提交）和一份复盘。复盘写成 tex，在 GitHub 上打开看到的是源文件。要看排好版的，在本机生成网页，复盘的标题下面有“正文”“PDF”“tex”三个按钮，其余每一页也能导出 PDF。命令和要装的东西见 [tools/README.md](tools/README.md#网页和-pdf)。
+每场一个目录，在 [vp/](vp/README.md) 下：一页事实（成绩、每个人的明细、每一发提交）和一份复盘。复盘写成 tex，在 GitHub 上打开看到的是源文件。排好版的在[网页](https://thelucius7.github.io/Airplane-Mode/)上看，合并进 `main` 就自动更新：复盘的标题下面有“正文”“PDF”“tex”三个按钮，其余每一页也能导出 PDF。
 
 一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)，赛后当场填的[整理单](playbook/after-vp/sheet.md)也在那里。
 
@@ -85,10 +85,10 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [vp/](vp/README.md) | 每场的成果 |
 | [team/](team/README.md) | 分工、赛时守则、怎么认人、码风、定过的事 |
 | [cp-templates/](cp-templates/) | 三个人的竞赛板子，按账号分目录 |
-| [training/](training/README.md) | 三个人的训练情况和方向 |
+| [training/](training/README.md) | 三个人的训练情况和方向，[专项题单](training/drills/README.md) |
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
 | [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查、生成网页 |
 | `tex/`、`web/` | 成果的 tex 版式，网页的样式和脚本。网页的内容就是上面这些目录里的 tex 和 Markdown |
 | `templates/` | 复盘的模板 |
 
-录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接都留在仓库外。
+录屏、音频、对话整理稿、逐字稿、提交的源码和题面留在 Drive，有哪些、在哪看[文件索引](playbook/drive-files.md)。Drive 的链接不进仓库。

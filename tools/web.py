@@ -724,6 +724,9 @@ class Site:
             if not pages and not subs:
                 return
             c = self.contests.get(posixpath.basename(folder)) if folder.startswith("vp/") else None
+            if not top and not c and not subs and pages == [index]:
+                out.append(item(index, index.short))  # 只有首页一页的子目录，不另起一组
+                return
             head = f"{ledger.day(c)} {c['name']}" if c else (index.title if index else folder)
             if not top:
                 out.append(f'<li class="group"><span>{esc(head)}</span><ul>')
@@ -773,7 +776,7 @@ class Site:
         """导出的 PDF 叫什么。场次的页面写清日期、编号、比赛和内容。"""
         c = self.contest_of(page)
         if c:
-            kind = "事实页" if page.src.endswith("/README.md") else page.short
+            kind = "事实页" if page.src == f"vp/{c['id']}/README.md" else page.short
             return slug(f"{c['date']} · {c.get('code', '')} · {c['name']} · {kind}") + ".pdf"
         return slug(page.title) + ".pdf"
 

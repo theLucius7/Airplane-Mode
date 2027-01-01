@@ -69,14 +69,26 @@ def api(method, credentials=None, **params):
         time.sleep(2.1)
 
 
+def of_user(method, handle, **params):
+    """查一个账号的提交。Codeforces 每年元旦前后能改名，旧名字会查不到，这时换成现在的名字再查一次。"""
+    try:
+        return api(method, handle=handle, **params)
+    except RuntimeError:
+        now = api("user.info", handles=handle)[0]["handle"]  # 它认得以前的名字
+        if now == handle:
+            raise
+        print(f"{handle} 在 Codeforces 上现在叫 {now}", file=sys.stderr)
+        return api(method, handle=now, **params)
+
+
 def sources(handle, vp, credentials):
     wanted = {s["id"] for s in vp}
     files, start, previous = {}, 1, None
     while wanted:
-        page = api(
+        page = of_user(
             "user.status",
+            handle,
             credentials=credentials,
-            handle=handle,
             includeSources="true",
             count=100,
             **{"from": start},
@@ -214,7 +226,7 @@ def main(argv=None):
     try:
         rows = {}
         for handle in dict.fromkeys(args.handles):
-            entries = api("contest.status", contestId=args.contest, handle=handle)
+            entries = of_user("contest.status", handle, contestId=args.contest)
             rows[handle] = sorted(
                 (s for s in entries if s.get("contestId") == args.contest), key=lambda s: s["id"]
             )

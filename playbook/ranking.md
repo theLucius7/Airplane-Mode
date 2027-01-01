@@ -12,13 +12,14 @@ VP 的成绩只有放回原比赛的榜单才有参照：排在第几，离奖�
 
 ## 在合集里找到对应的榜单
 
-`official/config.yaml` 是整个目录树，里面有每场比赛的日期和中文名，按日期或城市搜。文件在 `official/<类别>/<年份或省份>/<名称>.srk.json`。
+`official/config.yaml` 是整个目录树，里面有每场比赛的日期和中文名，按日期或城市搜。文件在 `official/<类别>/<年份或省份>/<名称>.srk.json`，直接下载的地址是在它前面加上 `https://raw.githubusercontent.com/algoux/srk-collection/master/`。
 
 | VP 的场次 | 对应的榜单 |
 |---|---|
 | Gym 105143 · 2024 ICPC 武汉邀请赛 | `official/icpc/icpc2024/icpc2024invitational-wuhan.srk.json` |
 | Gym 105941 · 2025 CCPC 郑州邀请赛 | `official/ccpc/ccpc2025/ccpc2025invitational-zhengzhou.srk.json` |
 | Gym 105158 · 2024 CCPC 郑州邀请赛暨河南省赛 | `official/provincial/ha/haccpc6th.srk.json` |
+| Gym 106550 · 2026 江苏省赛、广东省赛 | `official/provincial/js/jscpc11th.srk.json`、`official/provincial/gd/gdcpc23rd.srk.json` |
 
 找的时候注意两点：
 

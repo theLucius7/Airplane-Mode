@@ -4,6 +4,12 @@ Lucius7 或三个人定下来的事，按日期记。新定的加在最上面，
 
 归属的确认记在 [attribution.md](attribution.md)，守则的条文在 [rules.md](rules.md)，这里不重复。
 
+## 2027-01-01
+
+- **Drive 只放原始材料，其余都在仓库。** 原话是“把原始材料放在 Drive 里面，其他对 AI 说的话就放到 GitHub 仓库里面这样弄。产出的东西也在 GitHub 上面产出，然后部署上”。（Lucius7）落实成：Drive 上原来的 `AGENTS.md`、`README.md` 和专项题单并进仓库，各场的参考代码和对拍也搬过来，以后不往 Drive 放说明和成果。
+- **Drive 的文件索引放进仓库，不放链接。** 原话是“不放链接，只放索引，不放链接”。（Lucius7）就是 [playbook/drive-files.md](../playbook/drive-files.md)。
+- **合并以后网页自动更新。** 在几种部署方式里选了这一种：加回一个只管发布的工作流，每次合并进 `main` 更新网页和 PDF，不带检查和测试，网址不变。（Lucius7）
+
 ## 2026-12-31
 
 - **仓库只留用得上的。** 原话是“清晰整理，好多都不要，先把目前工作都提交，然后清洗一遍，删掉冗余的”。（Lucius7）落实成：同一件事只写在一处，别处放链接；失效的说明直接删。
@@ -11,7 +17,7 @@ Lucius7 或三个人定下来的事，按日期记。新定的加在最上面，
 ## 2026-12-29
 
 - **成果输出 tex，网页上看正文，也看 PDF。** 原话是“以后不输出 pdf 了，输出 tex，然后网页上能看，然后网页上也能看 pdf”。做法是：复盘、题解的源文件是一份 tex，仓库里不放 PDF；说明、流程、台账、训练情况这些页是 Markdown。做法是落实时的理解，没有逐条确认。（Lucius7）
-- **不要 GitHub Actions 和 `tests/`。** 不再维护 CI 和 GitHub Pages 自动部署，`tools/web.py` 等脚本保留，网页和 PDF 在本机按需生成。提交前在本地跑 `tools/ledger.py check` 和 `tools/check_repo.py`。（Lucius7）
+- **不要 CI 检查和 `tests/`。** 提交前在本地跑 `tools/ledger.py check` 和 `tools/check_repo.py`。（Lucius7）
 - **整理好的对话也留在仓库外。** 比赛录屏放在 Google Drive，Lucius7 会整理对话记录。仓库里要写清 Agent 怎么处理这些材料、怎么排版交付。（Lucius7）
 - **仓库本身就是 Agent。** 任意 AI 都能用它，原始材料用连着的 Google Drive 读队伍文件夹。（Lucius7）
 - **只为这支队伍写。** 所有信息包括码风都按 Lucius7 自己的来，别人要用自己改，不做通用模板。（Lucius7）
