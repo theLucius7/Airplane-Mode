@@ -71,8 +71,8 @@ python3 tools/web.py pdf vp/2026-12-27-gym106550/review.html  # 只出一页
 - 每页的“更新于”是这一页最后一次提交的日期，按北京时间算，不看提交里记的是哪个时区。
 - 需要 pandoc（`apt install pandoc` 或 `brew install pandoc`）。有 node 和 npm 时公式用 KaTeX 排，第一次会联网装到 `.cache/web/`；没有就交给浏览器自带的 MathML。成果里有 tex 画的图时，`build` 还要 XeLaTeX 和 `pdftocairo`。
 - `build` 顺便检查：链接指向不存在的文件，页内和跨页的 `#位置` 对不上，公式排不出来，tex 里有网页排不出来的命令、找不到的 `\label`。有一处就返回 1，先修好再导出或查看。
-- `pdf` 对两种页面做的事不一样。
-  - tex 的成果用 XeLaTeX 编译，版式是 [tex/airplane.cls](../tex/airplane.cls)。站内链接写成完整的网址（前面的地址用 `--url` 改），折叠的提示全部展开。编不过、缺字、`\label` 找不到、有内容排到页面外面，都算没出来，返回 1。有一行字伸出版心 12pt 以上时照样出，另外打印一行“！”开头的提示。
+- `pdf` 给两种页面出 PDF 的办法不一样。站内链接都指到 GitHub 上的底稿，折叠的提示都展开。
+  - tex 的成果用 XeLaTeX 编译，版式是 [tex/airplane.cls](../tex/airplane.cls)。编不过、缺字、`\label` 找不到、有内容排到页面外面，都算没出来，返回 1。有一行字伸出版心 12pt 以上时照样出，另外打印一行“！”开头的提示。
   - Markdown 的页面用 Chrome 打印。导出以后，页面上的“导出 PDF”变成直接下载；没导出时它调用浏览器的打印。
 - PDF 的文件名写清场次和内容，比如 `2026-12-27_Gym106550_2026江苏省赛广东省赛_VP复盘.pdf`。
 - 编译用的临时文件在 `.cache/web/tex/` 和 `.cache/web/fig/`，按内容起名：tex、版式和图都没变时，下次直接用上次编好的。这个目录不进仓库，删掉只是下次重编。

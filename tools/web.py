@@ -33,7 +33,6 @@ import texdoc
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "https://github.com/theLucius7/Airplane-Mode"
-URL = "https://thelucius7.github.io/Airplane-Mode/"
 NAME = "飞行模式"
 NAME_EN = "Airplane Mode"
 KATEX = "0.19.4"
@@ -1043,36 +1042,43 @@ def browser():
     return None
 
 
-def print_copy(text, page_url):
-    """给打印用的一份：折叠的内容全部展开，站内链接写成完整地址。"""
+def on_github(place, sources):
+    """网站里的一个位置，换成 GitHub 上那份底稿的地址。PDF 会被单独拿走，里面的链接不能靠网站。"""
+    name, mark, frag = place.partition("#")
+    name = unquote(name)
+    return f"{REPO}/blob/main/{quote(sources.get(name, name))}{mark}{frag}"
 
-    def absolute(m):
+
+def print_copy(text, page, sources):
+    """给打印用的一份：折叠的内容全部展开，站内链接指到 GitHub 上的底稿。"""
+
+    def outward(m):
         target = html.unescape(m[2])
         if target.startswith("#") or re.match(r"[a-z][a-z0-9+.-]*:", target, re.I):
             return m[0]
-        return f'{m[1]}href="{esc(urljoin(page_url, target), quote=True)}"'
+        to = on_github(urljoin("/" + page, target)[1:], sources)
+        return f'{m[1]}href="{esc(to, quote=True)}"'
 
     text = re.sub(r"<details(?![^>]*\bopen\b)", "<details open", text)
-    return re.sub(r'(<a\b[^>]*?\s)href="([^"]*)"', absolute, text)
+    return re.sub(r'(<a\b[^>]*?\s)href="([^"]*)"', outward, text)
 
 
 FIGURES = threading.Lock()
 
 
-def typeset(root, out, p, url, chrome, no_sandbox, notes):
+def typeset(root, out, p, sources, chrome, no_sandbox, notes):
     """一份 tex 成果用 XeLaTeX 编成 PDF，放到网页旁边，再把页面上 PDF 那一栏填好。"""
     root = Path(root)
     folder = (root / p["src"]).parent
     text = (root / p["src"]).read_text(encoding="utf-8")
-    base = url.rstrip("/") + "/"
 
-    def absolute(target):
+    def outward(target):
         to = p.get("links", {}).get(target, target)
         if to and not to.startswith("#") and not re.match(r"[a-z][a-z0-9+.-]*:", to, re.I):
-            to = urljoin(base, to)
+            to = on_github(to, sources)
         return quote(to, safe="%:/?#[]@!$&'()*+,;=-._~")
 
-    source = texdoc.relink(text, absolute)
+    source = texdoc.relink(text, outward)
     figures = []  # (tex 里写的名字, 准备好的 PDF, 它的内容)
     for name in dict.fromkeys(texdoc.pictures(text)):
         ext = posixpath.splitext(name)[1].lower()
@@ -1126,7 +1132,7 @@ def typeset(root, out, p, url, chrome, no_sandbox, notes):
     return None
 
 
-def export(out, url=URL, only=None, jobs=4, root=ROOT):
+def export(out, only=None, jobs=4, root=ROOT):
     """给 _site/ 里的每一页出一份 PDF，放在网页旁边，再把页面上的按钮换成它。
 
     tex 写的成果用 XeLaTeX 编译，Markdown 的页面用浏览器打印。
@@ -1137,6 +1143,7 @@ def export(out, url=URL, only=None, jobs=4, root=ROOT):
     if not chrome:
         raise BuildError("没有找到 Chrome 或 Chromium。装一个，或者用环境变量 CHROME 指到它。")
     pages = json.loads((out / "pages.json").read_text(encoding="utf-8"))
+    sources = {p["html"]: p["src"] for p in pages}
     if only:
         pages = [p for p in pages if p["html"] in only]
     sandbox = ["--no-sandbox"] if getattr(os, "geteuid", lambda: 1)() == 0 else []
@@ -1145,14 +1152,14 @@ def export(out, url=URL, only=None, jobs=4, root=ROOT):
     def one(p):
         if p.get("src", "").endswith(".tex"):
             try:
-                return typeset(root, out, p, url, chrome, bool(sandbox), notes)
+                return typeset(root, out, p, sources, chrome, bool(sandbox), notes)
             except (texdoc.TexError, OSError) as err:
                 return f"{p['src']}：{err}"
         source = out / p["html"]
         copy = source.with_name(source.name[:-5] + ".print.html")
         target = source.with_name(p["pdf"])
         text = source.read_text(encoding="utf-8")
-        copy.write_text(print_copy(text, posixpath.join(url, p["html"])), encoding="utf-8")
+        copy.write_text(print_copy(text, p["html"], sources), encoding="utf-8")
         try:
             with tempfile.TemporaryDirectory() as profile:
                 cmd = [chrome, "--headless", "--disable-gpu", *sandbox, "--no-pdf-header-footer"]
@@ -1196,7 +1203,7 @@ def cmd_build(args):
 
 
 def cmd_pdf(args):
-    done, errors, notes = export(args.out, args.url, set(args.pages), args.jobs, args.root)
+    done, errors, notes = export(args.out, set(args.pages), args.jobs, args.root)
     for e in errors:
         print("✗", e)
     for n in notes:
@@ -1220,7 +1227,6 @@ def main(argv=None):
     )
     pdf.add_argument("pages", nargs="*", help="只出这几页，写网页的相对路径；不写就是全部")
     pdf.add_argument("--out", default="_site")
-    pdf.add_argument("--url", default=URL, help="PDF 里的站内链接指到这个地址")
     pdf.add_argument("--jobs", type=int, default=4, help="同时开几个浏览器")
     pdf.set_defaults(run=cmd_pdf)
     args = parser.parse_args(argv)
