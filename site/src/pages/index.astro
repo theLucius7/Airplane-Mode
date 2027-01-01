@@ -6,7 +6,7 @@ import Gaps from '../components/Gaps.astro';
 import Key from '../components/Key.astro';
 import Next from '../components/Next.astro';
 import Base from '../layouts/Base.astro';
-import { book, contests, contestUrl, latest, mark, members, memberUrl, missed, plan } from '../lib/book';
+import { book, caught, contests, contestUrl, latest, mark, members, memberUrl, plan } from '../lib/book';
 const ranked = contests.filter((c) => c.boards.length);
 const top = Math.max(60, ...ranked.map((c) => c.boards[0].percent + 10));
 const ticks = Array.from({ length: Math.floor(top / 20) + 1 }, (_, i) => i * 20);
@@ -35,7 +35,10 @@ const reviews = await getCollection('reviews');
 const reviewed = contests.findLast((c) => reviews.some((e) => e.id === c.id));
 const review = reviewed && (await getEntry('reviews', reviewed.id));
 const people = Object.fromEntries((await getCollection('people')).map((e) => [e.id, e.data]));
-const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' && !q.solved).length;
+const all = contests.flatMap((c) => c.list),
+  easy = all.filter((q) => q.tier === '签到' && !q.solved).length,
+  mid = all.filter((q) => q.tier === '中档');
+const middle = `名次差在中档题，${mid.length} 道过了 ${mid.filter((q) => q.solved).length} 道。`;
 ---
 
 <Base title="飞行模式" here="总览">
@@ -110,7 +113,8 @@ const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' &
       </div>
       <div class="people">
         {members.map((m) => {
-          const { now, wait } = plan(m);
+          const { now, wait } = plan(m),
+            { all, done } = caught(m);
           return (
             <article>
               <h3>
@@ -130,8 +134,7 @@ const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' &
                 ))}
               </ul>
               <p class="small quiet">
-                后面还排着 {wait.length} 道。赛中没过的中档题补了 {missed.filter((q) => q.who[m] === 'up').length} /{' '}
-                {missed.length}。
+                后面还排着 {wait.length} 道。该补的 {all} 道，补了 {done} 道。
               </p>
             </article>
           );
@@ -141,9 +144,21 @@ const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' &
     <section>
       <div class="head">
         <h2>欠缺哪几块</h2>
-        <p>{easy ? `过半正式队能过的题还漏了 ${easy} 道。` : '过半正式队能过的题都过了，名次差在中档题。'}</p>
+        <p>{easy ? `过半正式队能过的题还漏了 ${easy} 道。` : `过半正式队能过的题都过了。${middle}`}</p>
       </div>
       <Gaps />
+      <p class="key after">
+        <span>
+          <i class="tile up">A</i>赛后有人补过
+        </span>
+        <span>
+          <i class="tile bad">A</i>交过没过
+        </span>
+        <span>
+          <i class="tile none">A</i>还没人补
+        </span>
+        <span>收的是赛中没过、5% 以上的队过了的题</span>
+      </p>
     </section>
     <section id="成绩">
       <div class="head">

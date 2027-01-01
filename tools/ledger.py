@@ -321,24 +321,21 @@ class Ledger:
         """这一场在不在 Codeforces 上。不在的，赛后补没补查不到。"""
         return cf_number(c["id"][11:]) > 0
 
+    def due(self, c, p):
+        """该补的题：赛时没过，5% 以上的队过了。除了漏掉的签到题，就是中档题。"""
+        return p not in self.result(c)["solved"] and (self.rate(c, p) or 0) >= 5
+
     def owes(self, c, p, member):
-        """这道题该不该补：5% 以上的队过了的都该会，更难的只看待办表里排没排。"""
-        listed = any(
-            (t["账号"], t["比赛"], t["题号"]) == (member, c["id"][11:], p) for t in self.tasks
-        )
-        return listed or (self.rate(c, p) or 0) >= 5
+        """一个人欠不欠这道题：该补的都欠着，更难的只看待办表里排没排。"""
+        want = member, c["id"][11:], p
+        return self.due(c, p) or any((t["账号"], t["比赛"], t["题号"]) == want for t in self.tasks)
 
     # ---------- 补题队列 ----------
 
     def missed(self):
-        """赛时没过、5% 以上的队过了的题，按通过率从高到低。除了漏掉的签到题，就是中档题。"""
-        rows = []
-        for c in self.contests:
-            for p in self.letters(c):
-                rate = self.rate(c, p)
-                if (rate or 0) >= 5 and p not in self.result(c)["solved"]:
-                    rows.append((-rate, c["date"], p, c))
-        return [(c, p) for _, _, p, c in sorted(rows, key=lambda r: r[:3])]
+        """全部该补的题，按通过率从高到低。"""
+        rows = [(c, p) for c in self.contests for p in self.letters(c) if self.due(c, p)]
+        return sorted(rows, key=lambda r: (-self.rate(*r), r[0]["date"], r[1]))
 
     def item(self, member, key, p, row=None):
         """一个人要做的一道题，和做到哪了。row 是待办表里那一行，自动排上的没有。
@@ -1170,6 +1167,7 @@ class Ledger:
             "ideaBasis": q["思路依据"],
             "learn": q["要会什么"],
             "who": {m: self.state(c, p, m) for m in self.members},
+            "due": self.due(c, p),
             "owes": [m for m in self.members if self.owes(c, p, m)],
         }
 

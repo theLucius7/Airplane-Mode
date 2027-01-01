@@ -2,13 +2,12 @@
 // 补题总表：赛中没过的每一道题，三个人各补了没有。筛选只是藏行，不开脚本也能看全
 import Status from '../components/Status.astro';
 import Base from '../layouts/Base.astro';
-import { book, contests, contestUrl, members, topics } from '../lib/book';
-const played = contests.filter((c) => c.detailed);
+import { contests, contestUrl, members, topics } from '../lib/book';
+const played = contests.filter((c) => c.detailed).slice(-5);
 const rows = [...contests].reverse().flatMap((c) => c.list.filter((q) => !q.solved).map((q) => ({ ...q, c })));
 const tiers = [
-  ['中档', '中档'],
-  ['难', '难'],
-  ['没分档', '没分档'],
+  ['该补', '该补的'],
+  ['难', '难题'],
   ['', '全部'],
 ];
 ---
@@ -21,8 +20,8 @@ const tiers = [
           <span>补题</span>
         </h1>
         <p class="sub">
-          约定是每场补到赛时过题数加 2。这张表是每个人每场补了几道赛中全队没过的题，满 2 道算做到。数据截至 {book.asof}
-          。
+          约定是每场补到赛时过题数加 2。这张表是最近 {played.length} 场，每个人补了几道赛中全队没过的题，满 2
+          道算做到。更早的在各人的页上。
         </p>
       </div>
       <table class="quota">
@@ -39,10 +38,7 @@ const tiers = [
             <tr>
               <th>{m}</th>
               {played.map((c) => (
-                <td class={c.ups[m] >= 2 ? 'ok' : ''}>
-                  {c.ups[m]}
-                  <small>/2</small>
-                </td>
+                <td class={c.ups[m] >= 2 ? 'ok' : ''}>{c.ups[m]}</td>
               ))}
             </tr>
           ))}
@@ -112,7 +108,7 @@ const tiers = [
           {rows.map((q) => (
             <tr
               data-row
-              data-tier={q.tier || '没分档'}
+              data-tier={q.due ? '该补' : q.rate != null && '难'}
               data-topic={q.topic}
               data-who={members.filter((m) => q.who[m] !== 'up').join(' ')}
             >
@@ -126,7 +122,7 @@ const tiers = [
               <td class="t2">{q.topic || '—'}</td>
               <td class="t3">
                 {q.share || '—'}
-                <span class="quiet small"> {q.tier || '没分档'}</span>
+                {q.tier && <span class="quiet small"> {q.tier}</span>}
               </td>
               {members.map((m) => (
                 <td class="m" data-h={m}>

@@ -5,12 +5,14 @@ const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
 const clock = (s: number) => `${Math.floor(s / 3600)}:${pad((s / 60) % 60)}:${pad(s % 60)}`;
 const seconds = (h: string, m: string, s: string) => Number(h) * 3600 + Number(m) * 60 + Number(s);
 
-/** 文件名末尾的钟点，12 小时制的 PM 也认 */
+/** 文件名里日期后面的钟点。12 小时制的“1.01.17 PM”“下午1.01.17”也认 */
 function began(name: string) {
-  const t = name.replace(/\.[^.]+$/, '').match(/(\d{1,2})[.:_-](\d{2})[.:_-](\d{2})\s*([AP]M)?\D*$/i);
+  const t = name
+    .replace(/\d{4}[-._]\d{2}[-._]\d{2}/, '')
+    .match(/(上午|下午)?\s*(\d{1,2})[.:_-](\d{2})[.:_-](\d{2})\s*([AP]M)?/i);
   if (!t) return null;
-  const late = /p/i.test(t[4] ?? '') && Number(t[1]) < 12;
-  return seconds(t[1], t[2], t[3]) + (late ? 12 * 3600 : 0);
+  const late = /下午|p/i.test(`${t[1]}${t[5]}`) && Number(t[2]) < 12;
+  return seconds(t[2], t[3], t[4]) + (late ? 12 * 3600 : 0);
 }
 
 for (const box of document.querySelectorAll<HTMLElement>('.watch[data-start]')) {

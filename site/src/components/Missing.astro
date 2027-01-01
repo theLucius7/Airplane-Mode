@@ -1,19 +1,18 @@
 ---
-// 这一场欠缺的算法：不少正式队过了、赛中没过的题。难题没什么队过，先不急
+// 这一场欠缺的算法：赛中没过、5% 以上的队过了的题。再难的没什么队过，先不急
 import { getEntry } from 'astro:content';
 import { contestUrl, members, stuck, type Contest } from '../lib/book';
 import Status from './Status.astro';
 const { c } = Astro.props as { c: Contest };
-const ranked = c.list.some((q) => q.tier);
-const list = c.list
-  .filter((q) => !q.solved && (q.tier === '签到' || q.tier === '中档'))
-  .sort((a, b) => b.rate! - a.rate!);
+const [board] = c.boards;
+const known = c.list.some((q) => q.rate != null);
+const list = c.list.filter((q) => q.due).sort((a, b) => b.rate! - a.rate!);
 const hints = (await getEntry('hints', c.id))?.body ?? '';
 const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
 ---
 
-{!ranked && <p class="quiet">这一场没有正式队的终榜，分不出哪道该过、哪道是难题，先不下结论。</p>}
-{ranked && !list.length && <p>该过的都过了，剩下的是难题。</p>}
+{!known && <p class="quiet">各题多少队过了还没记，分不出哪道该过、哪道是难题。</p>}
+{known && !list.length && <p>该过的都过了，剩下的是难题。</p>}
 {list.length > 0 && (
   <ul class="lack">
     {list.map((q) => (
@@ -24,7 +23,7 @@ const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
         </p>
         {q.learn && <p>{q.learn}</p>}
         <p class="small">
-          {q.share} 的正式队过了，我们{stuck(q, c)}
+          {q.share} 的{board.final && '正式'}队过了，我们{stuck(q, c)}
           {hinted(q.p) && (
             <>
               ，<a href={`${contestUrl(c)}hints/`}>看分层提示</a>
@@ -42,4 +41,7 @@ const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
       </li>
     ))}
   </ul>
+)}
+{list.length > 0 && !board.final && (
+  <p class="quiet small after">这一场没有核对过的正式队终榜，通过率用的是“{board.name}”，只用来排这一场的先后。</p>
 )}

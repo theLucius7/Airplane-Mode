@@ -343,7 +343,7 @@
 <!-- ledger:begin types-gym105924 -->
 | 题 | 档 | 大类 | 类型 | 依据 | 安排 |
 |---|---|---|---|---|---|
-| [F · 年少的誓约Ⅱ](https://codeforces.com/gym/105924/problem/F) | 铜 | 枚举与模拟 | 枚举 720 个时刻 | 自推 | xiandehuangyu 第一轮 |
+| [F · 年少的誓约 II](https://codeforces.com/gym/105924/problem/F) | 铜 | 枚举与模拟 | 枚举 720 个时刻 | 自推 | xiandehuangyu 第一轮 |
 | [A · GD 终极节奏实验室](https://codeforces.com/gym/105924/problem/A) | 铜 | 数据结构 | 固定左端点时 gcd 只变 log 次，ST 表加二分；或单调栈 | 自推 | Lucius7 第一轮 |
 | [H · 王国——迁移](https://codeforces.com/gym/105924/problem/H) | 铜 | 贪心与结论 | 二分答案，用 Hall 定理式的条件判定 | 自推 | Lucius7 第一轮。kingofscout 已过 |
 | [L · 澡堂](https://codeforces.com/gym/105924/problem/L) | 银 | 枚举与模拟 | 模拟，set 维护每排的空段 | 自推 | xiandehuangyu 第一轮 |

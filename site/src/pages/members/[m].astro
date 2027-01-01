@@ -9,6 +9,7 @@ import Base from '../../layouts/Base.astro';
 import {
   asof,
   book,
+  caught,
   contests,
   contestUrl,
   done,
@@ -17,7 +18,6 @@ import {
   members,
   memberUrl,
   MINE,
-  missed,
   phrases,
   plan,
   topics,
@@ -53,6 +53,7 @@ const rest = [...notes].filter(([name]) => !placed.includes(name));
 
 // 补题队列：前几道是现在做的，其余收起来
 const { now, wait, spare, drills } = plan(m);
+const due = caught(m);
 const later = [
   ['做完一道，按这个顺序补上来', wait, (t) => t.place],
   ['不急的', spare, (t) => (t.late ? '放久了' : t.level)],
@@ -312,19 +313,22 @@ const sections: [string, string][] = [
         <h2>每场补到哪了</h2>
         <p class="key">
           <span>
-            <i class="tile ac">A</i>赛中自己写
+            <i class="tile ac">A</i>自己写
           </span>
           <span>
-            <i class="tile up">A</i>赛后补过
+            <i class="tile up">A</i>补过
           </span>
           <span>
-            <i class="tile bad">A</i>交过没过
+            <i class="tile bad">A</i>没过
           </span>
           <span>
-            <i class="tile mate">A</i>赛中队友写
+            <i class="tile mate">A</i>队友写
           </span>
           <span>
-            <i class="tile none">A</i>没碰
+            <i class="tile due">A</i>该补
+          </span>
+          <span>
+            <i class="tile none">A</i>难题
           </span>
         </p>
       </div>
@@ -336,11 +340,17 @@ const sections: [string, string][] = [
               <a href={contestUrl(c)}>{c.name}</a>
             </span>
             <div class="tiles">
-              {c.list.map((q) => (
-                <span class={`tile ${q.who[m]}`} title={`${q.p} ${q.name}：${MINE[q.who[m]]}`}>
-                  {q.p}
-                </span>
-              ))}
+              {c.list.map((q) => {
+                const wanted = q.due && q.who[m] === 'none';
+                return (
+                  <span
+                    class={`tile ${wanted ? 'due' : q.who[m]}`}
+                    title={`${q.p} ${q.name}：${wanted ? '该补还没补' : MINE[q.who[m]]}`}
+                  >
+                    {q.p}
+                  </span>
+                );
+              })}
             </div>
             <span class="score small">
               {c.detailed ? (
@@ -354,27 +364,10 @@ const sections: [string, string][] = [
           </li>
         ))}
       </ol>
-      <p class="quiet small after">约定是每场补到赛时过题数加 2，只数赛中全队都没过的题。</p>
-      <h3 class="subh">
-        全队赛中没过的中档题，{m} 补了 {missed.filter((q) => q.who[m] === 'up').length}/{missed.length}
-      </h3>
-      <ul class="gaps">
-        {missed.map((q) => (
-          <li>
-            <span class={`tile wide ${q.who[m]}`}>
-              <small>{q.c.day}</small>
-              {q.p}
-            </span>
-            <span>
-              <a href={q.link}>{q.name}</a>{' '}
-              <span class="quiet small">
-                {q.topic || '还没归类'}，{q.share} 的队过了
-              </span>
-            </span>
-            <Status q={q} m={m} />
-          </li>
-        ))}
-      </ul>
+      <p class="quiet small after">
+        约定是每场补到赛时过题数加 2，只数赛中全队都没过的题。其中 5% 以上的队过了的该补，{due.all} 道补了 {due.done}{' '}
+        道。
+      </p>
       <Note name="被拒和中档题" notes={notes} />
     </section>
 

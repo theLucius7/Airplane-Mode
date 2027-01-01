@@ -26,6 +26,8 @@ export interface Problem {
   /** 没过的题要会什么，一句话，不剧透 */
   learn: string;
   who: Record<string, State>;
+  /** 该补的：赛中没过，第一张榜上 5% 以上的队过了 */
+  due: boolean;
   owes: string[];
 }
 export interface Submission {
@@ -191,11 +193,15 @@ export const rateOf = (c: Contest) => (c.boards[0]?.final ? '正式队通过率'
 export type Found = Issue & { c: Contest };
 /** 全部场次的录屏问题 */
 export const issues: Found[] = contests.flatMap((c) => c.issues.map((i) => ({ ...i, c })));
-/** 有正式队终榜的场里，赛中没过的中档题。名次就丢在这里 */
-export const mid = contests.flatMap((c) => c.list.filter((q) => q.tier === '中档').map((q) => ({ ...q, c }))).reverse();
-export const missed = mid
-  .filter((q) => !q.solved)
+/** 全部该补的题，新的场在前，好过的在前 */
+export const missed = contests
+  .flatMap((c) => c.list.filter((q) => q.due).map((q) => ({ ...q, c })))
   .sort((a, b) => b.c.date.localeCompare(a.c.date) || b.rate! - a.rate!);
+/** 一个人该补的里面补过几道。不在 Codeforces 上的查不到，不数 */
+export const caught = (m: string) => {
+  const mine = missed.filter((q) => q.who[m] !== 'blind');
+  return { all: mine.length, done: mine.filter((q) => q.who[m] === 'up').length };
+};
 
 /** 一种问题在各场出现过几次。做得好的在前，最近还在出现的在前 */
 export const tally = (rows: Found[]) =>

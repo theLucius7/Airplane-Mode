@@ -175,7 +175,7 @@ nowcoder110811,25 广西,L,Lost in MST,https://ac.nowcoder.com/acm/contest/11081
 nowcoder110811,25 广西,F,Faster Elimination,https://ac.nowcoder.com/acm/contest/110811/F,字符串,E 的加强版，后缀结构加数据结构优化,粗标,,防 AK,,,,,,
 nowcoder110811,25 广西,C,Call for Papers,https://ac.nowcoder.com/acm/contest/110811/C,计数与概率,概率 DP 加数据结构,粗标,,防 AK,,,,,,
 nowcoder110811,25 广西,I,Identify the Feasibility,https://ac.nowcoder.com/acm/contest/110811/I,计数与概率,按位（带进位）计数,粗标,,防 AK,,,,,,
-gym105924,25 东北,F,年少的誓约Ⅱ,https://codeforces.com/gym/105924/problem/F,枚举与模拟,枚举 720 个时刻,自推,,铜,,限时写。并列时取哪个，先把边界列出来,,,,
+gym105924,25 东北,F,年少的誓约 II,https://codeforces.com/gym/105924/problem/F,枚举与模拟,枚举 720 个时刻,自推,,铜,,限时写。并列时取哪个，先把边界列出来,,,,
 gym105924,25 东北,A,GD 终极节奏实验室,https://codeforces.com/gym/105924/problem/A,数据结构,固定左端点时 gcd 只变 log 次，ST 表加二分；或单调栈,自推,,铜,,经典模型。交前四问,,,,
 gym105924,25 东北,H,王国——迁移,https://codeforces.com/gym/105924/problem/H,贪心与结论,二分答案，用 Hall 定理式的条件判定,自推,,铜,,二分答案。判定条件先写在纸上,,,,kingofscout 已过
 gym105924,25 东北,L,澡堂,https://codeforces.com/gym/105924/problem/L,枚举与模拟,模拟，set 维护每排的空段,自推,,银,,中等实现题，熟悉 set 的接口,,,,

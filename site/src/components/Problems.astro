@@ -1,10 +1,10 @@
 ---
-// 每道题：按正式队通过率从高到低，看得出能过的题到哪里断。没人碰的难题收起来
+// 每道题：按通过率从高到低，看得出能过的题到哪里断。没人碰的难题收起来
 import { hm, members, rateOf, stuck, team, type Contest, type Problem } from '../lib/book';
 import Status from './Status.astro';
 const { c } = Astro.props as { c: Contest };
 const all = [...c.list].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
-const far = (q: Problem) => q.tier === '难' && team(q) === 'none';
+const far = (q: Problem) => !q.due && q.rate != null && team(q) === 'none';
 const hard = all.filter(far);
 const groups = [all.filter((q) => !far(q)), hard];
 // 思路和主写是同一个人的不另写。还没问到是谁的，表下面说一句

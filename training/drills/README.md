@@ -126,7 +126,7 @@
 | # | 题 | 档 | 练什么 | 现在 |
 |---|---|---|---|---|
 | 1 | [24 长春 G · Platform Game](https://codeforces.com/gym/105170/problem/G) | 铜 | 限时写：想清楚后 20 分钟写完 | — |
-| 2 | [25 东北 F · 年少的誓约Ⅱ](https://codeforces.com/gym/105924/problem/F) | 铜 | 限时写。并列时取哪个，先把边界列出来 | — |
+| 2 | [25 东北 F · 年少的誓约 II](https://codeforces.com/gym/105924/problem/F) | 铜 | 限时写。并列时取哪个，先把边界列出来 | — |
 | 3 | [25 广西 B · Beats](https://ac.nowcoder.com/acm/contest/110811/B) | 铜 | 限时写。交前口算枚举的总次数 | 自己记 |
 | 4 | [24 西安 L · Rubbish Sorting](https://www.luogu.com.cn/problem/P10564) | 铜 | 限时写。交前算要存多少个状态 | 自己记 |
 | 5 | [24 山东 J · Colorful Spanning Tree](https://codeforces.com/gym/105385/problem/J) | 铜 | 图论：并查集和最小生成树 | — |

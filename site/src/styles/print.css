@@ -39,29 +39,13 @@
   }
 }
 @media print {
-  :root,
-  :root[data-theme],
-  :root:not([data-theme='light']) {
+  /* 手选了深色也按浅色印。页头是白底，上面的字跟着换成深色 */
+  :root {
     color-scheme: only light !important;
-    --bg: #fff !important;
-    --plane: #f5f7fa !important;
-    --ink: #16181d !important;
-    --ink2: #5c626b !important;
     --hair: #dde1e7 !important;
-    --axis: #c2c7cf !important;
-    --sky: #1757ac !important;
     --on: #16181d !important;
     --on2: #5c626b !important;
     --on3: #dde1e7 !important;
-    --link: #1757ac !important;
-    --mark: #257de0 !important;
-    --wash: #eef5fd !important;
-    --good: #0aac23 !important;
-    --good-ink: #006c10 !important;
-    --good-wash: #e8f7eb !important;
-    --crit: #dc3c3d !important;
-    --crit-ink: #b02a2b !important;
-    --crit-wash: #fdeeee !important;
   }
   body {
     font-size: 9.6pt;
@@ -284,7 +268,6 @@
   }
   .games li,
   .todo li,
-  .gaps li,
   .topics li,
   .lack li,
   .next li,
@@ -324,19 +307,16 @@
   .topics {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
-  .lack,
-  .gaps {
+  .lack {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
-  .topics,
-  .gaps {
+  .topics {
     gap: 0 18pt !important;
   }
   .topics li {
     padding-block: 6pt;
   }
-  .topics .tile.wide,
-  .gaps .tile.wide {
+  .topics .tile.wide {
     padding-inline: 4pt;
   }
   .two p,
@@ -346,7 +326,6 @@
   .todo p,
   .lack p,
   .veil,
-  .gaps li,
   .chip,
   pre {
     font-size: 9pt !important;
@@ -425,8 +404,8 @@
   details:has(> .probs) > .probs {
     display: none;
   }
-  .more td:nth-child(2),
-  .more td:last-child {
+  .probs :is(td:nth-child(2), td:last-child),
+  .later :is(td:nth-child(1), td:nth-child(3), td:last-child) {
     white-space: nowrap;
   }
   .games.mine li {
@@ -435,9 +414,6 @@
   }
   .games.mine li {
     padding-block: 3.5pt;
-  }
-  .gaps li {
-    padding-block: 3pt !important;
   }
   .games.mine .tiles {
     flex-wrap: nowrap;

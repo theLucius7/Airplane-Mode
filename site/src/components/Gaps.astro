@@ -1,47 +1,42 @@
 ---
-// 全队欠缺的：赛中没过的中档题，三个人各补了没有
-import { contests, contestUrl, members, mid, missed, topics } from '../lib/book';
-import Status from './Status.astro';
-const ranked = contests.filter((c) => c.boards[0]?.final).length;
-const by = topics
-  .map((k) => ({ k, all: mid.filter((q) => q.topic === k).length, no: missed.filter((q) => q.topic === k).length }))
-  .filter((x) => x.no)
-  .sort((a, b) => b.no - a.no || b.all - a.all);
+// 全队欠缺哪几块：该补的题按大类摊开，漏得多的在前。谁补了哪一道，看“补题”页
+import { contests, contestUrl, missed, TEAM, team, topics } from '../lib/book';
+const passed = contests.flatMap((c) => c.list.filter((q) => q.solved));
+const by = [...topics, '']
+  .map((k) => ({ k, no: missed.filter((q) => q.topic === k), yes: passed.filter((q) => q.topic === k).length }))
+  .sort((a, b) => b.no.length - a.no.length || a.yes - b.yes);
+const clear = by.filter((x) => x.k && !x.no.length).map((x) => x.k);
 ---
 
-<table class="gapt">
-  <thead>
-    <tr>
-      <th>没过的中档题</th>
-      <th>大类</th>
-      <th>正式队通过率</th>
-      {members.map((m) => (
-        <th class="m">{m}</th>
-      ))}
-    </tr>
-  </thead>
-  <tbody>
-    {missed.map((q) => (
-      <tr>
-        <td class="t1">
-          <a class="tile wide none" href={contestUrl(q.c)}>
-            <small>{q.c.day}</small>
-            {q.p}
-          </a>{' '}
-          <a href={q.link}>{q.name}</a>
-        </td>
-        <td class="t2">{q.topic || '—'}</td>
-        <td class="t3">{q.share}</td>
-        {members.map((m) => (
-          <td class="m" data-h={m}>
-            <Status q={q} m={m} />
-          </td>
-        ))}
-      </tr>
+<ul class="topics">
+  {by
+    .filter((x) => x.no.length)
+    .map((x) => (
+      <li>
+        <h3>
+          {x.k || '还没归类'}{' '}
+          <span class="quiet small">
+            没过 {x.no.length}，过了 {x.yes}
+          </span>
+        </h3>
+        <div class="tiles">
+          {x.no.map((q) => (
+            <a
+              class={`tile wide ${team(q)}`}
+              href={`${contestUrl(q.c)}#lack`}
+              title={`${q.name}：${q.share} 的队过了，${team(q) === 'none' ? '还没人补' : TEAM[team(q)]}`}
+            >
+              <small>{q.c.day}</small>
+              {q.p}
+            </a>
+          ))}
+        </div>
+      </li>
     ))}
-  </tbody>
-</table>
-<p class="quiet small after">
-  {ranked} 场有正式队终榜，中档题一共 {mid.length} 道，赛中过了 {mid.length - missed.length} 道。没过的按大类：
-  {by.map((x) => `${x.k} ${x.no}/${x.all}`).join('，')}。
-</p>
+  {clear.length > 0 && (
+    <li>
+      <h3 class="quiet">没有漏的</h3>
+      <p class="quiet">{clear.join('、')}</p>
+    </li>
+  )}
+</ul>

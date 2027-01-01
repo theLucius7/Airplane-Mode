@@ -408,6 +408,12 @@ section[id] {
   color: var(--ink2);
   border-color: var(--hair);
 }
+/* 该补还没补的，比不急的难题醒目 */
+.tile.due {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--ink2);
+}
 .key {
   display: flex;
   flex-wrap: wrap;
@@ -441,10 +447,6 @@ section[id] {
   white-space: nowrap;
   background: var(--plane);
   color: var(--ink2);
-}
-.chip.ok {
-  background: var(--good-wash);
-  color: var(--good-ink);
 }
 .chip.no {
   background: var(--crit-wash);
@@ -1400,8 +1402,7 @@ button.all {
   gap: 10px;
   align-items: center;
 }
-.topics,
-.gaps {
+.topics {
   list-style: none;
   padding: 0;
   display: grid;
@@ -1415,20 +1416,6 @@ button.all {
 .topics h3 {
   font-size: 16px;
   margin-bottom: 8px;
-}
-.gaps {
-  grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
-}
-.gaps li {
-  border-top: 1px solid var(--hair);
-  padding: 11px 0;
-  display: grid;
-  grid-template-columns: 78px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-}
-.gaps a {
-  font-weight: 700;
 }
 .say {
   margin-top: 14px;
@@ -1613,10 +1600,6 @@ button.all {
   font-weight: 700;
   color: var(--on2);
 }
-.quota td small {
-  font-size: 12.5px;
-  font-weight: 400;
-}
 .quota td.ok {
   color: var(--on);
 }
@@ -1686,6 +1669,7 @@ button.all {
 }
 /* ---------- 正文 ---------- */
 .prose {
+  overflow-wrap: break-word;
   max-width: 760px;
 }
 .prose.wide {
@@ -1748,6 +1732,10 @@ button.all {
 }
 .katex {
   font-size: 1.06em;
+}
+/* 公式里的汉字跟正文用一种字体。不写的话落到系统的宋体上，发布那台机器没有 */
+.katex .cjk_fallback {
+  font-family: var(--font);
 }
 .prose img {
   max-width: 100%;
@@ -1964,8 +1952,7 @@ button.all {
   .games.mine .score {
     white-space: nowrap;
   }
-  .topics,
-  .gaps {
+  .topics {
     grid-template-columns: minmax(0, 1fr);
   }
   .todo li {
@@ -2144,7 +2131,7 @@ button.all {
     padding-inline: 3px;
   }
   .quota {
-    font-size: 13.5px;
+    font-size: 13px;
   }
   .quota td {
     font-size: 17px;
