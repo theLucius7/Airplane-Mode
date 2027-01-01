@@ -1,7 +1,7 @@
 ---
 // 这一场欠缺的算法：不少正式队过了、赛中没过的题。难题没什么队过，先不急
 import { getEntry } from 'astro:content';
-import { contestUrl, members, type Contest } from '../lib/book';
+import { contestUrl, members, stuck, type Contest } from '../lib/book';
 import Status from './Status.astro';
 const { c } = Astro.props as { c: Contest };
 const ranked = c.list.some((q) => q.tier);
@@ -22,8 +22,9 @@ const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
         <p>
           <span class="tile none">{q.p}</span> <a href={q.link}>{q.name}</a>
         </p>
+        {q.learn && <p>{q.learn}</p>}
         <p class="small">
-          {q.share} 的正式队过了，我们{q.wrong ? `交了 ${q.wrong} 发没过` : '没交'}
+          {q.share} 的正式队过了，我们{stuck(q, c)}
           {hinted(q.p) && (
             <>
               ，<a href={`${contestUrl(c)}hints/`}>看分层提示</a>

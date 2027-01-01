@@ -13,27 +13,27 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
-|---|---|---|---|---|---|---|
-| [I · 循环苹果串](https://codeforces.com/gym/105143/problem/I) | 99% 签到 | 字符串 | 0:20 Lucius7，被拒 1 | 自己写 | 队友过 | 队友过 |
-| [K · 派对游戏](https://codeforces.com/gym/105143/problem/K) | 98% 签到 | 贪心与结论 | 0:26 xiandehuangyu | 队友过 | 自己写 | 队友过 |
-| [B · 无数的我](https://codeforces.com/gym/105143/problem/B) | 81% 签到 | 贪心与结论 | 1:37 xiandehuangyu，被拒 3 | 队友过 | 自己写 | 没过 |
-| [F · 订制服装（Custom-Made Clothes）](https://codeforces.com/gym/105143/problem/F) | 46% 中档 | 构造与交互 | 3:20 Lucius7，被拒 4 | 自己写 | 队友过 | 12-19 补过 |
-| [E · 回旋镖（Boomerang）](https://codeforces.com/gym/105143/problem/E) | 18% 中档 | 树 | 没交 | 没补 | 12-24 补过 | 没补 |
-| [D · 国际大胃王锦标赛（ICPC）](https://codeforces.com/gym/105143/problem/D) | 16% 中档 | 枚举与模拟 | 没交 | 没补 | 没补 | 没补 |
-| [M · 合并（Merge）](https://codeforces.com/gym/105143/problem/M) | 10% 中档 | 贪心与结论 | 3:54 kingofscout，被拒 2 | 队友过 | 队友过 | 自己写 |
-| [C · 书包与最长上升子序列（TreeBag and LIS）](https://codeforces.com/gym/105143/problem/C) | 4.5% 难 | 构造与交互 | 没交 | — | — | 没补 |
-| [G · 包装（Pack）](https://codeforces.com/gym/105143/problem/G) | 3.6% 难 | 数论与数学 | 没交 | — | — | 没补 |
-| [J · 幻想乡高速公路（Gensokyo Autobahn）](https://codeforces.com/gym/105143/problem/J) | <1% 难 | 计数与概率 | 没交 | — | — | — |
-| [A · 摇啊摇（Shaking Trees）](https://codeforces.com/gym/105143/problem/A) | 0% 难 | 计数与概率 | 没交 | — | — | — |
-| [H · 结晶之翼（Wings of Crystals）](https://codeforces.com/gym/105143/problem/H) | 0% 难 | 动态规划 | 没交 | — | — | — |
-| [L · 魔法妖精（Magic Fairies）](https://codeforces.com/gym/105143/problem/L) | 0% 难 | 数据结构 | 没交 | — | — | — |
+| 题 | 正式队通过率 | 大类 | 赛中 | 思路 | Lucius7 | xiandehuangyu | kingofscout |
+|---|---|---|---|---|---|---|---|
+| [I · 循环苹果串](https://codeforces.com/gym/105143/problem/I) | 99% 签到 | 字符串 | 0:20 Lucius7，被拒 1 | Lucius7（确认） | 自己写 | 队友过 | 队友过 |
+| [K · 派对游戏](https://codeforces.com/gym/105143/problem/K) | 98% 签到 | 贪心与结论 | 0:26 xiandehuangyu | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [B · 无数的我](https://codeforces.com/gym/105143/problem/B) | 81% 签到 | 贪心与结论 | 1:37 xiandehuangyu，被拒 3 | xiandehuangyu（推断） | 队友过 | 自己写 | 没过 |
+| [F · 订制服装（Custom-Made Clothes）](https://codeforces.com/gym/105143/problem/F) | 46% 中档 | 构造与交互 | 3:20 Lucius7，被拒 4 | Lucius7（确认） | 自己写 | 队友过 | 12-19 补过 |
+| [E · 回旋镖（Boomerang）](https://codeforces.com/gym/105143/problem/E) | 18% 中档 | 树 | 读了没写 | xiandehuangyu（推断） | 01-01 补过 | 12-24 补过 | 没补 |
+| [D · 国际大胃王锦标赛（ICPC）](https://codeforces.com/gym/105143/problem/D) | 16% 中档 | 枚举与模拟 | 写了没交 | — | 没补 | 没补 | 没补 |
+| [M · 合并（Merge）](https://codeforces.com/gym/105143/problem/M) | 10% 中档 | 贪心与结论 | 3:54 kingofscout，被拒 2 | xiandehuangyu（推断） | 队友过 | 队友过 | 自己写 |
+| [C · 书包与最长上升子序列（TreeBag and LIS）](https://codeforces.com/gym/105143/problem/C) | 4.5% 难 | 构造与交互 | 没读 | — | — | — | 没补 |
+| [G · 包装（Pack）](https://codeforces.com/gym/105143/problem/G) | 3.6% 难 | 数论与数学 | 没读 | — | — | — | 没补 |
+| [J · 幻想乡高速公路（Gensokyo Autobahn）](https://codeforces.com/gym/105143/problem/J) | <1% 难 | 计数与概率 | 没读 | — | — | — | — |
+| [A · 摇啊摇（Shaking Trees）](https://codeforces.com/gym/105143/problem/A) | 0% 难 | 计数与概率 | 没读 | — | — | — | — |
+| [H · 结晶之翼（Wings of Crystals）](https://codeforces.com/gym/105143/problem/H) | 0% 难 | 动态规划 | 没读 | — | — | — | — |
+| [L · 魔法妖精（Magic Fairies）](https://codeforces.com/gym/105143/problem/L) | 0% 难 | 数据结构 | 没读 | — | — | — | — |
 
 ## 每个人
 
 | 账号 | 主写通过 | 被拒 | 赛后补过 |
 |---|---|---|---|
-| Lucius7 | I 0:20、F 3:20 | 5：I 1、F 4 | — |
+| Lucius7 | I 0:20、F 3:20 | 5：I 1、F 4 | E |
 | xiandehuangyu | K 0:26（一发过）、B 1:37 | 0 | E |
 | kingofscout | M 3:54 | 4：B 2、M 2 | F |
 

@@ -12,21 +12,21 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
-|---|---|---|---|---|---|---|
-| [D · DevOps Best Practices 2](https://codeforces.com/contest/2296/problem/D) | 80% | 枚举与模拟 | 0:12 Lucius7 | 自己写 | 队友过 | 队友过 |
-| [E · Enchanted Typewriter](https://codeforces.com/contest/2296/problem/E) | 62% | 构造与交互 | 0:35 xiandehuangyu，被拒 1 | 队友过 | 自己写 | 队友过 |
-| [F · Final Answer](https://codeforces.com/contest/2296/problem/F) | 50% | 贪心与结论 | 3:36 Lucius7，被拒 3 | 自己写 | 队友过 | 12-16 补过 |
-| [A · Arcade Lights](https://codeforces.com/contest/2296/problem/A) | 37% | 贪心与结论 | 交了 6 发没过 | 没过 | 12-16 补过 | 12-16 补过 |
-| [G · Garland Giveaway](https://codeforces.com/contest/2296/problem/G) | 27% | 树 | 没交 | — | — | 12-16 补过 |
-| [H · Hannibal's Hammocks](https://codeforces.com/contest/2296/problem/H) | 9.8% | 几何 | 没交 | — | — | — |
-| [I · Ice Skating](https://codeforces.com/contest/2296/problem/I) | 6.5% | 枚举与模拟 | 没交 | — | — | — |
-| [B · Broken Log](https://codeforces.com/contest/2296/problem/B) | 6.2% | 图论与搜索 | 没交 | — | — | — |
-| [M · Matching Skies](https://codeforces.com/contest/2296/problem/M) | 1.6% | 数论与数学 | 没交 | — | — | — |
-| [C · Cactus Oracle](https://codeforces.com/contest/2296/problem/C) | <1% | 构造与交互 | 没交 | — | — | — |
-| [J · Janus's Lock](https://codeforces.com/contest/2296/problem/J) | 0% | — | 没交 | — | — | — |
-| [K · Kirino's Patrol](https://codeforces.com/contest/2296/problem/K) | 0% | 动态规划 | 没交 | — | — | — |
-| [L · Library of Infinity](https://codeforces.com/contest/2296/problem/L) | 0% | 贪心与结论 | 没交 | — | — | — |
+| 题 | 榜上通过率 | 大类 | 赛中 | 思路 | Lucius7 | xiandehuangyu | kingofscout |
+|---|---|---|---|---|---|---|---|
+| [D · DevOps Best Practices 2](https://codeforces.com/contest/2296/problem/D) | 80% | 枚举与模拟 | 0:12 Lucius7 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [E · Enchanted Typewriter](https://codeforces.com/contest/2296/problem/E) | 62% | 构造与交互 | 0:35 xiandehuangyu，被拒 1 | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [F · Final Answer](https://codeforces.com/contest/2296/problem/F) | 50% | 贪心与结论 | 3:36 Lucius7，被拒 3 | Lucius7（推断） | 自己写 | 队友过 | 12-16 补过 |
+| [A · Arcade Lights](https://codeforces.com/contest/2296/problem/A) | 37% | 贪心与结论 | 交了 6 发没过 | — | 没过 | 12-16 补过 | 12-16 补过 |
+| [G · Garland Giveaway](https://codeforces.com/contest/2296/problem/G) | 27% | 树 | 没读 | — | 没补 | 没补 | 12-16 补过 |
+| [H · Hannibal's Hammocks](https://codeforces.com/contest/2296/problem/H) | 9.8% | 几何 | 没交 | — | 没补 | 没补 | 没补 |
+| [I · Ice Skating](https://codeforces.com/contest/2296/problem/I) | 6.5% | 枚举与模拟 | 没交 | — | 没补 | 没补 | 没补 |
+| [B · Broken Log](https://codeforces.com/contest/2296/problem/B) | 6.2% | 图论与搜索 | 没交 | — | 没补 | 没补 | 没补 |
+| [M · Matching Skies](https://codeforces.com/contest/2296/problem/M) | 1.6% | 数论与数学 | 没交 | — | — | — | — |
+| [C · Cactus Oracle](https://codeforces.com/contest/2296/problem/C) | <1% | 构造与交互 | 没交 | — | — | — | — |
+| [J · Janus's Lock](https://codeforces.com/contest/2296/problem/J) | 0% | — | 没交 | — | — | — | — |
+| [K · Kirino's Patrol](https://codeforces.com/contest/2296/problem/K) | 0% | 动态规划 | 没交 | — | — | — | — |
+| [L · Library of Infinity](https://codeforces.com/contest/2296/problem/L) | 0% | 贪心与结论 | 没交 | — | — | — | — |
 
 ## 每个人
 

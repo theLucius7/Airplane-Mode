@@ -4,13 +4,13 @@
 
 | 脚本 | 做什么 |
 |---|---|
-| [ledger.py](ledger.py) | 台账：对账，生成各页，把新的一场并进来，给网页导出数据。每张表的说明见 [data/README.md](../data/README.md) |
+| [ledger.py](ledger.py) | 台账：对账，排每个人的补题队列，生成各页，把新的一场并进来，给网页导出数据。每张表的说明见 [data/README.md](../data/README.md) |
 | [sync.py](sync.py) | 取三个人在 Codeforces 上的补题进度和[专项题单](../training/drills/README.md)的进度，记进台账，再生成各页 |
 | [cf_pull.py](cf_pull.py) | 从 Codeforces 拉一场 VP 的提交记录和三个人的赛后练习 |
 | [srk_rank.py](srk_rank.py) | 把成绩放回原赛榜单：折合名次、奖牌线、各题通过数、榜上的下一题 |
 | [stress.py](stress.py) | 对拍 |
 | [check_repo.py](check_repo.py) | 提交前检查：密钥、Drive 链接、原始材料有没有混进仓库 |
-| [lists.py](lists.py) | 排出补题清单、每个人欠着的题、题单和题型表。`ledger.py render` 用它，平时不单独运行 |
+| [lists.py](lists.py) | 补题清单、每个人欠着的题、题单和题型表怎么写出来。`ledger.py render` 用它，平时不单独运行 |
 | `web.py`、`texdoc.py` | 2027-01-01 换网站以前的生成脚本，和 `web/`、`tex/` 一起留作退路。新网站用顺一两场以后一起删，不用改它们 |
 
 处理材料时下载的大件（语音模型、榜单快照）留一份在本机，别和中间文件一起清掉，省得每场重下。
@@ -40,7 +40,7 @@ python3 tools/sync.py              # 取数，更新台账和各页
 python3 tools/sync.py --dry-run    # 只看有什么变化
 ```
 
-三个账号各查一次公开接口，不用密钥。打过的场看赛后练习，记进 `data/upsolves.csv`；专项题单和别的待办记进 `data/tasks.csv`，只算 2026-12-25 排题单以后、一个人交的。平台记的开赛时刻和台账不一样也会说。怎么处理不是独立写的、查不到的，见 [data/README.md](../data/README.md#upsolvescsv)。
+三个账号各查一次公开接口，不用密钥。打过的场看赛后练习，记进 `data/upsolves.csv`；专项题单和别的待办记进 `data/tasks.csv`，只算 2026-12-25 排题单以后、一个人交的。平台记的开赛时刻和台账不一样也会说。不是独立写的、查不到的怎么办，见 [data/README.md](../data/README.md#upsolvescsv)。
 
 ## 折合名次
 

@@ -17,12 +17,12 @@
 3. 码风，见下表。
 4. 还是拿不准，就问 Lucius7。复盘开头写清哪些归属是确认过的，哪些是推断。
 
-## 现在的码风（2026-12-27 更新）
+## 现在的码风（2026-12-30 更新）
 
 | 账号 | 写法 |
 |---|---|
 | Lucius7 | 不写 `using namespace std`，全程 `std::`；`for (int i = 0; i < n; i++)`，关键字后面和运算符两边都有空格；下标从 0 开始；换行用 `"\n"` |
-| xiandehuangyu | `using namespace std`。声明不留空格：`vector<int>b(n),a(n);`；单行 `if(...)` 后面直接接语句：`if(k < 0)continue;`；随手加 `LL` 后缀：`(ll + rr) / 2LL`、`ll = mmid + 1LL`；二分写闭区间：`while(l <= r)`、`(l + r) / 2`；变量名里有拼音和 temp：`pan`、`wei`、`ami`、`ansheng`、`ltemp`、`templ`、`now`、`ll`、`rr` |
+| xiandehuangyu | `using namespace std`。声明不留空格：`vector<int>b(n),a(n);`；单行 `if(...)` 后面直接接语句：`if(k < 0)continue;`；随手加 `LL` 后缀：`(ll + rr) / 2LL`、`ll = mmid + 1LL`；二分写闭区间：`while(l <= r)`、`(l + r) / 2`；有时在 `{` 前面留一个空格：`for(int i = 0;i < n;i++) {`、`}else {`，kingofscout 确认过的代码里没有这样写的；变量名里有拼音和 temp：`pan`、`wei`、`ami`、`ansheng`、`ltemp`、`templ`、`now`、`ll`、`rr` |
 | kingofscout | `using namespace std`。声明留空格：`vector<int> a(n + 1),ok(n + 1,1);`；单行 `if(...)` 后面空一格：`if(i > m) break;`；`const int N` 加全局表加 `init()`；二分写开区间：`while(l + 1 < r)`、`int mid = l + r >> 1;`；lambda 写成 `[&](int t) -> int{`，递归写成 `auto dfs = [&](auto &self,int u)`；留着注释掉的调试语句：`// cerr << x << endl;` |
 
 ### 码风会骗人的三种情况
@@ -59,9 +59,9 @@ xiandehuangyu 在 12-17 以前完全不加空格（`cin>>n`、`for(int i=1;i<=n;
 | 2026-12-27 | 12-27 的 F 是 xiandehuangyu 写的 |
 | 2026-12-27 之后 | 12-27 的 I、A、B 的全部赛中提交是 kingofscout 写的。B 指赛中 5 发提交，不能把讲二分思路的人当作这 5 发的作者 |
 
-还没确认的：12-27 的 C、L 按码风和录音推断是 Lucius7 写的；12-15、12-17 全部和 12-19 的其余提交按码风推断；所有没交的草稿。
+还没确认的：12-30 全部按码风推断，I、H 是 xiandehuangyu 写的，J、K 是 kingofscout，A、F 是 Lucius7，其中 I 只有三行，把握最小，这一场没有逐发的源码，被拒的几发跟着留下来的版本算；12-27 的 C、L 按码风和录音推断是 Lucius7 写的；12-15、12-17 全部和 12-19 的其余提交按码风推断；所有没交的草稿。
 
-另有 1 发不记在个人名下：12-19 把空模板交到了 B，只计入团队。所以六场个人被拒合计 61 发，团队 62 发。
+另有 1 发不记在个人名下：12-19 把空模板交到了 B，只计入团队。所以三个人的被拒加起来比团队少 1 发。
 
 ## 读以前的报告
 

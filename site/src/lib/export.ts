@@ -1,6 +1,6 @@
 // 导出：一段直接发到群里的话，一份贴给 AI 或存档的 Markdown。和页面用的是同一份数据，不另外写。
 import type { CollectionEntry } from 'astro:content';
-import { asof, contestUrl, done, hm, members, memberUrl, rule, todo, word, type Contest } from './book';
+import { asof, contestUrl, hm, members, memberUrl, plan, rateOf, rule, stuck, todo, word, type Contest } from './book';
 import { SITE } from './paths.mjs';
 
 type Review = CollectionEntry<'reviews'>['data'];
@@ -67,8 +67,15 @@ export function contestMarkdown(c: Contest, r?: Review, body = '') {
   parts.push(
     '## 每道题，和谁补了',
     grid(
-      ['题', '题名', '正式队通过率', '大类', '赛中', ...members],
-      problems.map((q) => [q.p, q.name, q.share, q.topic, q.solved ? '过' : '没过', ...members.map((m) => word(q, m))]),
+      ['题', '题名', rateOf(c), '大类', '赛中', ...members],
+      problems.map((q) => [
+        q.p,
+        q.name,
+        q.share,
+        q.topic,
+        q.solved ? '过' : stuck(q, c),
+        ...members.map((m) => word(q, m)),
+      ]),
     ),
   );
   if (r) {
@@ -87,30 +94,30 @@ export function contestMarkdown(c: Contest, r?: Review, body = '') {
   return [...parts, `来源：${origin + contestUrl(c)}`].join('\n\n') + '\n';
 }
 
-export const memberText = (m: string) => {
-  const must = todo.filter((t) => t.who === m && t.level === '必做');
-  return [
-    `${m} 现在做这几道（截至 ${asof}，过了 ${done(must)}/${must.length}）`,
-    ...must.map(
-      (t, i) => `${i + 1}. ${t.short} ${t.p} ${t.name}，限时 ${t.limit} 分钟，${t.now}\n   ${t.what}\n   ${t.link}`,
+export const memberText = (m: string) =>
+  [
+    `${m} 现在做这几道（截至 ${asof}）`,
+    ...plan(m).now.map((t, i) =>
+      [`${i + 1}. ${t.short} ${t.p} ${t.name}，${t.limit ? `限时 ${t.limit} 分钟，` : ''}${t.now}`, t.what, t.link]
+        .filter(Boolean)
+        .join('\n   '),
     ),
     '',
     origin + memberUrl(m),
   ].join('\n');
-};
 
 export const memberMarkdown = (m: string) =>
   [
     `# ${m} 的待办（截至 ${asof}）`,
     grid(
-      ['题', '题名', '大类', '级别', '练什么', '限时', '现在', '链接'],
+      ['题', '题名', '大类', '排在哪', '练什么', '限时', '现在', '链接'],
       todo
         .filter((t) => t.who === m)
         .map((t) => [
           `${t.short} ${t.p}`,
           t.name,
           t.topic,
-          t.round || t.level,
+          t.place ? `第 ${t.place} 道` : t.round || t.level,
           t.what,
           t.limit && `${t.limit} 分钟`,
           t.now,

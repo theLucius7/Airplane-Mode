@@ -12,28 +12,28 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
-|---|---|---|---|---|---|---|
-| [C · Binary String](https://codeforces.com/gym/106550/problem/C) | 99% 签到 | — | 0:09 Lucius7 | 自己写 | 队友过 | 队友过 |
-| [I · The Test of the Clever Pig](https://codeforces.com/gym/106550/problem/I) | 85% 签到 | 字符串 | 0:25 kingofscout，被拒 1 | 队友过 | 队友过 | 自己写 |
-| [F · Counting](https://codeforces.com/gym/106550/problem/F) | 72% 签到 | — | 1:07 xiandehuangyu，被拒 1 | 队友过 | 自己写 | 队友过 |
-| [A · Dancing Zombie](https://codeforces.com/gym/106550/problem/A) | 62% 签到 | 贪心与结论 | 1:24 kingofscout，被拒 3 | 队友过 | 队友过 | 自己写 |
-| [B · 梦中星河](https://codeforces.com/gym/106550/problem/B) | 34% 中档 | 数论与数学 | 交了 5 发没过 | 没补 | 12-27 补过 | 12-27 补过 |
-| [L · Two-Player Game](https://codeforces.com/gym/106550/problem/L) | 30% 中档 | 贪心与结论 | 4:50 Lucius7，被拒 1 | 自己写 | 12-27 补过 | 12-29 补过 |
-| [K · 股票交易](https://codeforces.com/gym/106550/problem/K) | 22% 中档 | 数据结构 | 没交 | 没补 | 12-28 补过 | 没补 |
-| [J · 宝石商人](https://codeforces.com/gym/106550/problem/J) | 2.8% 难 | 动态规划 | 没交 | — | — | — |
-| [H · 金银岛](https://codeforces.com/gym/106550/problem/H) | 2.2% 难 | 贪心与结论 | 没交 | — | — | — |
-| [D · 括号凸包](https://codeforces.com/gym/106550/problem/D) | 1.7% 难 | 几何 | 没交 | — | — | — |
-| [E · 高维几何](https://codeforces.com/gym/106550/problem/E) | 1.1% 难 | 构造与交互 | 没交 | — | — | — |
-| [G · Passing Ball Problem](https://codeforces.com/gym/106550/problem/G) | 0% 难 | — | 没交 | — | — | — |
+| 题 | 正式队通过率 | 大类 | 赛中 | 思路 | Lucius7 | xiandehuangyu | kingofscout |
+|---|---|---|---|---|---|---|---|
+| [C · Binary String](https://codeforces.com/gym/106550/problem/C) | 99% 签到 | 构造与交互 | 0:09 Lucius7 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [I · The Test of the Clever Pig](https://codeforces.com/gym/106550/problem/I) | 85% 签到 | 枚举与模拟 | 0:25 kingofscout，被拒 1 | kingofscout（推断） | 队友过 | 队友过 | 自己写 |
+| [F · Counting](https://codeforces.com/gym/106550/problem/F) | 72% 签到 | 贪心与结论 | 1:07 xiandehuangyu，被拒 1 | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [A · Dancing Zombie](https://codeforces.com/gym/106550/problem/A) | 62% 签到 | 贪心与结论 | 1:24 kingofscout，被拒 3 | kingofscout（推断） | 队友过 | 队友过 | 自己写 |
+| [B · 梦中星河](https://codeforces.com/gym/106550/problem/B) | 34% 中档 | 数论与数学 | 交了 5 发没过 | — | 没补 | 12-27 补过 | 12-27 补过 |
+| [L · Two-Player Game](https://codeforces.com/gym/106550/problem/L) | 30% 中档 | 贪心与结论 | 4:50 Lucius7，被拒 1 | Lucius7（推断） | 自己写 | 12-27 补过 | 12-29 补过 |
+| [K · 股票交易](https://codeforces.com/gym/106550/problem/K) | 22% 中档 | 数据结构 | 没读 | — | 没补 | 12-28 补过 | 12-29 补过 |
+| [J · 宝石商人](https://codeforces.com/gym/106550/problem/J) | 2.8% 难 | 动态规划 | 没交 | — | — | 没补 | — |
+| [H · 金银岛](https://codeforces.com/gym/106550/problem/H) | 2.2% 难 | 贪心与结论 | 没交 | — | — | — | 没补 |
+| [D · 括号凸包](https://codeforces.com/gym/106550/problem/D) | 1.7% 难 | 几何 | 没交 | — | — | — | — |
+| [E · 高维几何](https://codeforces.com/gym/106550/problem/E) | 1.1% 难 | 构造与交互 | 没交 | — | — | — | — |
+| [G · Passing Ball Problem](https://codeforces.com/gym/106550/problem/G) | 0% 难 | 计数与概率 | 没交 | — | — | — | — |
 
 ## 每个人
 
 | 账号 | 主写通过 | 被拒 | 赛后补过 |
 |---|---|---|---|
 | Lucius7 | C 0:09（一发过）、L 4:50 | 1：L 1 | — |
-| xiandehuangyu | F 1:07 | 1：F 1 | B、L、K |
-| kingofscout | I 0:25、A 1:24 | 9：I 1、A 3、B 5 | B、L |
+| xiandehuangyu | F 1:07 | 1：F 1 | B、K、L |
+| kingofscout | I 0:25、A 1:24 | 9：I 1、A 3、B 5 | B、K、L |
 
 ## 录屏里发现的
 

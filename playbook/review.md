@@ -12,7 +12,7 @@
 - [team/rules.md](../team/rules.md)：七条守则。
 - [training/README.md](../training/README.md)：每个人的老问题和训练方向。
 - 上一场的复盘：`vp/<上一场>/review.md` 开头的 `next`，更早的看 `long.md` 里讲下一场的那一节。
-- [data/tasks.csv](../data/tasks.csv)：上次给每个人排的题。先跑一遍 `python3 tools/sync.py`，看哪些做了。
+- [补题清单](../training/README.md#补题清单)：每个人上次在做的 3 道。先跑一遍 `python3 tools/sync.py`，看哪些做了。
 
 复盘要回答的第一个问题是：上次定的事，这次做到没有。
 
@@ -42,7 +42,7 @@
 
 ## 7. 写和上网页
 
-按 [next-problems.md](next-problems.md) 给每个人排到下一场之前的题，记进 `data/tasks.csv`。再按 [report.md](report.md) 写 `review.md` 和 `hints.md`，在本机生成网页和 PDF，看过再交。
+按 [next-problems.md](next-problems.md) 看一遍每个人接下来做的 3 道，要插队的、怎么练记进 `data/tasks.csv`。再按 [report.md](report.md) 写 `review.md` 和 `hints.md`，在本机生成网页和 PDF，看过再交。
 
 ## 8. 写回和交代
 

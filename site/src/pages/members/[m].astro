@@ -19,8 +19,9 @@ import {
   MINE,
   missed,
   phrases,
-  todo,
+  plan,
   topics,
+  type Todo,
 } from '../../lib/book';
 import { memberMarkdown, memberText } from '../../lib/export';
 import { line, markdown } from '../../lib/md';
@@ -30,9 +31,12 @@ const path = `training/${m.toLowerCase()}.md`;
 const entry = (await getEntry('people', m.toLowerCase()))!;
 const who = entry.data,
   total = book.totals[m];
+const upto = contests.findLastIndex((c) => c.day === who.upto);
+if (upto < 0) throw new Error(`${path} 的 upto 写的是 ${who.upto}，没有这一场`);
+const since = contests.length - 1 - upto;
 
 // 正文按二级标题拆开，排到各节里。生成的待办去掉，上面已经有了
-const body = entry.body!.replace(/<!-- ledger:begin todo -->[^]*<!-- ledger:end todo -->/, '');
+const body = entry.body!.replace(/<!-- ledger:begin queue -->[^]*<!-- ledger:end queue -->/, '');
 const notes = new Map(
   await Promise.all(
     body
@@ -47,15 +51,17 @@ const notes = new Map(
 const placed = ['到下一场之前', '做得好的', '平时练的', '被拒和中档题', '反复出现的问题', '欠着的题'];
 const rest = [...notes].filter(([name]) => !placed.includes(name));
 
-const mine = todo.filter((t) => t.who === m);
-const must = mine.filter((t) => t.level === '必做'),
-  later = mine.filter((t) => t.level !== '必做');
-const groups = (['加练', '补题', '讲题', '专项'] as const)
-  .map((g) => [g, later.filter((t) => t.level === g).length] as const)
-  .filter(([, n]) => n);
+// 补题队列：前几道是现在做的，其余收起来
+const { now, wait, spare, drills } = plan(m);
+const later = [
+  ['做完一道，按这个顺序补上来', wait, (t) => t.place],
+  ['不急的', spare, (t) => (t.late ? '放久了' : t.level)],
+  [`专项题单，过了 ${done(drills)} 道，一次做一道`, drills, (t) => t.round],
+] satisfies [string, Todo[], (t: Todo) => string | number][];
 
 // 擅长什么：把碰过的每道题摊开放，样本有多少一眼看得见，不打分
 const all = contests.flatMap((c) => c.list.map((q) => ({ ...q, c, s: q.who[m] })));
+const ideas = all.filter((q) => q.ideas.includes(m));
 const order = ['ac', 'up', 'bad'];
 const touched = topics
   .map((k) => {
@@ -66,9 +72,9 @@ const touched = topics
   .sort((a, b) => b.own - a.own || b.up - a.up);
 
 // 专攻什么：专项题单前三轮的题，按大类数
-const drills = mine.filter((t) => t.round && !t.round.startsWith('备选'));
+const main = drills.filter((t) => !t.round.startsWith('备选'));
 const aim = topics
-  .map((k) => [k, drills.filter((t) => t.topic === k).length] as const)
+  .map((k) => [k, main.filter((t) => t.topic === k).length] as const)
   .filter(([, n]) => n)
   .sort((a, b) => b[1] - a[1]);
 const sections: [string, string][] = [
@@ -105,6 +111,11 @@ const sections: [string, string][] = [
             <dt>还欠着</dt>
             <dd set:html={await line(who.fix, path)} />
           </dl>
+          {since > 0 && (
+            <p class="small upto">
+              这几句写到 {who.upto} 那场，后面 {since} 场还没算进来。数字是最新的。
+            </p>
+          )}
         </div>
         <dl class="figs">
           <div>
@@ -136,11 +147,11 @@ const sections: [string, string][] = [
             </dd>
           </div>
           <div>
-            <dt>待办</dt>
+            <dt>还排着</dt>
             <dd>
-              {done(mine)} / {mine.length}
+              {now.length + wait.length} 题
               <small>
-                必做 {done(must)} / {must.length}
+                专项题单过了 {done(drills)} / {drills.length}
               </small>
             </dd>
           </div>
@@ -153,58 +164,67 @@ const sections: [string, string][] = [
     <section class="first" id="now">
       <div class="head">
         <h2>现在做这几道</h2>
-        <p>补题记录取到 {asof}。洛谷、牛客、QOJ 上的查不到，做完自己记。</p>
+        <p>
+          同时最多 {book.queue.now} 道，做完一道补一道。补题记录取到 {asof}。
+        </p>
       </div>
       <ol class="todo">
-        {must.map((t) => (
+        {now.map((t) => (
           <li>
             <span class={`tile ${mark(t)}`}>{t.p}</span>
             <div>
               <h3>
-                {t.link ? <a href={t.link}>{t.name}</a> : t.name} <span class="quiet small">{t.short}</span>
+                {t.link ? <a href={t.link}>{t.name}</a> : t.name}{' '}
+                <span class="quiet small">
+                  {t.short}，{t.round ? '专项题' : `${t.share} 的队过了`}
+                </span>
               </h3>
               <p>{t.what}</p>
             </div>
             <p class="how small">
-              <span class:list={['chip', { ok: t.status === '过了', no: t.status === '交过没过' }]}>
-                {t.now}
-              </span>
+              <span class:list={['chip', { no: t.status === '交过没过' }]}>{t.now}</span>
               {t.limit && <span class="quiet">限时 {t.limit} 分</span>}
             </p>
           </li>
         ))}
       </ol>
+      {later
+        .filter(([, list]) => list.length)
+        .map(([name, list, where]) => (
+          <details class="more">
+            <summary>
+              {name}（{list.length} 道）
+            </summary>
+            <table class="later">
+              <thead>
+                <tr>
+                  <th>{list === wait ? '排第几' : list === drills ? '轮次' : '级别'}</th>
+                  <th>题</th>
+                  <th>{list === drills ? '大类' : '通过率'}</th>
+                  <th>练什么</th>
+                  <th>现在</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.map((t) => (
+                  <tr>
+                    <td>{where(t)}</td>
+                    <td>
+                      {t.short} {t.p} {t.link ? <a href={t.link}>{t.name}</a> : t.name}
+                    </td>
+                    <td>{(list === drills ? t.topic : t.share) || '—'}</td>
+                    <td>
+                      {t.what}
+                      {t.note && <span class="quiet">（{t.note}）</span>}
+                    </td>
+                    <td>{t.now}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </details>
+        ))}
       <Note name="到下一场之前" notes={notes} />
-      <details class="more">
-        <summary>
-          后面还有 {later.length} 道：{groups.map(([g, n]) => `${g} ${n}`).join('，')}
-        </summary>
-        <table>
-          <thead>
-            <tr>
-              <th>题</th>
-              <th>级别</th>
-              <th>练什么</th>
-              <th>现在</th>
-            </tr>
-          </thead>
-          <tbody>
-            {later.map((t) => (
-              <tr>
-                <td>
-                  {t.short} {t.p} {t.link ? <a href={t.link}>{t.name}</a> : t.name}
-                </td>
-                <td>{t.round || t.level}</td>
-                <td>
-                  {t.what}
-                  {t.note && <span class="quiet">（{t.note}）</span>}
-                </td>
-                <td>{t.now}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
     </section>
 
     <section id="good">
@@ -235,6 +255,22 @@ const sections: [string, string][] = [
               </div>
             </li>
           ))}
+        {ideas.length > 0 && (
+          <li>
+            <h3>
+              先说出关键一步的{' '}
+              <span class="quiet small">{ideas.every((q) => q.ideaBasis === '推断') && '都是按对话推断的'}</span>
+            </h3>
+            <div class="tiles">
+              {ideas.map((q) => (
+                <a class="tile wide none" href={contestUrl(q.c)} title={`${q.name}：思路（${q.ideaBasis}）`}>
+                  <small>{q.c.day}</small>
+                  {q.p}
+                </a>
+              ))}
+            </div>
+          </li>
+        )}
         {touched.some((x) => !x.list.length) && (
           <li>
             <h3 class="quiet">还没写过</h3>
@@ -253,7 +289,7 @@ const sections: [string, string][] = [
     <section id="aim">
       <div class="head">
         <h2>专攻什么</h2>
-        <p>数的是专项题单前三轮的 {drills.length} 题，按欠缺的排的。</p>
+        <p>数的是专项题单前三轮的 {main.length} 题，按欠缺的排的。</p>
       </div>
       <div class="split aim">
         <dl class="hbars">

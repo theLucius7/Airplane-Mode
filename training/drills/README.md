@@ -9,8 +9,8 @@
 
 ## 先看这几条
 
-1. 每人 30 题，分成三轮和备选，每轮 8 题。从上往下做，做到哪算哪，排在前面的更该做。
-2. [补题清单](../README.md#补题清单)排在这份题单前面。VP 过的三场（12-17、12-19、12-24）剩下的题不在这里重排。
+1. 每人 30 题，分成三轮和备选，每轮 8 题。一次只做 1 道，排在[补题队列](../README.md#补题清单)的第 3 位，过了自动轮到下一道。轮次是大概的先后，想先做别的，在 `data/tasks.csv` 里把它的排位填成 3。
+2. 没过的中档题排在专项题前面。VP 过的三场（12-17、12-19、12-24）剩下的题在补题队列里，不在这里重排。
 3. 题单里只写这道题练什么，不写做法。做法在题型表里，想自己想的先别看。
 4. 每道题只有一个主攻的人。别人想做也可以，讲题会上由主攻的人讲。
 
@@ -70,7 +70,7 @@
 | 5 | [25 福建 J · 构造大师周三金](https://codeforces.com/gym/105977/problem/J) | 铜 | 构造，先写检查器 | — |
 | 6 | [25 西安 J · Message](https://codeforces.com/gym/106714/problem/J) | 铜 | 没思路就先写小数据暴力打表 | — |
 | 7 | [24 西安 F · XOR Game](https://www.luogu.com.cn/problem/P10558) | 铜 | 博弈，先写清双方各要什么，用小数据暴力验证 | 自己记 |
-| 8 | [24 昆明 J · The Quest for El Dorado](https://codeforces.com/gym/105386/problem/J) | 银 | 旧账，以前的队交了 8 发没过。先用暴力对拍找反例，再算复杂度 | — |
+| 8 | [24 昆明 J · The Quest for El Dorado](https://codeforces.com/gym/105386/problem/J) | 银 | 旧账，以前的队交了 8 发没过。先用暴力对拍找反例，再算复杂度 | **现在做** |
 
 **第二轮**
 
@@ -131,7 +131,7 @@
 | 4 | [24 西安 L · Rubbish Sorting](https://www.luogu.com.cn/problem/P10564) | 铜 | 限时写。交前算要存多少个状态 | 自己记 |
 | 5 | [24 山东 J · Colorful Spanning Tree](https://codeforces.com/gym/105385/problem/J) | 铜 | 图论：并查集和最小生成树 | — |
 | 6 | [25 广东 J · Puzzle Competition](https://codeforces.com/gym/105945/problem/J) | 铜 | 图论：最短路和拓扑序 | — |
-| 7 | [24 湖北 H · Genshin Impact Startup Forbidden III](https://codeforces.com/gym/105139/problem/H) | 铜 | BFS，入队时就打标记。先算状态数 | — |
+| 7 | [24 湖北 H · Genshin Impact Startup Forbidden III](https://codeforces.com/gym/105139/problem/H) | 铜 | BFS，入队时就打标记。先算状态数 | **现在做** |
 | 8 | [25 东北 L · 澡堂](https://codeforces.com/gym/105924/problem/L) | 银 | 中等实现题，熟悉 set 的接口 | — |
 
 **第二轮**
@@ -190,7 +190,7 @@
 | 2 | [24 山东 D · Hero of the Kingdom](https://codeforces.com/gym/105385/problem/D) | 铜 | 贪心。先口算最多跑几轮 | — |
 | 3 | [25 福建 L · 众数](https://codeforces.com/gym/105977/problem/L) | 铜 | 结论题，结论先用暴力验证再交 | — |
 | 4 | [24 东北 L · Bracket Generation](https://codeforces.com/gym/105173/problem/L) | 铜 | 计数，用小数据暴力核对 | — |
-| 5 | [25 ICPC 南昌 I · Dating Day](https://codeforces.com/gym/105911/problem/I) | 铜 | 组合数和容斥。交前造最小、最大两组数据 | — |
+| 5 | [25 ICPC 南昌 I · Dating Day](https://codeforces.com/gym/105911/problem/I) | 铜 | 组合数和容斥。交前造最小、最大两组数据 | **现在做** |
 | 6 | [24 西安 D · Make Them Straight](https://www.luogu.com.cn/problem/P10556) | 铜 | 先口算复杂度再写 | 自己记 |
 | 7 | [25 广东 H · Loose Subsequences](https://codeforces.com/gym/105945/problem/H) | 铜 | 计数 DP，注意边界和初值 | — |
 | 8 | [24 湖北 K · Points on the Number Axis B](https://codeforces.com/gym/105139/problem/K) | 银 | 期望，先打表再推式子 | — |
@@ -252,24 +252,23 @@
 
 ## 每周怎么排
 
-默认每人每周 4 题，两周一轮，六周做完三轮。时间紧就每周 2 题，顺序不变，不跳题。
+不按日期排。手上总是补题队列里的 3 道，过了一道补一道。
 
 | 时间 | 做什么 |
 |---|---|
 | VP 当天 | 照常 VP，不做专项 |
-| VP 之后一到两天 | 先补题，按补题清单，补到赛时过题数加 2 |
-| 其余的日子 | 每天 1 道专项题，按上面的流程做 |
+| VP 之后一到两天 | 先补这一场的，补到赛时过题数加 2 |
+| 其余的日子 | 做队列里的 3 道，专项题按上面的流程做 |
 | 每周固定一次，30 分钟 | 讲题会：每人讲 1 道这周做的题，3 分钟讲做法，2 分钟讲自己错在哪 |
 
-| 周次 | 日期 | 做什么 | 这一轮结束时看什么 |
-|---|---|---|---|
-| 第 1、2 周 | 12-28 到 01-10 | 第一轮，以铜牌题为主 | Lucius7：8 题里几题一发过。xiandehuangyu：限时写的 4 题各用了多久。kingofscout：贪心和结论题交之前有没有对拍 |
-| 第 3、4 周 | 01-11 到 01-24 | 第二轮，以银牌题为主 | 同上，再加一项：银牌题有几道是 60 分钟内自己做出来的 |
-| 第 5、6 周 | 01-25 到 02-07 | 第三轮，银牌难题和金牌题 | 同上 |
-| 之后 | | 备选，或者按题型表另挑 | |
+| 轮次 | 题 | 这一轮做完时看什么 |
+|---|---|---|
+| 第一轮 | 以铜牌题为主 | Lucius7：8 题里几题一发过。xiandehuangyu：限时写的 4 题各用了多久。kingofscout：贪心和结论题交之前有没有对拍 |
+| 第二轮 | 以银牌题为主 | 同上，再加一项：银牌题有几道是 60 分钟内自己做出来的 |
+| 第三轮 | 银牌难题和金牌题 | 同上 |
+| 之后 | 备选，或者按题型表另挑 | |
 
-- 日期是按现在两到五天一场 VP 的节奏估的，遇到考试周就顺延。
-- 这 15 场拆开练过以后，就不适合再整场 VP 了，选场时避开。
+这 15 场拆开练过以后，就不适合再整场 VP 了，选场时避开。
 
 ## 进度怎么查
 

@@ -1,12 +1,15 @@
 ---
 // 每道题：按正式队通过率从高到低，看得出能过的题到哪里断。没人碰的难题收起来
-import { hm, members, team, type Contest, type Problem } from '../lib/book';
+import { hm, members, rateOf, stuck, team, type Contest, type Problem } from '../lib/book';
 import Status from './Status.astro';
 const { c } = Astro.props as { c: Contest };
 const all = [...c.list].sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
 const far = (q: Problem) => q.tier === '难' && team(q) === 'none';
 const hard = all.filter(far);
 const groups = [all.filter((q) => !far(q)), hard];
+// 思路和主写是同一个人的不另写。还没问到是谁的，表下面说一句
+const others = (q: Problem) => (q.ideas.join() === q.by ? '' : q.ideas.join('、'));
+const asking = c.list.filter((q) => q.ideaBasis === '待确认').map((q) => q.p);
 ---
 
 {groups.map((list, i) => {
@@ -23,7 +26,7 @@ const groups = [all.filter((q) => !far(q)), hard];
           <thead>
             <tr>
               <th>题</th>
-              <th>正式队通过率</th>
+              <th>{rateOf(c)}</th>
               <th>大类</th>
               <th>赛中</th>
               {members.map((m) => (
@@ -56,10 +59,14 @@ const groups = [all.filter((q) => !far(q)), hard];
                       {q.basis === '推断' && <span class="quiet">（推断）</span>}
                       {q.wrong > 0 && <span class="bad">，被拒 {q.wrong}</span>}
                     </>
-                  ) : q.wrong ? (
-                    <span class="bad">交了 {q.wrong} 发没过</span>
                   ) : (
-                    <span class="quiet">{c.detailed ? '没交' : '没过'}</span>
+                    <span class={q.wrong ? 'bad' : 'quiet'}>{stuck(q, c)}</span>
+                  )}
+                  {others(q) && (
+                    <span class="quiet">
+                      ，思路 {others(q)}
+                      {q.ideaBasis === '推断' && '（推断）'}
+                    </span>
                   )}
                 </td>
                 {members.map((m) => (
@@ -75,3 +82,4 @@ const groups = [all.filter((q) => !far(q)), hard];
     )
   );
 })}
+{asking.length > 0 && <p class="quiet small after">{asking.join('、')} 的关键一步是谁先说的，还没问到。</p>}

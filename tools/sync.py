@@ -2,7 +2,7 @@
 """从 Codeforces 的公开记录取三个人的补题进度，记进台账，再把各页重新生成。不用密钥。
 
 打过的场看赛后练习，记在 data/upsolves.csv。专项题单和别的待办记在 data/tasks.csv。
-手填的“计入个人”和备注不动。洛谷、牛客、QOJ 上的查不到，做完自己在 tasks.csv 里记。
+手填的“计入个人”“怎么过的”和备注不动。洛谷、牛客、QOJ 上的查不到，做完自己在 tasks.csv 里记。
 """
 
 import argparse
@@ -24,8 +24,11 @@ def line(book, key, p, member, day, tries):
 
 
 def upsolves(book, got):
-    """补题台账该写成什么样：旧行在原来的位置上更新，新的接在这个人后面。另外返回有变化的和查不到的。"""
-    rows, news, lost = [], [], []
+    """补题台账该写成什么样：旧行在原来的位置上更新，新的接在这个人后面。
+
+    另外返回有变化的、查不到的，和不计入的题里后来又过了的。
+    """
+    rows, news, lost, again = [], [], [], []
     for c in book.contests:
         key = c["id"][11:]
         old = [u for u in book.ups if u["场次"] == c["id"]]
@@ -37,6 +40,19 @@ def upsolves(book, got):
             now = cf_pull.practice(subs)
             for u in (u for u in old if u["账号"] == m):
                 day, tries = now.pop(u["题号"], ("", 0))
+                if (
+                    u["计入个人"] == "否" and u["状态"] == "已过"
+                ):  # 那一次不算，看以后有没有自己重写
+                    later = [
+                        s
+                        for s in subs
+                        if beijing("%Y-%m-%d", s["creationTimeSeconds"]) > u["通过日期"]
+                    ]
+                    day, tries = cf_pull.practice(later).get(u["题号"], ("", 0))
+                    if day:
+                        again.append(line(book, key, u["题号"], m, day, tries))
+                    rows.append(u)
+                    continue
                 if u["状态"] == "已过" and not day or not day and not tries:
                     lost.append(f"  {m}  {book.short(key)} {u['题号']}")
                     rows.append(u)
@@ -48,9 +64,9 @@ def upsolves(book, got):
             for p, (day, tries) in now.items():
                 news.append(line(book, key, p, m, day, tries))
                 pulled = (m, p, "已过" if day else "未过", day, str(tries))
-                blank = {"场次": c["id"], "计入个人": "是", "备注": ""}
+                blank = {"场次": c["id"], "计入个人": "是", "怎么过的": "", "备注": ""}
                 rows.append({**blank, **dict(zip(ledger.PULLED, pulled))})
-    return rows, news, lost
+    return rows, news, lost, again
 
 
 def tasks(book, got):
@@ -110,7 +126,7 @@ def main(argv=None):
             if not got[m]:
                 raise RuntimeError(f"{m} 一条提交都没有，多半是接口出了问题")
             print(f"{m}：取到 {len(got[m])} 条提交")
-        ups, fresh, lost = upsolves(book, got)
+        ups, fresh, lost, again = upsolves(book, got)
         todo, drilled = tasks(book, got)
         late = list(starts(book, got[book.meta["team"]["vp_account"]]))
         book.ups, book.tasks, book.meta["upsolves_as_of"] = ups, todo, stamp
@@ -126,6 +142,11 @@ def main(argv=None):
     for head, rows in (
         ("\n补题有变化：", fresh),
         ("\n专项题单有变化：", drilled),
+        (
+            "\n以前写了不计入，后来又过了。是自己写的，就把 data/upsolves.csv 那一行的日期和被拒"
+            "改成这一次的，“计入个人”改成“是”：",
+            again,
+        ),
         ("\n台账里记着，Codeforces 上没查到，原样留着，去看一眼为什么：", lost),
         ("\n开赛时刻对不上，改 contests.json 的 start，依据写“确认”：", late),
     ):
@@ -145,10 +166,11 @@ def main(argv=None):
     meta.write_text(text, encoding="utf-8")
     ledger.save_pages(pages, book.root)
     print(f"\n记好了，截至 {stamp}。")
-    if fresh:
+    if fresh or drilled:
         print(
-            "新过的先按自己做的算。看了题解、或者照别人代码写的，"
-            "把 data/upsolves.csv 那一行的“计入个人”改成“否”，备注写原因，再运行 python3 tools/ledger.py render。"
+            "新过的先按自己做的算。问一声怎么过的，填进“怎么过的”：独立、看提示、看题解。"
+            "照别人代码写的，把 data/upsolves.csv 那一行的“计入个人”改成“否”，备注写原因。"
+            "改完运行 python3 tools/ledger.py render。"
         )
     return 0
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """飞行模式的 VP 台账。
 
-从 data/ 的逐条提交重算每场成绩，和登记的数字对账，再查题目、待办、录屏问题这几张表的每一行。
-README 的成绩表、data/summary.md、vp/<场次>/README.md、补题清单、题单和题型表都由这里生成，
-网页的数据也从这里导出。数字只在 data/ 里改。
+从 data/ 的逐条提交重算每场成绩，和登记的数字对账，再查题目、待办、录屏问题这几张表的每一行，
+排出每个人的补题队列。README 的成绩表、data/summary.md、vp/<场次>/README.md、补题清单、题单和
+题型表都由这里生成，网页的数据也从这里导出。数字只在 data/ 里改。
 """
 
 import argparse
@@ -20,9 +20,11 @@ REJECTED = {"WA", "TLE", "MLE", "RE", "PE", "ILE"}
 PULLED = ["账号", "题号", "状态", "通过日期", "通过前被拒"]
 # data/ 里每张表的列。多出来的列读的时候不要，写回去就没了，所以加列要先加在这里
 SUBS = "场次 序号 赛时 题号 结果 失败测试点 提交编号 作者 依据 备注 错因 反例 哪一步能拦下".split()
-UPS = ["场次", *PULLED, "计入个人", "备注"]
-PROBLEMS = "比赛 场名 题号 题名 链接 大类 类型 依据 另一种归法 档 过题队数 要会什么 备注".split()
-TASKS = "账号 比赛 题号 级别 专项 怎么练 限时 期限 状态 通过日期 通过前被拒 备注".split()
+UPS = ["场次", *PULLED, "计入个人", "怎么过的", "备注"]
+PROBLEMS = (
+    "比赛 场名 题号 题名 链接 大类 类型 依据 另一种归法 档 过题队数 要会什么 赛时停在 思路 思路依据 备注"
+).split()
+TASKS = "账号 比赛 题号 级别 专项 排位 怎么练 限时 状态 通过日期 通过前被拒 怎么过的 备注".split()
 ISSUES = "场次 序号 问题 赛时起 赛时止 题 涉及 经过 代价 提交 动作 依据 出处".split()
 KINDS = "问题 类型 守则 什么算".split()
 SCREEN = "场次 赛时起 赛时止 屏幕上是 题 谁的文件".split()
@@ -31,12 +33,21 @@ CAUSES = ("模型或结论没验证", "实现与记账", "边界", "复杂度与
 TOPICS = tuple(
     "计数与概率 贪心与结论 数据结构 图论与搜索 枚举与模拟 数论与数学 树 几何 动态规划 构造与交互 字符串".split()
 )
-LEVELS = ("必做", "加练", "补题", "讲题", "专项")
+LEVELS = ("补题", "选做", "讲题", "专项")
+STOPS = ("没读", "读了没写", "写了没交", "交了没过", "过了")
+HOWS = ("独立", "看提示", "看题解")
 EVIDENCE = ("录屏", "对话", "提交", "源码", "复现", "榜单")
 DATE = r"\d{4}-\d\d-\d\d"
 TEAM = "团队"
 DOCS = {"review.md": "复盘", "hints.md": "分层提示", "long.md": "长复盘", "solutions.md": "题解"}
-STATES = {"ac": "自己写", "up": "补过", "bad": "没过", "mate": "队友过", "none": "没补"}
+STATES = {
+    "ac": "自己写",
+    "up": "补过",
+    "bad": "没过",
+    "mate": "队友过",
+    "none": "没补",
+    "blind": "没记录",
+}
 GROUPS = ("首次通过", "被拒", "编译错误", "过题后再交", "其他")
 NOTICE = (
     "<!-- 本页由 tools/ledger.py 生成。要改数字，改 data/ 里的台账，"
@@ -290,7 +301,10 @@ class Ledger:
         return next((u for u in self.ups if (u["场次"], u["账号"], u["题号"]) == want), None)
 
     def state(self, c, p, member):
-        """一个人碰没碰过一道题：ac 赛中自己写过，up 赛后补过，bad 自己交过没过，mate 赛中队友写过，none 没碰。"""
+        """一个人碰没碰过一道题：ac 赛中自己写过，up 赛后补过，bad 自己交过没过，mate 赛中队友写过，
+
+        none 没碰，blind 不在 Codeforces 上，补没补查不到。
+        """
         t, u = self.result(c), self.upsolve(c, p, member)
         who = t["who"][member]
         if p in who["solved"]:
@@ -299,61 +313,123 @@ class Ledger:
             return "up"
         if u and u["状态"] == "未过" or t["detailed"] and p in who["rejected"]:
             return "bad"
-        return "mate" if p in t["solved"] else "none"
+        if p in t["solved"]:
+            return "mate"
+        return "none" if self.seen(c) else "blind"
+
+    def seen(self, c):
+        """这一场在不在 Codeforces 上。不在的，赛后补没补查不到。"""
+        return cf_number(c["id"][11:]) > 0
 
     def owes(self, c, p, member):
-        """这道题该不该补：签到和中档都该会，难题只看待办表里排没排。"""
+        """这道题该不该补：5% 以上的队过了的都该会，更难的只看待办表里排没排。"""
         listed = any(
             (t["账号"], t["比赛"], t["题号"]) == (member, c["id"][11:], p) for t in self.tasks
         )
-        return listed or self.tier(c, p) in ("签到", "中档")
+        return listed or (self.rate(c, p) or 0) >= 5
 
-    def todo(self, member=None):
-        """待办表，补上题名、链接和做没做完。VP 的题过没过看补题台账，别的看待办表自己那几格。"""
-        out = []
+    # ---------- 补题队列 ----------
+
+    def missed(self):
+        """赛时没过、5% 以上的队过了的题，按通过率从高到低。除了漏掉的签到题，就是中档题。"""
+        rows = []
+        for c in self.contests:
+            for p in self.letters(c):
+                rate = self.rate(c, p)
+                if (rate or 0) >= 5 and p not in self.result(c)["solved"]:
+                    rows.append((-rate, c["date"], p, c))
+        return [(c, p) for _, _, p, c in sorted(rows, key=lambda r: r[:3])]
+
+    def item(self, member, key, p, row=None):
+        """一个人要做的一道题，和做到哪了。row 是待办表里那一行，自动排上的没有。
+
+        VP 的题过没过看补题台账，别的看待办表自己那几格。
+        """
+        row = row or dict.fromkeys(TASKS, "")
+        c, q, level = self.vp.get(key), self.prob[key, p], row["级别"] or "补题"
+        u = self.upsolve(c, p, member) if c and level != "讲题" else None
+        done = u or row
+        status = {"已过": "过了", "未过": "交过没过"}.get(done["状态"])
+        if status == "过了" and u and u["计入个人"] == "否":
+            status = "要重写"
+        # 不在 Codeforces 上的查不到：VP 的题写“没记录”，专项题写“自己记”
+        blank = (
+            "没讲" if level == "讲题" else "没做" if cf_number(key) else "没记录" if c else "自己记"
+        )
+        return {
+            "who": member,
+            "key": key,
+            "vp": c["id"] if c else "",
+            "short": self.short(key),
+            "p": p,
+            "name": q["题名"],
+            "link": q["链接"],
+            "topic": q["大类"],
+            "medal": q["档"],
+            "share": rate_text(self.rate(c, p)) if c else "",
+            "level": level,
+            "round": row["专项"],
+            "place": 0,
+            "late": False,
+            "what": row["怎么练"] or q["要会什么"],
+            "limit": row["限时"] or lists.LIMIT.get(q["档"], ""),
+            "status": status or blank,
+            "date": done["通过日期"],
+            "tries": done["通过前被拒"],
+            "how": done["怎么过的"],
+            "note": "；".join(x for x in (row["备注"], u["备注"] if u else "") if x),
+        }
+
+    def queue(self, member):
+        """一个人的补题队列，前几道就是现在做的；另一份是放久了、降为选做的。
+
+        没过的题按通过率排，待办表里写了“选做”的不排。填了排位的插到那个位置，放多久都不降。
+        手上没有专项题，就按题单的先后自动轮到下一道，排在现在做的最后一位。
+        """
+        rule, rows = self.meta["queue"], {}
         for t in self.tasks:
-            if member not in (None, t["账号"]):
+            if t["账号"] == member and t["级别"] != "讲题":
+                key = t["比赛"], t["题号"]
+                rows[key] = t, self.item(member, *key, t)
+        left = {k: t for k, (t, i) in rows.items() if i["status"] != "过了"}
+        fixed = sorted((int(t["排位"]), k) for k, t in left.items() if t["排位"])
+        drills = [k for k, t in left.items() if t["专项"]]
+        if drills and not any(k in drills for _, k in fixed):
+            fixed.append((rule["now"], min(drills, key=lambda k: lists.turn(left[k]["专项"]))))
+            fixed.sort()
+        line, late, placed = [], [], [k for _, k in fixed]
+        for c, p in self.missed():
+            key = c["id"][11:], p
+            row, one = rows.get(key) or ({}, self.item(member, *key))
+            if one["status"] in ("过了", "没记录") or key in placed or row.get("级别") == "选做":
                 continue
-            key, p, level = t["比赛"], t["题号"], t["级别"]
-            c, q = self.vp.get(key), self.prob[key, p]
-            status, date, tries, note = t["状态"], t["通过日期"], t["通过前被拒"], [t["备注"]]
-            if c and c["source"] == "submissions" and level != "讲题":
-                u = self.upsolve(c, p, t["账号"])
-                if u and u["计入个人"] == "是":
-                    status, date, tries = u["状态"], u["通过日期"], u["通过前被拒"]
-                elif u:
-                    note.append(u["备注"])
-            blank = "没讲" if level == "讲题" else "没做" if cf_number(key) else "自己记"
-            out.append(
-                {
-                    "who": t["账号"],
-                    "key": key,
-                    "vp": c["id"] if c else "",
-                    "short": self.short(key),
-                    "p": p,
-                    "name": q["题名"],
-                    "link": q["链接"],
-                    "topic": q["大类"],
-                    "medal": q["档"],
-                    "level": level,
-                    "round": t["专项"],
-                    "what": t["怎么练"] or q["要会什么"],
-                    "limit": t["限时"] or lists.LIMIT.get(q["档"], ""),
-                    "due": t["期限"],
-                    "status": {"已过": "过了", "未过": "交过没过"}.get(status, blank),
-                    "date": date,
-                    "tries": tries,
-                    "note": "；".join(x for x in note if x),
-                }
-            )
+            since = max(rule["since"], c["date"])
+            waited = sum(x["date"] > since for x in self.contests)
+            (line if waited < rule["drop_after"] else late).append(one)
+        for place, key in fixed:
+            line.insert(place - 1, rows[key][1])
+        return line, late
+
+    def todo(self, member):
+        """一个人要做的全部，先做的在前：队列，放久了的，再是待办表里剩下的。做完的也在，好数做了几道。"""
+        line, late = self.queue(member)
+        out = [{**t, "place": n} for n, t in enumerate(line, 1)]
+        out += [{**t, "level": "选做", "late": True} for t in late]
+        seen = {(t["key"], t["p"]) for t in out}
+        for t in self.tasks:
+            if t["账号"] == member and (t["比赛"], t["题号"]) not in seen:
+                out.append(self.item(member, t["比赛"], t["题号"], t))
         return out
 
     # ---------- 对账 ----------
 
     def errors(self):
         errs, ids = [], [c["id"] for c in self.contests]
-        if not re.fullmatch(DATE + r" \d\d:\d\d", self.meta["upsolves_as_of"]):
+        if not re.fullmatch(DATE + r"( \d\d:\d\d)?", self.meta["upsolves_as_of"]):
             errs.append("contests.json 的 upsolves_as_of 写成 2026-12-29 01:24 这样")
+        rule = self.meta["queue"]
+        if not re.fullmatch(DATE, rule["since"]) or min(rule["now"], rule["drop_after"]) < 1:
+            errs.append("contests.json 的 queue：since 写日期，now 和 drop_after 写 1 以上的数")
         if not re.fullmatch(DATE, self.meta["tasks_since"]):
             errs.append("contests.json 的 tasks_since 写成 2026-12-25 这样")
         if len(set(ids)) != len(ids):
@@ -406,6 +482,8 @@ class Ledger:
                 errs.append(f"{where}：已过的题要有通过日期，未过的不填")
             if not u["通过前被拒"].isdigit():
                 errs.append(f"{where}：通过前被拒要填数字")
+            if u["怎么过的"] and not (u["状态"] == "已过" and u["怎么过的"] in HOWS):
+                errs.append(f"{where}：怎么过的写 {'、'.join(HOWS)}，过了才填")
         keys = [(u["场次"], u["账号"], u["题号"]) for u in self.ups]
         if len(set(keys)) != len(keys):
             errs.append("upsolves.csv 里同一场、同一账号、同一题出现了两行")
@@ -427,6 +505,16 @@ class Ledger:
                 (r["档"] in ("", *lists.MEDALS), f"档只有 {'、'.join(lists.MEDALS)}"),
                 (re.fullmatch(r"\d*", r["过题队数"]), "过题队数只写数字"),
                 (c or not r["过题队数"], "没打过的场没有登记榜单，过题队数空着"),
+                (r["赛时停在"] in ("", *STOPS), f"赛时停在只有 {'、'.join(STOPS)}"),
+                (c or not r["赛时停在"] + r["思路依据"], "没打过的场，赛时停在和思路都空着"),
+                (
+                    not r["思路"] or set(r["思路"].split("+")) <= set(self.members),
+                    "思路写账号，几个人一起想的用 + 连",
+                ),
+                (
+                    r["思路依据"] in (BASES[:2] if r["思路"] else ("", "待确认")),
+                    "写了思路就标“确认”或“推断”，还没问到是谁就写“待确认”",
+                ),
             ):
                 if not ok:
                     errs.append(f"problems.csv 第 {i} 行：{text}")
@@ -434,8 +522,20 @@ class Ledger:
         for c in self.contests:
             teams = c["boards"][0]["teams"] if c.get("boards") else 0
             for p in self.letters(c):
-                if int(self.problem(c, p)["过题队数"] or 0) > teams:
-                    errs.append(f"problems.csv：{c['id']} 的 {p}，过题队数比榜上的队还多")
+                r, where = self.problem(c, p), f"problems.csv：{c['id']} 的 {p}，"
+                if int(r["过题队数"] or 0) > teams:
+                    errs.append(where + "过题队数比榜上的队还多")
+                t, stop = self.result(c), r["赛时停在"]
+                solved = p in t["solved"]
+                sent = any(s["题号"] == p for s in self.rows(c["id"]))
+                if stop and (stop == "过了") != solved:
+                    errs.append(
+                        f"{where}赛时停在写的是“{stop}”，台账里{'过了' if solved else '没过'}"
+                    )
+                elif stop and t["detailed"] and not solved and (stop == "交了没过") != sent:
+                    errs.append(
+                        f"{where}赛时停在写的是“{stop}”，台账里{'交过' if sent else '没交过'}"
+                    )
         return errs
 
     def task_errors(self):
@@ -453,9 +553,13 @@ class Ledger:
                     f"专项写成“第一轮 3”，轮次只有 {'、'.join(lists.ROUNDS)}",
                 ),
                 (not r["专项"] or slot not in seen, f"{r['账号']} 的专项 {r['专项']} 写了两行"),
-                (r["级别"] != "专项" or r["专项"], "级别是专项的，要写第几轮第几题"),
+                (
+                    bool(r["专项"]) == (r["级别"] == "专项"),
+                    "专项这一格只有级别是专项的写，而且要写",
+                ),
+                (re.fullmatch(r"([1-9]\d*)?", r["排位"]), "排位写 1、2、3 这样的数，平时空着"),
+                (r["排位"] == "" or r["级别"] in ("补题", "专项"), "排进队列的，级别写补题或专项"),
                 (r["限时"].isdigit() or not r["限时"], "限时只写分钟数"),
-                (re.fullmatch(f"({DATE})?", r["期限"]), "期限写成 2027-01-10 这样"),
                 (r["状态"] in ("", "已过", "未过"), "状态写“已过”或“未过”，没做就空着"),
                 (
                     (r["状态"] == "已过") == bool(re.fullmatch(DATE, r["通过日期"])),
@@ -463,13 +567,29 @@ class Ledger:
                 ),
                 (r["通过前被拒"].isdigit() or not r["通过前被拒"], "通过前被拒只写数字"),
                 (
-                    not (c and c["source"] == "submissions" and r["级别"] != "讲题" and r["状态"]),
+                    not (c and r["级别"] != "讲题" and r["状态"]),
                     "VP 的题过没过记在 upsolves.csv，这里的状态空着",
+                ),
+                (
+                    not r["怎么过的"] or r["状态"] == "已过" and r["怎么过的"] in HOWS,
+                    f"怎么过的写 {'、'.join(HOWS)}，过了才填",
                 ),
             ):
                 if not ok:
                     errs.append(f"tasks.csv 第 {i} 行：{text}")
             seen |= {mine, slot}
+        if errs:
+            return errs
+        auto, places = {(c["id"][11:], p) for c, p in self.missed()}, {}
+        for i, r in enumerate(self.tasks, 2):
+            where, key = f"tasks.csv 第 {i} 行", (r["比赛"], r["题号"])
+            if r["级别"] == "补题" and not r["排位"] and not (key in auto and cf_number(r["比赛"])):
+                errs.append(f"{where}：这道自动排不进队列，想做就填排位，不急就写选做")
+            if r["排位"] and self.item(r["账号"], *key, r)["status"] != "过了":
+                slot = r["账号"], r["排位"]
+                if slot in places:
+                    errs.append(f"{where}：和第 {places[slot]} 行排在同一位")
+                places.setdefault(slot, i)
         return errs
 
     def screen_errors(self):
@@ -594,6 +714,9 @@ class Ledger:
             lack = [p for p, r in rows.items() if r["题名"] and not r["大类"]]
             if lack:
                 out.append(f"{c['id']}：{' '.join(lack)} 还没有大类")
+            lack = [p for p, r in rows.items() if r["思路依据"] == "待确认"]
+            if lack:
+                out.append(f"{c['id']}：{' '.join(lack)} 的思路还不知道是谁的")
             if not any(r["场次"] == c["id"] for r in self.issues):
                 out.append(f"{c['id']}：issues.csv 里还没有这一场的录屏问题")
         return out
@@ -706,6 +829,10 @@ class Ledger:
         notes = ["括号里是 Lucius7 或本人确认过归属的，其余是按写法推断的。"]
         if extra[TEAM][0]:
             notes.append(f"另有 {extra[TEAM][0]} 发被拒只计入团队（{'、'.join(extra[TEAM][1])}）。")
+        lost = [(day(c), self.result(c)["who"].get("", blank())["solved"]) for c in self.contests]
+        lost = [f"{when} 的 {'、'.join(ps)}" for when, ps in lost if ps]
+        if lost:
+            notes.append(f"{'，'.join(lost)} 过了，但没认出是谁写的，没有算进来。")
         if extra[""][0]:
             notes.append(f"还有 {extra[''][0]} 发被拒没认出是谁写的（{'、'.join(extra[''][1])}）。")
         notes.append(f"一发过只统计有逐条提交的 {detailed} 场，分母是这几场里主写通过的题数。")
@@ -717,6 +844,7 @@ class Ledger:
 
     def member_cells(self, c, member):
         t, w = self.result(c), self.result(c)["who"][member]
+        lost = any(r["依据"] == "待确认" for r in self.rows(c["id"]))
         if t["detailed"]:
             solved = (
                 "、".join(
@@ -729,7 +857,7 @@ class Ledger:
             rejected = (
                 f"{count}：" + "、".join(f"{p} {n}" for p, n in w["rejected"].items())
                 if count
-                else "0"
+                else "—" if lost else "0"
             )
         else:
             solved, rejected = "、".join(w["solved"]) or "—", str(w["rejected"])
@@ -745,7 +873,7 @@ class Ledger:
         return solved, rejected, "；".join(x for x in (done, stuck) if x) or "—"
 
     def problem_table(self, c):
-        """每道题：通过率、大类、赛中谁过的、三个人各补了没有。做法会剧透，不写在这里。"""
+        """每道题：通过率、大类、赛中停在哪、思路是谁的、三个人各补了没有。做法会剧透，不写在这里。"""
         t, rows = self.result(c), []
         for p in sorted(self.letters(c), key=lambda p: -(self.rate(c, p) or 0)):
             q = self.problem(c, p)
@@ -758,7 +886,11 @@ class Ledger:
             elif p in t["solved"]:
                 live = "过了"
             else:
-                live = f"交了 {wrong} 发没过" if wrong else "没过" if not t["detailed"] else "没交"
+                live = (
+                    f"交了 {wrong} 发没过"
+                    if wrong
+                    else q["赛时停在"] or ("没交" if t["detailed"] else "没过")
+                )
             words = []
             for m in self.members:
                 s = self.state(c, p, m)
@@ -768,8 +900,14 @@ class Ledger:
                     words.append("" if s == "none" and not self.owes(c, p, m) else STATES[s])
             share = rate_text(self.rate(c, p)) + (f" {self.tier(c, p)}" if self.tier(c, p) else "")
             name = lists.named(f"{p} · {q['题名']}" if q["题名"] else p, q["链接"])
-            rows.append([name, share, q["大类"], live, *words])
-        head = ["题", "正式队通过率", "大类", "赛中", *self.members]
+            idea = q["思路依据"]
+            if q["思路"]:
+                idea = f"{q['思路'].replace('+', '、')}（{idea}）"
+            rows.append([name, share, q["大类"], live, idea, *words])
+        share = "正式队通过率" if c.get("boards") and c["boards"][0].get("final") else "榜上通过率"
+        head = ["题", share, "大类", "赛中", "思路", *self.members]
+        if not any(r[4] for r in rows):  # 一道题的思路都没记，就不留这一列
+            head, *rows = (r[:4] + r[5:] for r in (head, *rows))
         return lists.table(head, rows)
 
     def issue_table(self, c):
@@ -828,6 +966,9 @@ class Ledger:
             "|---|---|---|---|",
         ]
         out += [f"| {m} | " + " | ".join(self.member_cells(c, m)) + " |" for m in self.members]
+        lost = sum(r["依据"] == "待确认" for r in self.rows(c["id"]))
+        if lost:
+            out += ["", f"还有 {lost} 发没认出是谁写的，没有算到谁头上。"]
         out += ["", "## 录屏里发现的", "", self.issue_table(c), "", "## 提交", ""]
         if not t["detailed"]:
             return "\n".join(out + [c["manual"]["basis"], ""])
@@ -929,7 +1070,8 @@ class Ledger:
                 for m in self.members
             },
             "contests": [self.contest_data(c) for c in self.contests],
-            "todo": [{**t, "now": lists.status(t)} for t in self.todo()],
+            "queue": self.meta["queue"],
+            "todo": [{**t, "now": lists.status(t)} for m in self.members for t in self.todo(m)],
         }
 
     def contest_data(self, c):
@@ -1023,6 +1165,10 @@ class Ledger:
             "by": first["作者"] if first else "",
             "basis": first["依据"] if first else "",
             "wrong": sum(r["结果"] in REJECTED for r in sent),
+            "stop": q["赛时停在"],
+            "ideas": [m for m in q["思路"].split("+") if m],
+            "ideaBasis": q["思路依据"],
+            "learn": q["要会什么"],
             "who": {m: self.state(c, p, m) for m in self.members},
             "owes": [m for m in self.members if self.owes(c, p, m)],
         }
@@ -1151,40 +1297,6 @@ def cmd_add(args):
     return 0
 
 
-def cmd_upsolves(args):
-    """用 cf_pull.py 导出的赛后练习刷新一场的补题记录，保留手填的“计入个人”和备注。"""
-    ledger = Ledger(args.root)
-    if args.contest not in [c["id"] for c in ledger.contests]:
-        print("没有这一场。")
-        return 1
-    old = {(u["账号"], u["题号"]): u for u in ledger.ups if u["场次"] == args.contest}
-    new = []
-    for r in read_table(Path(args.csv), PULLED):
-        r["账号"] = ledger.now(r["账号"])
-        if r["账号"] not in ledger.members:
-            continue
-        kept = old.get((r["账号"], r["题号"]), {})
-        new.append(
-            {
-                "场次": args.contest,
-                **{k: r[k] for k in PULLED},
-                "计入个人": kept.get("计入个人", "是"),
-                "备注": kept.get("备注", ""),
-            }
-        )
-    rows, done = [], False
-    for u in ledger.ups:
-        if u["场次"] != args.contest:
-            rows.append(u)
-        elif not done:
-            rows, done = rows + new, True
-    write_table(ledger.root / "data/upsolves.csv", UPS, rows if done else rows + new)
-    print(
-        f"{args.contest} 的补题记录已刷新：{len(new)} 行。把 contests.json 的 upsolves_as_of 改成取数的时刻，再运行 render。"
-    )
-    return 0
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", default=ROOT, help=argparse.SUPPRESS)
@@ -1203,10 +1315,6 @@ def main(argv=None):
     add.add_argument("contest")
     add.add_argument("csv")
     add.set_defaults(run=cmd_add)
-    ups = sub.add_parser("upsolves", help="用 cf_pull.py 导出的 赛后练习.csv 刷新一场的补题记录")
-    ups.add_argument("contest")
-    ups.add_argument("csv")
-    ups.set_defaults(run=cmd_upsolves)
     args = parser.parse_args(argv)
     try:
         return args.run(args)

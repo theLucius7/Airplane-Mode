@@ -21,7 +21,8 @@ const tiers = [
           <span>补题</span>
         </h1>
         <p class="sub">
-          约定是每场补到赛时过题数加 2。这张表是每个人每场补了几道赛中全队没过的题，满 2 道算做到。数据截至 {book.asof}。
+          约定是每场补到赛时过题数加 2。这张表是每个人每场补了几道赛中全队没过的题，满 2 道算做到。数据截至 {book.asof}
+          。
         </p>
       </div>
       <table class="quota">
@@ -63,7 +64,7 @@ const tiers = [
           <span>
             <i class="st none"></i>该补还没补
           </span>
-          <span>— 难题，没排进待办</span>
+          <span>— 难题，先不急</span>
         </p>
       </div>
       <form class="pickers" data-filter="gap">
@@ -129,7 +130,7 @@ const tiers = [
               </td>
               {members.map((m) => (
                 <td class="m" data-h={m}>
-                  {q.c.detailed ? <Status q={q} m={m} /> : <span class="quiet">查不到</span>}
+                  <Status q={q} m={m} />
                 </td>
               ))}
             </tr>

@@ -16,11 +16,17 @@ def table(head, rows):
     def line(cells):
         return "| " + " | ".join(str(x).replace("|", "\\|") or "—" for x in cells) + " |"
 
-    return "\n".join([line(head), "|" + "---|" * len(head), *map(line, rows)])
+    return "\n".join([f"| {' | '.join(head)} |", "|" + "---|" * len(head), *map(line, rows)])
 
 
 def named(text, link):
     return f"[{text}]({link})" if link else text
+
+
+def turn(text):
+    """题单里的先后：“第二轮 9”排在“第一轮 16”后面。"""
+    name, n = text.split()
+    return ROUNDS.index(name), int(n)
 
 
 def title(t):
@@ -29,114 +35,115 @@ def title(t):
 
 
 def status(t):
-    """做没做完：过了写哪天、是不是一发过，交过没过的写几发。"""
-    if t["status"] == "过了":
-        if t["tries"] == "0":
-            return f"{t['date'][5:]} 一发过"
-        return f"{t['date'][5:]} 过了" + (f"，被拒 {t['tries']} 发" if t["tries"] else "")
+    """做没做完：过了写哪天、是不是一发过、是不是自己做的，交过没过的写几发。"""
+    if done(t):
+        n = t["tries"]
+        text = t["date"][5:] + (
+            f" 过了，被拒 {n} 发" if n and n != "0" else " 一发过" if n else " 过了"
+        )
+        return text + (f"，{t['how']}" if t["how"] else "")
     if t["status"] == "交过没过" and t["tries"]:
         return f"交过 {t['tries']} 发没过"
-    return t["status"]
+    return "过了不计入，要自己重写" if t["status"] == "要重写" else t["status"]
 
 
-def owed(todo):
-    """补题清单上还没做完的。讲题和专项题不算。"""
-    return [
-        t
-        for t in todo
-        if t["vp"] and t["level"] in ("必做", "加练", "补题") and t["status"] != "过了"
+def done(t):
+    return t["status"] == "过了"
+
+
+def brief(t):
+    """排成一串时的写法：[12-15 H](…)（10%）。"""
+    return named(f"{t['short']} {t['p']}", t["link"]) + f"（{t['share'] or '专项'}）"
+
+
+def queue_block(book):
+    """training/README.md 的补题清单：每人现在做的几道，没过的中档题各人到哪了，每场补了几道新题。"""
+    now, lines = book.meta["queue"]["now"], {m: book.queue(m)[0] for m in book.members}
+    rows = [
+        [f"第 {i + 1} 道", *(brief(x[i]) if i < len(x) else "" for x in lines.values())]
+        for i in range(now)
+    ]
+    rows.append(["VP 的题还差", *(f"{sum(not t['round'] for t in x)} 道" for x in lines.values())])
+    out = ["**现在做**", "", table(["", *lines], rows), ""]
+
+    rows = []
+    for c, p in book.missed():
+        key, cells = c["id"][11:], []
+        for m, line in lines.items():
+            t = book.item(m, key, p)
+            doing = any((x["key"], x["p"]) == (key, p) for x in line[:now])
+            cells.append(f"**{status(t)}**" if doing else status(t))
+        rows.append([title(t), t["share"], book.problem(c, p)["要会什么"], *cells])
+    out += [
+        "**赛时没过、5% 以上的队过了的题**，从好过的排起，加粗的是现在做的",
+        "",
+        table(["题", "通过率", "要会什么", *lines], rows),
+        "",
     ]
 
-
-def upsolve_block(book):
-    """training/README.md 的补题清单：一道题一行，谁补过，还差谁。三个人都补完的不列。"""
     rows = []
-    for c in reversed(book.contests):
-        todo = [t for t in book.todo() if t["vp"] == c["id"]]
-
-        def hard(p):  # 没过的中档题排前面，再按通过率从高到低
-            return not mid(p), -(book.rate(c, p) or 0), p
-
-        def mid(p):
-            return book.tier(c, p) == "中档" and p not in book.result(c)["solved"]
-
-        for p in sorted({t["p"] for t in todo}, key=hard):
-            mine = [t for t in todo if t["p"] == p]
-            lack = [t for t in mine if t["status"] != "过了"]
-            if not lack:
-                continue
-            ups = [(book.upsolve(c, p, m), m) for m in book.members]
-            done = sorted(
-                (u["通过日期"][5:], m)
-                for u, m in ups
-                if u and u["状态"] == "已过" and u["计入个人"] == "是"
+    for c in book.contests:
+        solved, cells = book.result(c)["solved"], []
+        for m in lines:
+            new = [u["题号"] for u in book.upsolved(m, c["id"]) if u["题号"] not in solved]
+            cells.append(
+                f"{len(new)}：{'、'.join(new)}" if new else "0" if book.seen(c) else "没记录"
             )
-            need = []
-            for t in lack:
-                notes = [x for x in (t["status"] != "没做" and status(t), t["note"]) if x]
-                who = "讲题：" + t["who"] if t["level"] == "讲题" else t["who"]
-                need.append(who + (f"（{'，'.join(notes)}）" if notes else ""))
-            bold = "**" if mid(p) else ""
-            what = book.problem(c, p)["要会什么"]
-            have = "、".join(f"{m}（{when}）" for when, m in done) or "没有"
-            rows.append([f"{bold}{title(mine[0])}{bold}", what, have, "、".join(need)])
-    return table(["题", "要会什么", "已经补过", "还差谁"], rows)
+        rows.append([c["date"][5:], f"{len(solved)}/{c['problems']}", *cells])
+    return "\n".join(
+        [
+            *out,
+            "**每场补了几道新题**，约定是每人补到赛时过题数加 2",
+            "",
+            table(["场次", "赛时过题", *lines], rows),
+            "",
+            f"补题记录截至 {book.meta['upsolves_as_of']}。",
+        ]
+    )
 
 
 def member_block(book, member):
-    """training/<账号>.md 里“欠着的题”这一节。"""
+    """training/<账号>.md 里“欠着的题”这一节：现在做的几道，后面排着的，不急的，和题单的进度。"""
+    (line, late), now = book.queue(member), book.meta["queue"]["now"]
+    rows = [
+        [i, title(t), t["share"] or "专项", t["what"], t["limit"], status(t)]
+        for i, t in enumerate(line[:now], 1)
+    ]
+    out = [table(["#", "题", "通过率", "怎么练", "限时（分钟）", "现在"], rows), ""]
+    for head, items in (("做完一道，按这个顺序补上来", line[now:]), ("放久了，降为选做", late)):
+        if items:
+            out += [f"{head}：{'、'.join(map(brief, items))}。", ""]
     todo = book.todo(member)
-    now = [t for t in todo if t["level"] in ("必做", "加练")]
-    out = []
-    if now:
-        due = sorted({t["due"][5:] for t in now if t["due"]})
-        out += [
-            "**现在做这几道**" + (f"　{due[-1]} 之前。" if due else ""),
-            "",
-            table(
-                ["级别", "题", "怎么练", "限时（分钟）", "现在"],
-                [
-                    [f"{t['level']} {i}", title(t), t["what"], t["limit"], status(t)]
-                    for i, t in enumerate(now, 1)
-                ],
-            ),
-            "",
+    rest = [t for t in todo if t["level"] in ("选做", "讲题") and not t["late"] and not done(t)]
+    if rest:
+        rows = [
+            [t["level"], title(t), t["share"], "。".join(x for x in (t["what"], t["note"]) if x)]
+            for t in rest
         ]
-    lack, groups = owed(todo), []
-    for t in lack:
-        text = t["p"] + (f"（{t['note']}）" if t["note"] else "")
-        if groups and groups[-1][0] == t["short"]:
-            groups[-1][1].append(text)
-        else:
-            groups.append((t["short"], [text]))
-    groups.sort(key=lambda g: g[0], reverse=True)
-    teach = [
-        f"{t['short']} {t['p']}" for t in todo if t["level"] == "讲题" and t["status"] != "过了"
-    ]
-    out += [
-        f"**补题清单上还差 {member} 的 {len(lack)} 道**　"
-        + "；".join(f"{day} 的 {'、'.join(ps)}" for day, ps in groups)
-        + "。"
-        + (f"另外要给队友讲 {'、'.join(teach)}。" if teach else "")
-        + "每道要会什么见[总览的补题清单](README.md#补题清单)。",
-        "",
-    ]
+        out += ["不急的：", "", table(["", "题", "通过率", "做什么"], rows), ""]
     drill = [t for t in todo if t["round"]]
-    done = [t for t in drill if t["status"] == "过了"]
+    good = [t for t in drill if done(t)]
     tried = [t for t in drill if t["status"] == "交过没过"]
     blind = [t for t in drill if t["status"] == "自己记"]
-    first = sum(t["tries"] == "0" for t in done)
-    out.append(
-        f"**[专项题单](drills/README.md#{member.lower()})**　{len(drill)} 题过了 {len(done)} 题"
-        + (f"，{first} 题一发过" if done else "")
+    first = sum(t["tries"] == "0" for t in good)
+    out += [
+        f"[专项题单](drills/README.md#{member.lower()})一次做一道，{len(drill)} 题过了 {len(good)} 题"
+        + (f"，{first} 题一发过" if good else "")
         + (f"，还有 {len(tried)} 题交过没过" if tried else "")
-        + f"。其中 {len(blind)} 题不在 Codeforces 上，做完自己记。"
-    )
+        + f"。其中 {len(blind)} 题不在 Codeforces 上，做完自己记。",
+        "",
+        f"补题记录截至 {book.meta['upsolves_as_of']}。",
+    ]
     return "\n".join(out)
 
 
 def drill_block(book, member):
     """专项题单里一个人的四张表。只写练什么，不写做法。"""
+
+    def words(t):
+        doing = "**现在做**" if 0 < t["place"] <= book.meta["queue"]["now"] else ""
+        return "，".join(x for x in (doing, "" if t["status"] == "没做" else status(t)) if x)
+
     out = []
     for name in ROUNDS:
         rows = [(int(t["round"].split()[1]), t) for t in book.todo(member) if t["round"]]
@@ -147,10 +154,7 @@ def drill_block(book, member):
             "",
             table(
                 ["#", "题", "档", "练什么", "现在"],
-                [
-                    [n, title(t), t["medal"], w, "" if t["status"] == "没做" else status(t)]
-                    for (n, _, t), w in zip(rows, what)
-                ],
+                [[n, title(t), t["medal"], w, words(t)] for (n, _, t), w in zip(rows, what)],
             ),
             "",
         ]
@@ -212,8 +216,8 @@ def blocks(book, topics):
     keys = dict.fromkeys(r["比赛"] for r in library(book))
     types = {f"types-{k}": contest_block(book, k) for k in keys}
     return {
-        "training/README.md": {"upsolves": upsolve_block(book)},
-        **{f"training/{m.lower()}.md": {"todo": member_block(book, m)} for m in book.members},
+        "training/README.md": {"queue": queue_block(book)},
+        **{f"training/{m.lower()}.md": {"queue": member_block(book, m)} for m in book.members},
         "training/drills/README.md": drills,
         "training/drills/types.md": {
             "counts": count_block(book, topics),

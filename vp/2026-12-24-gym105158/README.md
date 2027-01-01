@@ -13,21 +13,21 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
-|---|---|---|---|---|---|---|
-| [F · 优秀字符串](https://codeforces.com/gym/105158/problem/F) | 100% 签到 | 枚举与模拟 | 0:05 Lucius7 | 自己写 | 队友过 | 队友过 |
-| [J · 排列与合数](https://codeforces.com/gym/105158/problem/J) | 85% 签到 | 枚举与模拟 | 0:30 Lucius7，被拒 1 | 自己写 | 队友过 | 队友过 |
-| [B · 扫雷 1](https://codeforces.com/gym/105158/problem/B) | 83% 签到 | 贪心与结论 | 0:39 kingofscout，被拒 1 | 队友过 | 队友过 | 自己写 |
-| [M · 有效算法](https://codeforces.com/gym/105158/problem/M) | 68% 签到 | 贪心与结论 | 0:28 xiandehuangyu | 队友过 | 自己写 | 12-25 补过 |
-| [H · 随机栈](https://codeforces.com/gym/105158/problem/H) | 60% 签到 | 计数与概率 | 1:19 Lucius7，被拒 1 | 自己写 | 队友过 | 队友过 |
-| [L · Toxel 与 PCPC II](https://codeforces.com/gym/105158/problem/L) | 47% 中档 | 动态规划 | 1:53 xiandehuangyu，被拒 3 | 队友过 | 自己写 | 没过 |
-| [K · 树上问题](https://codeforces.com/gym/105158/problem/K) | 40% 中档 | 树 | 2:36 Lucius7 | 自己写 | 队友过 | 12-25 补过 |
-| [A · Once In My Life](https://codeforces.com/gym/105158/problem/A) | 16% 中档 | 数论与数学 | 0:59 xiandehuangyu | 队友过 | 自己写 | 队友过 |
-| [C · 中二病也要打比赛](https://codeforces.com/gym/105158/problem/C) | 12% 中档 | 动态规划 | 4:41 Lucius7 | 自己写 | 12-25 补过 | 12-25 补过 |
-| [D · 距离之比](https://codeforces.com/gym/105158/problem/D) | 8.7% 中档 | 几何 | 没交 | 没补 | 12-25 补过 | 没补 |
-| [G · 扫雷 2](https://codeforces.com/gym/105158/problem/G) | 1.7% 难 | 构造与交互 | 没交 | — | — | — |
-| [I · 378QAQ 和字符串](https://codeforces.com/gym/105158/problem/I) | <1% 难 | 字符串 | 没交 | — | — | — |
-| [E · 保卫城邦](https://codeforces.com/gym/105158/problem/E) | 0% 难 | 数据结构 | 没交 | — | — | — |
+| 题 | 正式队通过率 | 大类 | 赛中 | 思路 | Lucius7 | xiandehuangyu | kingofscout |
+|---|---|---|---|---|---|---|---|
+| [F · 优秀字符串](https://codeforces.com/gym/105158/problem/F) | 100% 签到 | 枚举与模拟 | 0:05 Lucius7 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [J · 排列与合数](https://codeforces.com/gym/105158/problem/J) | 85% 签到 | 枚举与模拟 | 0:30 Lucius7，被拒 1 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [B · 扫雷 1](https://codeforces.com/gym/105158/problem/B) | 83% 签到 | 贪心与结论 | 0:39 kingofscout，被拒 1 | xiandehuangyu（推断） | 队友过 | 队友过 | 自己写 |
+| [M · 有效算法](https://codeforces.com/gym/105158/problem/M) | 68% 签到 | 贪心与结论 | 0:28 xiandehuangyu | xiandehuangyu（推断） | 队友过 | 自己写 | 12-25 补过 |
+| [H · 随机栈](https://codeforces.com/gym/105158/problem/H) | 60% 签到 | 计数与概率 | 1:19 Lucius7，被拒 1 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [L · Toxel 与 PCPC II](https://codeforces.com/gym/105158/problem/L) | 47% 中档 | 动态规划 | 1:53 xiandehuangyu，被拒 3 | xiandehuangyu（推断） | 队友过 | 自己写 | 没过 |
+| [K · 树上问题](https://codeforces.com/gym/105158/problem/K) | 40% 中档 | 树 | 2:36 Lucius7 | Lucius7（推断） | 自己写 | 队友过 | 12-25 补过 |
+| [A · Once In My Life](https://codeforces.com/gym/105158/problem/A) | 16% 中档 | 数论与数学 | 0:59 xiandehuangyu | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [C · 中二病也要打比赛](https://codeforces.com/gym/105158/problem/C) | 12% 中档 | 动态规划 | 4:41 Lucius7 | xiandehuangyu（推断） | 自己写 | 12-25 补过 | 12-25 补过 |
+| [D · 距离之比](https://codeforces.com/gym/105158/problem/D) | 8.7% 中档 | 几何 | 写了没交 | kingofscout（推断） | 没补 | 12-25 补过 | 没补 |
+| [G · 扫雷 2](https://codeforces.com/gym/105158/problem/G) | 1.7% 难 | 构造与交互 | 读了没写 | — | — | — | — |
+| [I · 378QAQ 和字符串](https://codeforces.com/gym/105158/problem/I) | <1% 难 | 字符串 | 没交 | — | — | — | — |
+| [E · 保卫城邦](https://codeforces.com/gym/105158/problem/E) | 0% 难 | 数据结构 | 没交 | — | — | — | — |
 
 ## 每个人
 
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | Lucius7 | F 0:05（一发过）、J 0:30、H 1:19、K 2:36（一发过）、C 4:41（一发过） | 2：J 1、H 1 | — |
 | xiandehuangyu | M 0:28（一发过）、A 0:59（一发过）、L 1:53 | 1：L 1 | C、D |
-| kingofscout | B 0:39 | 3：B 1、L 2 | M、K、C |
+| kingofscout | B 0:39 | 3：B 1、L 2 | C、K、M |
 
 ## 录屏里发现的
 

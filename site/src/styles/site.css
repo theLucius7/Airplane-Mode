@@ -304,6 +304,9 @@ section[id] {
 .more {
   margin-top: 12px;
 }
+.more + .more {
+  margin-top: 0;
+}
 .more summary {
   cursor: pointer;
   color: var(--link);
@@ -526,6 +529,17 @@ section[id] {
 }
 i.st {
   font-style: normal;
+}
+.tile.blind {
+  background: none;
+  color: var(--ink2);
+  border: 1.5px dashed var(--axis);
+}
+.st.blind {
+  color: var(--ink2);
+}
+.st.blind::before {
+  display: none;
 }
 /* ---------- 一排数字 ---------- */
 .figs {
@@ -1357,6 +1371,10 @@ button.all {
 /* ---------- 队员 ---------- */
 .habits .last {
   width: 11em;
+}
+.upto {
+  margin-top: 12px;
+  color: var(--on2);
 }
 .todo {
   list-style: none;

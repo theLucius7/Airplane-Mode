@@ -6,7 +6,7 @@ import Gaps from '../components/Gaps.astro';
 import Key from '../components/Key.astro';
 import Next from '../components/Next.astro';
 import Base from '../layouts/Base.astro';
-import { contests, contestUrl, done, latest, mark, members, memberUrl, missed, todo } from '../lib/book';
+import { book, contests, contestUrl, latest, mark, members, memberUrl, missed, plan } from '../lib/book';
 const ranked = contests.filter((c) => c.boards.length);
 const top = Math.max(60, ...ranked.map((c) => c.boards[0].percent + 10));
 const ticks = Array.from({ length: Math.floor(top / 20) + 1 }, (_, i) => i * 20);
@@ -105,13 +105,12 @@ const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' &
     )}
     <section>
       <div class="head">
-        <h2>各自先补这几道</h2>
-        <p>点账号看全部待办、每场补题和训练方向。</p>
+        <h2>现在做这几道</h2>
+        <p>每人同时最多 {book.queue.now} 道，做完一道补一道。点账号看后面排着的、每场补题和训练方向。</p>
       </div>
       <div class="people">
         {members.map((m) => {
-          const all = todo.filter((t) => t.who === m),
-            must = all.filter((t) => t.level === '必做');
+          const { now, wait } = plan(m);
           return (
             <article>
               <h3>
@@ -119,20 +118,20 @@ const easy = contests.flatMap((c) => c.list).filter((q) => q.tier === '签到' &
               </h3>
               <p class="quiet small">{people[m.toLowerCase()].role}</p>
               <ul>
-                {must.map((t) => (
+                {now.map((t) => (
                   <li>
                     <span class={`tile wide ${mark(t)}`}>
                       <small>{t.short}</small>
                       {t.p}
                     </span>
                     <span>{t.link ? <a href={t.link}>{t.name}</a> : t.name}</span>
-                    <span class:list={['chip', { ok: t.status === '过了' }]}>{t.status}</span>
+                    <span class:list={['chip', { no: t.status === '交过没过' }]}>{t.status}</span>
                   </li>
                 ))}
               </ul>
               <p class="small quiet">
-                必做 {done(must)} / {must.length}，全部待办 {done(all)} / {all.length}。没过的中档题补了{' '}
-                {missed.filter((q) => q.who[m] === 'up').length} / {missed.length}。
+                后面还排着 {wait.length} 道。赛中没过的中档题补了 {missed.filter((q) => q.who[m] === 'up').length} /{' '}
+                {missed.length}。
               </p>
             </article>
           );

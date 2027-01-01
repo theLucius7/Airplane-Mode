@@ -46,14 +46,22 @@ const long = defineCollection({
   loader: glob({ base: '../vp', pattern: '*/{long,solutions}.md', generateId: name }),
 });
 
-// 三个人的训练情况。开头这四句放在页头，下面每一节排到对应的数据旁边
+// 三个人的训练情况。开头四句放在页头，upto 是写到了哪一场；下面每一节排到对应的数据旁边
 const people = defineCollection({
   loader: glob({
     base: '../training',
     pattern: '{lucius7,xiandehuangyu,kingofscout}.md',
     generateId: name,
   }),
-  schema: z.object({ title: z.string().max(40), role: z.string(), good: z.string(), fix: z.string() }).strict(),
+  schema: z
+    .object({
+      title: z.string().max(40),
+      role: z.string(),
+      good: z.string(),
+      fix: z.string(),
+      upto: z.string().regex(/^\d\d-\d\d$/, 'upto 写成 12-27 这样'),
+    })
+    .strict(),
 });
 
 // 守则、流程、题单这些说明：仓库里的 Markdown 直接用，不另写一份

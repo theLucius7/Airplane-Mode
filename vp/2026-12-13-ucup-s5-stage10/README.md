@@ -13,22 +13,22 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
+| 题 | 榜上通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
 |---|---|---|---|---|---|---|
-| G · The Squirrel Game | 38% | 构造与交互 | 没过 | 没补 | 没补 | 没补 |
-| N · Parentheses | 7.9% | 计数与概率 | 没过 | — | — | — |
-| B · Logic Gates | 4.8% | 枚举与模拟 | 没过 | — | — | — |
-| M · Mission: Make It on Time | 4.8% | 计数与概率 | 没过 | — | — | — |
-| A · Acrobats | 3.2% | 几何 | 没过 | — | — | — |
-| L · Counting to Three | 3.2% | 计数与概率 | 没过 | — | — | — |
-| C · Precious Tokens | 0% | 动态规划 | 没过 | — | — | — |
+| G · The Squirrel Game | 38% | 构造与交互 | 没过 | 没记录 | 没记录 | 没记录 |
+| N · Parentheses | 7.9% | 计数与概率 | 没过 | 没记录 | 没记录 | 没记录 |
+| B · Logic Gates | 4.8% | 枚举与模拟 | 没过 | 没记录 | 没记录 | 没记录 |
+| M · Mission: Make It on Time | 4.8% | 计数与概率 | 没过 | 没记录 | 没记录 | 没记录 |
+| A · Acrobats | 3.2% | 几何 | 没过 | 没记录 | 没记录 | 没记录 |
+| L · Counting to Three | 3.2% | 计数与概率 | 没过 | 没记录 | 没记录 | 没记录 |
+| C · Precious Tokens | 0% | 动态规划 | 没过 | 没记录 | 没记录 | 没记录 |
 | D · A Good Contest | — | 贪心与结论 | 过了 | 自己写 | 队友过 | 队友过 |
 | E · Gene Editing | — | 枚举与模拟 | 过了 | 自己写 | 队友过 | 队友过 |
 | F · First Solve | — | 贪心与结论 | 过了 | 队友过 | 自己写 | 队友过 |
 | H · Hotel Lift | — | 计数与概率 | 过了 | 自己写 | 队友过 | 队友过 |
 | I · How Many Rs? | — | 枚举与模拟 | 过了 | 队友过 | 队友过 | 自己写 |
 | J · How to Pack the Blocks? | — | 数论与数学 | 过了 | 自己写 | 队友过 | 队友过 |
-| K · Barcode | 0% | 计数与概率 | 没过 | — | — | — |
+| K · Barcode | 0% | 计数与概率 | 没过 | 没记录 | 没记录 | 没记录 |
 
 ## 每个人
 

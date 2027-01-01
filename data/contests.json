@@ -13,8 +13,9 @@
     "occupancy": "连续 30 以内",
     "first_board_look": "0:30 以内"
   },
-  "upsolves_as_of": "2026-12-29 01:24",
+  "upsolves_as_of": "2027-01-01",
   "tasks_since": "2026-12-25",
+  "queue": {"since": "2027-01-01", "now": 3, "drop_after": 3},
   "contests": [
     {
       "id": "2026-12-13-ucup-s5-stage10",
@@ -118,6 +119,22 @@
         {"name": "广东榜", "rank": 73, "teams": 233, "zone": "", "note": ""}
       ],
       "screen": {"occupancy": {"minutes": 108, "kind": "累计", "problem": "B"}, "first_board_look": "1:34", "note": "B 连续最长 25 分钟"}
+    },
+    {
+      "id": "2026-12-30-gym104396",
+      "date": "2026-12-30",
+      "start": null,
+      "name": "2023 江苏省赛、CCPC 湖南邀请赛",
+      "code": "Gym 104396",
+      "problems": 12,
+      "minutes": 300,
+      "source": "submissions",
+      "recorded": {},
+      "boards": [
+        {"name": "江苏榜", "rank": 42, "teams": 169, "final": true, "zone": "", "note": "algoux 榜单合集，没有给奖牌数；再过一题最差第 15 名"},
+        {"name": "湖南榜", "rank": 50, "teams": 264, "final": true, "zone": "", "note": "algoux 榜单合集，没有给奖牌数；再过一题最差第 13 名"}
+      ],
+      "screen": {"occupancy": null, "first_board_look": null, "note": "录屏还没看"}
     }
   ]
 }

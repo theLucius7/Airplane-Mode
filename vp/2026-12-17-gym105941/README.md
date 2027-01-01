@@ -13,21 +13,21 @@
 
 ## 每道题
 
-| 题 | 正式队通过率 | 大类 | 赛中 | Lucius7 | xiandehuangyu | kingofscout |
-|---|---|---|---|---|---|---|
-| [D · 2025](https://codeforces.com/gym/105941/problem/D) | 99% 签到 | — | 0:06 xiandehuangyu | 队友过 | 自己写 | 队友过 |
-| [J · Ring Trick](https://codeforces.com/gym/105941/problem/J) | 99% 签到 | 枚举与模拟 | 0:14 Lucius7 | 自己写 | 队友过 | 队友过 |
-| [M · 川陀航空学院](https://codeforces.com/gym/105941/problem/M) | 92% 签到 | 图论与搜索 | 0:31 kingofscout，被拒 1 | 队友过 | 队友过 | 自己写 |
-| [H · 树论函数](https://codeforces.com/gym/105941/problem/H) | 85% 签到 | — | 0:16 xiandehuangyu | 队友过 | 自己写 | 队友过 |
-| [F · 幻形之路](https://codeforces.com/gym/105941/problem/F) | 64% 签到 | 图论与搜索 | 3:25 xiandehuangyu，被拒 8 | 12-17 补过 | 自己写 | 队友过 |
-| [G · 直径与最大独立集](https://codeforces.com/gym/105941/problem/G) | 63% 签到 | 构造与交互 | 1:37 Lucius7，被拒 1 | 自己写 | 队友过 | 队友过 |
-| [E · 双生魔咒](https://codeforces.com/gym/105941/problem/E) | 42% 中档 | 字符串 | 1:56 kingofscout，被拒 1 | 队友过 | 队友过 | 自己写 |
-| [C · Toxel 与宝可梦图鉴](https://codeforces.com/gym/105941/problem/C) | 8.1% 中档 | 数据结构 | 没交 | 没补 | 没补 | 12-18 补过 |
-| [B · 随机栈 II](https://codeforces.com/gym/105941/problem/B) | 6% 中档 | 计数与概率 | 没交 | 没过 | 没补 | 12-18 补过 |
-| [K · Ring Trick II](https://codeforces.com/gym/105941/problem/K) | 1.8% 难 | 计数与概率 | 没交 | — | — | 没补 |
-| [I · 有的兄弟，有的](https://codeforces.com/gym/105941/problem/I) | <1% 难 | 构造与交互 | 没交 | — | 没补 | — |
-| [L · Astral Decay](https://codeforces.com/gym/105941/problem/L) | <1% 难 | 几何 | 没交 | — | 没补 | — |
-| [A · Toxel 与独一无二的序列](https://codeforces.com/gym/105941/problem/A) | 0% 难 | 动态规划 | 没交 | — | — | — |
+| 题 | 正式队通过率 | 大类 | 赛中 | 思路 | Lucius7 | xiandehuangyu | kingofscout |
+|---|---|---|---|---|---|---|---|
+| [D · 2025](https://codeforces.com/gym/105941/problem/D) | 99% 签到 | — | 0:06 xiandehuangyu | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [J · Ring Trick](https://codeforces.com/gym/105941/problem/J) | 99% 签到 | 枚举与模拟 | 0:14 Lucius7 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [M · 川陀航空学院](https://codeforces.com/gym/105941/problem/M) | 92% 签到 | 图论与搜索 | 0:31 kingofscout，被拒 1 | Lucius7、kingofscout（推断） | 队友过 | 队友过 | 自己写 |
+| [H · 树论函数](https://codeforces.com/gym/105941/problem/H) | 85% 签到 | 数论与数学 | 0:16 xiandehuangyu | xiandehuangyu（推断） | 队友过 | 自己写 | 队友过 |
+| [F · 幻形之路](https://codeforces.com/gym/105941/problem/F) | 64% 签到 | 图论与搜索 | 3:25 xiandehuangyu，被拒 8 | xiandehuangyu（推断） | 12-17 补过 | 自己写 | 队友过 |
+| [G · 直径与最大独立集](https://codeforces.com/gym/105941/problem/G) | 63% 签到 | 构造与交互 | 1:37 Lucius7，被拒 1 | Lucius7（推断） | 自己写 | 队友过 | 队友过 |
+| [E · 双生魔咒](https://codeforces.com/gym/105941/problem/E) | 42% 中档 | 字符串 | 1:56 kingofscout，被拒 1 | xiandehuangyu（推断） | 队友过 | 队友过 | 自己写 |
+| [C · Toxel 与宝可梦图鉴](https://codeforces.com/gym/105941/problem/C) | 8.1% 中档 | 数据结构 | 读了没写 | xiandehuangyu（推断） | 没补 | 没补 | 12-18 补过 |
+| [B · 随机栈 II](https://codeforces.com/gym/105941/problem/B) | 6% 中档 | 计数与概率 | 写了没交 | kingofscout（推断） | 没过 | 没补 | 12-18 补过 |
+| [K · Ring Trick II](https://codeforces.com/gym/105941/problem/K) | 1.8% 难 | 计数与概率 | 没交 | — | — | — | 没补 |
+| [I · 有的兄弟，有的](https://codeforces.com/gym/105941/problem/I) | <1% 难 | 构造与交互 | 没交 | — | — | 没补 | — |
+| [L · Astral Decay](https://codeforces.com/gym/105941/problem/L) | <1% 难 | 几何 | 没交 | — | — | 没补 | — |
+| [A · Toxel 与独一无二的序列](https://codeforces.com/gym/105941/problem/A) | 0% 难 | 动态规划 | 没交 | — | — | — | — |
 
 ## 每个人
 
