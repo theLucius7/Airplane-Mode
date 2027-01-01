@@ -60,6 +60,7 @@ models/
 *.json
 !/data/contests.json
 !/data/submissions.csv
+!/data/problems.csv
 !/data/upsolves.csv
 
 # 网页是生成出来的，见 tools/web.py
