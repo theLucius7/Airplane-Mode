@@ -170,23 +170,27 @@ def report(vp, code, practiced=()):
     return files
 
 
-def practice(handle, rows):
+def beijing(pattern, moment):
+    return time.strftime(pattern, time.gmtime(int(moment) + 28800))
+
+
+def outcome(rows):
+    """题号 -> (哪天过的，过之前被拒几发)。日期按北京时间，没过就是空的。过了的在前，按通过的先后排。"""
     ok, bad = {}, {}
-    for s in rows:
-        if s["author"]["participantType"] != "PRACTICE":
-            continue
+    for s in sorted(rows, key=lambda s: s["id"]):
         p = problem(s)
         if p in ok:
             continue
         if s.get("verdict") == "OK":
-            ok[p] = time.strftime("%Y-%m-%d", time.gmtime(int(s["creationTimeSeconds"]) + 28800))
+            ok[p] = beijing("%Y-%m-%d", s["creationTimeSeconds"])
         elif SHORT.get(s.get("verdict")) in REJECTED:
             bad[p] = bad.get(p, 0) + 1
-    items = [f"{p} 已过（{day}）" for p, day in ok.items()]
-    items += [f"{p} 交了 {count} 次未过" for p, count in bad.items() if p not in ok]
-    print(f"PRACTICE 单列（UTC+8） · {handle}：" + ("，".join(items) or "没有提交"))
-    done = [[handle, p, "已过", day, bad.get(p, 0)] for p, day in ok.items()]
-    return done + [[handle, p, "未过", "", count] for p, count in bad.items() if p not in ok]
+    return {p: (ok.get(p, ""), bad.get(p, 0)) for p in [*ok, *(p for p in bad if p not in ok)]}
+
+
+def practice(rows):
+    """一场比赛的提交里赛后自己练的那部分。"""
+    return outcome(s for s in rows if s["author"]["participantType"] == "PRACTICE")
 
 
 def save(parent, files):
@@ -232,10 +236,20 @@ def main(argv=None):
             )
         owner = args.handles[0]
         vp = [s for s in rows[owner] if s["author"]["participantType"] == "VIRTUAL"]
-        practiced = [row for handle, entries in rows.items() for row in practice(handle, entries)]
+        practiced = []
+        for handle, entries in rows.items():
+            done = practice(entries)
+            practiced += [[handle, p, "已过" if d else "未过", d, n] for p, (d, n) in done.items()]
+            items = [
+                f"{p} 已过（{d}）" if d else f"{p} 交了 {n} 次未过" for p, (d, n) in done.items()
+            ]
+            print(f"PRACTICE 单列（UTC+8） · {handle}：" + ("，".join(items) or "没有提交"))
         if not vp:
             print("首账号没有 VIRTUAL 提交，未创建目录。", file=sys.stderr)
             return 1
+        if "startTimeSeconds" in vp[0]["author"]:
+            begin = beijing("%Y-%m-%d %H:%M:%S", vp[0]["author"]["startTimeSeconds"])
+            print(f"开赛 {begin}（北京时间），把钟点填进 contests.json 的 start，依据写“确认”")
         code = {}
         if credentials:
             try:

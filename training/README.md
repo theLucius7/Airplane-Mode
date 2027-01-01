@@ -67,7 +67,7 @@
 
 1. **验证：暴力和对拍。** 六场 62 发被拒，赛中没有跑成过一次对拍。12-27 的 11 发里，7 发的反例小到能手算。先把上面第 2 件事做掉。以后每场看两个数：被拒发数，目标 3 以内，12-24 是 6，12-27 是 11；同一题第三发被拒的次数，目标 0，12-27 是 A 和 B 两道。
 2. **后半场：清完签到题以后的三个小时。** 现在这段时间只出 0 到 3 题。做法都在守则里：过一题停两分钟，定下一题和谁写（第 6 条）；每 30 分钟看一次榜（第 1 条）；同一题第二次被拒就停（第 4 条）。以后每场看：最长无通过，目标 60 分钟以内，六场是 108、181、89、103、125、206；2:00 时榜上的下一题有没有人读。
-3. **补题：先补再打。** 约定是每场补到赛时过题数加 2。15 天打了 6 场，补题清单的 15 行都还有人没补完。12-27 这场只有 xiandehuangyu 补到了。建议把“12-27 的 B、K 三个人都过了”当作下一场开打的条件。
+3. **补题：先补再打。** 约定是每场补到赛时过题数加 2。15 天打了 6 场，到 12-29，[补题清单](#补题清单)上的 17 道都还有人没补完。12-27 这场只有 xiandehuangyu 补到了。建议把“12-27 的 B、K 三个人都过了”当作下一场开打的条件。
 4. **知识：对着没过的中档题补。** 七道没过的中档题就是最对口的训练题，在下面的[补题清单](#补题清单)里加粗。补完再接[专项题单](drills/README.md)，每人 30 题，第一轮排在 12-28 到 01-10。题单的分法和清单是一致的：数据结构、树和构造归 Lucius7，图论、几何和限时实现归 xiandehuangyu，贪心证明、计数概率和数论归 kingofscout。
 
 **两件事要三个人定**，都来自 12-27 的复盘，还没定：
@@ -101,23 +101,27 @@
 
 状态按 Codeforces 上各自账号的赛后提交填，加粗的是没过的中档题，先补。是不是独立写的要问本人，在别的平台补的查不到。
 
-| 题 | 要会什么 | 已经过了 | 还差谁 |
+<!-- ledger:begin upsolves -->
+| 题 | 要会什么 | 已经补过 | 还差谁 |
 |---|---|---|---|
-| **12-27 B** | 先用暴力把最优解的样子打出来再想；交之前估答案的最大值 | xiandehuangyu、kingofscout | Lucius7 |
-| **12-27 K** | 询问离线；先用一句话讲清“删掉一个元素，哪里会变” | xiandehuangyu（12-28，一发过） | Lucius7、kingofscout |
-| **12-24 D** | 换坐标以后，怎么不枚举所有点对 | xiandehuangyu | Lucius7、kingofscout |
-| 12-24 K，用换根重写 | 先把“从 u 换到 v”写成一行式子 | kingofscout | Lucius7 |
-| **12-19 D** | 枚举折返点改成前后缀最值 | 没有 | 三个人 |
-| **12-19 E** | 树的直径和中心，加点时增量维护 | xiandehuangyu | Lucius7、kingofscout |
-| 12-19 F，用阶梯线重写 | 每轮最多问 2n−1 次 | kingofscout | Lucius7 |
-| 12-19 G、C | exgcd 加整除分块；构造 | 没有 | kingofscout |
-| **12-17 C** | 用段代替点，线段树 | kingofscout | Lucius7 |
-| **12-17 B** | 概率 DP，前缀和 | kingofscout | Lucius7，交过 3 发没过 |
-| 12-17 K | 卷积 | 没有 | kingofscout |
-| 12-17 L、I | 凸包加双指针；函数图构造 | 没有 | xiandehuangyu |
-| 12-15 A | 找不变量，先用小数据打表 | xiandehuangyu、kingofscout | Lucius7，账号上过的那次是 kingofscout 的代码 |
-| 12-15 G | 试过的队 89% 都过了，赛时没人读 | kingofscout | 讲给另外两人 |
-| 12-13 G | 构造：不变量加 DFS 树 | 不在 Codeforces 上，自己填 | 三个人，kingofscout 先做 |
+| **[12-27 B · 梦中星河](https://codeforces.com/gym/106550/problem/B)** | 先用暴力把最优解的样子打出来再想；交之前估答案的最大值 | kingofscout（12-27）、xiandehuangyu（12-27） | Lucius7 |
+| **[12-27 K · 股票交易](https://codeforces.com/gym/106550/problem/K)** | 询问离线；先用一句话讲清“删掉一个元素，哪里会变” | xiandehuangyu（12-28） | Lucius7、kingofscout |
+| **[12-24 D · 距离之比](https://codeforces.com/gym/105158/problem/D)** | 换坐标以后，怎么不枚举所有点对 | xiandehuangyu（12-25） | Lucius7、kingofscout |
+| [12-24 K · 树上问题](https://codeforces.com/gym/105158/problem/K) | 先把“从 u 换到 v”写成一行式子 | kingofscout（12-25） | Lucius7（用换根重写） |
+| **[12-19 E · 回旋镖（Boomerang）](https://codeforces.com/gym/105143/problem/E)** | 树的直径和中心，加点时增量维护 | xiandehuangyu（12-24） | Lucius7、kingofscout |
+| **[12-19 D · 国际大胃王锦标赛（ICPC）](https://codeforces.com/gym/105143/problem/D)** | 枚举折返点改成前后缀最值 | 没有 | Lucius7、xiandehuangyu、kingofscout |
+| [12-19 F · 订制服装（Custom-Made Clothes）](https://codeforces.com/gym/105143/problem/F) | 每轮最多问 2n−1 次 | kingofscout（12-19） | Lucius7（用阶梯线重写） |
+| [12-19 C · 书包与最长上升子序列（TreeBag and LIS）](https://codeforces.com/gym/105143/problem/C) | 构造 | 没有 | kingofscout |
+| [12-19 G · 包装（Pack）](https://codeforces.com/gym/105143/problem/G) | exgcd 加整除分块 | 没有 | kingofscout |
+| **[12-17 C · Toxel 与宝可梦图鉴](https://codeforces.com/gym/105941/problem/C)** | 用段代替点，线段树 | kingofscout（12-18） | Lucius7 |
+| **[12-17 B · 随机栈 II](https://codeforces.com/gym/105941/problem/B)** | 概率 DP，前缀和 | kingofscout（12-18） | Lucius7（交过 3 发没过） |
+| [12-17 K · Ring Trick II](https://codeforces.com/gym/105941/problem/K) | 卷积 | 没有 | kingofscout |
+| [12-17 I · 有的兄弟，有的](https://codeforces.com/gym/105941/problem/I) | 函数图构造 | 没有 | xiandehuangyu |
+| [12-17 L · Astral Decay](https://codeforces.com/gym/105941/problem/L) | 凸包加双指针 | 没有 | xiandehuangyu |
+| [12-15 A · Arcade Lights](https://codeforces.com/contest/2296/problem/A) | 找不变量，先用小数据打表 | kingofscout（12-16）、xiandehuangyu（12-16） | Lucius7（代码是 kingofscout 的写法，不算 Lucius7 自己补的） |
+| [12-15 G · Garland Giveaway](https://codeforces.com/contest/2296/problem/G) | — | kingofscout（12-16） | 讲题：kingofscout（没讲，讲给另外两人。试过的队 89% 都过了，赛时没人读） |
+| 12-13 G · The Squirrel Game | 构造：不变量加 DFS 树 | 没有 | Lucius7（自己记）、xiandehuangyu（自己记）、kingofscout（自己记，三个人里先做） |
+<!-- ledger:end upsolves -->
 
 选做：12-27 的 H（kingofscout）和 J（xiandehuangyu），12-24 的 I（先做洛谷 [P3763](https://www.luogu.com.cn/problem/P3763)）和 G，12-13 的 N、M、L。
 
@@ -134,7 +138,7 @@
 
 更新的步骤：
 
-1. 补题进度：按 [playbook/facts.md](../playbook/facts.md) 重新取三个账号的 `user.status`、刷新台账，再更新这里的补题清单和三份分人页面里“欠着的题”，改掉页首的截止时间。专项题单做到哪了跑 `python3 tools/drill.py`。
+1. 补题进度：运行 `python3 tools/sync.py`，补题清单、专项题单和三份分人页面里“欠着的题”会一起更新。结论里引用了补题数的句子和页首的截止时间手改。
 2. 打完新的一场：先把这一场记进台账。分档的两张表加上这一场，同步改三份分人的页面。
 3. 分人页面的“反复出现的问题”和“到下一场之前”只在有新证据时改。做到了的写明从哪一场起做到，连续两场做到就删。
 4. 结论和“三件事”最多各三条。新加一条，就把做完的那条拿掉。

@@ -52,15 +52,27 @@ fonts/
 .cache/
 models/
 
-# 成果的源文件是 tex，PDF 由网页从它编出来（tools/web.py pdf），不进仓库
+# 成果写成 Markdown，PDF 由网页打印出来，不进仓库
 *.pdf
 
-# 表格和 JSON 只收台账，别处的多半是导出的原始数据
+# 表格和 JSON 只收台账和网页的依赖清单，别处的多半是导出的原始数据
 *.csv
 *.json
 !/data/contests.json
 !/data/submissions.csv
 !/data/upsolves.csv
+!/data/problems.csv
+!/data/tasks.csv
+!/data/issues.csv
+!/data/kinds.csv
+!/data/screen.csv
+!/site/package.json
+!/site/package-lock.json
+!/site/tsconfig.json
 
-# 网页是生成出来的，见 tools/web.py
+# 网页是生成出来的，见 site/README.md
+node_modules/
+site/dist/
+site/.astro/
+site/src/data/
 _site/

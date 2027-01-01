@@ -1,9 +1,13 @@
+---
+title: 关键的一步说得早，六场只被拒 9 发
+role: 出思路，自己的想法自己写，提交前把关
+good: 12-27 之后一天内补完 B、L、K，K 一发过。12-24 的 D，队里目前只有 xiandehuangyu 过了。
+fix: 赛中把想法交出来。一个人做题时，被拒以后先找反例再交。
+---
+
 # xiandehuangyu 的训练情况
 
-六场只被拒 9 发，关键的一步多半是 xiandehuangyu 先说出来的，补题也跟上了。欠的是赛中把想法交出来，和一个人做题时被拒以后先找反例。
-
 - **数据截至**　2026-12-29 01:24（北京时间）。[回到总览](README.md) · [赛时守则](../team/rules.md) · [台账](../data/summary.md)
-- **赛时分工**　出思路，自己的想法自己写，提交前把关。
 - **归属**　含按写法推断的，哪些确认过见[提交是谁写的](../team/attribution.md#确认过的归属)。
 
 ## 被拒和中档题
@@ -43,19 +47,21 @@
 
 ## 欠着的题
 
-**12-27 排的清单**（3 道必做，2 道加练）
+<!-- ledger:begin todo -->
+**现在做这几道**　12-30 之前。
 
-| | 题 | 状态 |
-|---|---|---|
-| 必做 1 | [12-27 K](https://codeforces.com/gym/106550/problem/K) | 12-28 一发过 |
-| 必做 2 | [25 广西 B](https://ac.nowcoder.com/acm/contest/110811/B)，限时写 | 在牛客，查不到，做完自己记 |
-| 必做 3 | [25 福建 H](https://codeforces.com/gym/105977/problem/H)，BFS 加分类讨论 | 没交 |
-| 加练 4 | [24 长春 G](https://codeforces.com/gym/105170/problem/G)，限时写 | 没交 |
-| 加练 5 | [25 东北 L](https://codeforces.com/gym/105924/problem/L) | 没交 |
+| 级别 | 题 | 怎么练 | 限时（分钟） | 现在 |
+|---|---|---|---|---|
+| 必做 1 | [12-27 K · 股票交易](https://codeforces.com/gym/106550/problem/K) | 练 set 操作，估运算次数、内存和收益上下界。 | 90 | 12-28 一发过 |
+| 必做 2 | [25 广西 B · Beats](https://ac.nowcoder.com/acm/contest/110811/B) | 限时实现，算清所有测试合计要枚举多少次。 | 30 | 自己记 |
+| 必做 3 | [25 福建 H · 难以控制的滑板火箭](https://codeforces.com/gym/105977/problem/H) | 写能读入数据的暴力，逐类核对 BFS 的结论。 | 60 | 没做 |
+| 加练 4 | [24 长春 G · Platform Game](https://codeforces.com/gym/105170/problem/G) | 想清楚后开始计时，20 分钟内完成实现。 | 30 | 没做 |
+| 加练 5 | [25 东北 L · 澡堂](https://codeforces.com/gym/105924/problem/L) | 再练一次用 set 维护变化的集合。 | 60 | 没做 |
 
-**补题清单上还差 xiandehuangyu 的 4 项**　12-19 的 D。12-17 的 L、I。12-13 的 G。每道要会什么见[总览的补题清单](README.md#补题清单)。
+**补题清单上还差 xiandehuangyu 的 4 道**　12-19 的 D；12-17 的 I、L；12-13 的 G。每道要会什么见[总览的补题清单](README.md#补题清单)。
 
-**[专项题单](drills/README.md#xiandehuangyu)**　30 题里 Codeforces 上能查的 21 题，还没有交过。第一轮 8 题排在 12-28 到 01-10。
+**[专项题单](drills/README.md#xiandehuangyu)**　30 题过了 0 题。其中 9 题不在 Codeforces 上，做完自己记。
+<!-- ledger:end todo -->
 
 ## 平时练的
 

@@ -3,25 +3,22 @@
 
 查会被提交的每个文件：像密钥的字符串、Drive 的链接和文件 ID、邮箱、本机路径；
 录屏、音频、字体、模型、压缩包；提交源码、字幕和整理稿；data/ 下的表和 vp/ 下的命名；
-PDF 和编译的中间文件（成果的源文件是 tex，PDF 由网页编出来）；tex 和版式放的位置；
-矢量图里嵌的位图、脚本和外链；Markdown 和 tex 里的相对链接、tex 用到的图；文件大小。
+PDF 和编译的中间文件（成果写成 Markdown，PDF 由网页打印）；tex 放的位置；
+矢量图里嵌的位图、脚本和外链；Markdown 里的相对链接和图；文件大小。
 查不到图片里的字。
 """
 
 import argparse
 import json
 from pathlib import Path
-import posixpath
 import re
 import subprocess
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import texdoc
-
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 20 * 1024 * 1024
-LEDGER = {"data/contests.json", "data/submissions.csv", "data/upsolves.csv"}
+TABLES = ("submissions", "upsolves", "problems", "tasks", "issues", "kinds", "screen")
+LEDGER = {"data/contests.json", *(f"data/{name}.csv" for name in TABLES)}
 BANNED = {
     "录屏或音频": {".mov", ".mp4", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".aac", ".flac"},
     "字幕": {".srt", ".vtt"},
@@ -44,10 +41,9 @@ BANNED = {
 }
 SOURCE = {".cpp", ".cc", ".cxx", ".c", ".h", ".hpp", ".py", ".java", ".rs", ".go", ".kt"}
 CODE_DIRS = {"参考代码", "对拍"}
-# 成果的源文件是 tex，版式在 tex/ 下。PDF 由网页从同一份 tex 编出来，不放进来。
-TEX_HOMES = ("vp", "training", "playbook", "templates")
-STYLES = {".cls", ".sty"}
-STYLE_HOME = "tex"
+# 成果写成 Markdown。tex/ 里只剩换网站以前的版式，等它删掉，这一条就是“tex 不进仓库”。
+TEX = {".tex", ".cls", ".sty"}
+TEX_HOME = "tex"
 PICTURE_HOMES = ("vp", "training", "playbook")
 IMAGES = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 SVG_EMBED = re.compile(
@@ -78,6 +74,8 @@ PATTERNS = [
     ("带签名的接口地址", re.compile(r"apiSig=[0-9A-Fa-f]{16,}")),
     ("本机路径", re.compile(r"(?:/Users|[A-Za-z]:\\Users)[/\\][^/\\\s\"'<>|()\[\]]+[/\\]")),
 ]
+# package-lock.json 里每个包的校验值，里面什么字符都有，会被认成文件 ID
+CHECKSUM = re.compile(r'"integrity": "sha512-[A-Za-z0-9+/]+=*"')
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
 EMAIL_OK = re.compile(r"noreply|@example\.|^git@github\.com$")
 LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
@@ -126,7 +124,7 @@ def check_name(name, ids):
         if suffix in group:
             yield f"{label}不进仓库"
     if parts[0] == "data" and suffix in {".csv", ".json"} and name not in LEDGER:
-        yield "data/ 下的 CSV 和 JSON 只收三份公开台账，导出表留在工作目录"
+        yield "data/ 下的 CSV 和 JSON 只收台账（见 data/README.md），导出表留在工作目录"
     if {"赛场讨论", "VP记录"} & set(parts[:-1]) or re.search(
         r"逐字稿|转写|赛场讨论|讨论节选|对话记录|对话整理稿|transcript|^trans(?:[_.-]|$)",
         stem,
@@ -145,16 +143,15 @@ def check_name(name, ids):
         if suffix in SOURCE and not CODE_DIRS & set(parts[2:-1]):
             yield "vp/ 下的代码只放在 参考代码/ 或 对拍/ 里"
     if suffix == ".pdf":
-        yield "PDF 不进仓库：成果的源文件是 tex，PDF 由网页从它编出来"
-    if suffix == ".tex" and parts[0] not in TEX_HOMES:
-        yield "tex 是成果的源文件或成果里的图，只放在 vp/、training/、playbook/ 或 templates/ 下"
-    if suffix in STYLES and parts[0] != STYLE_HOME:
-        yield "版式文件只放在 tex/ 下"
+        yield "PDF 不进仓库：成果写成 Markdown，PDF 由网页打印出来"
+    if suffix in TEX and parts[0] != TEX_HOME:
+        yield "成果写成 Markdown，不收 tex"
     if suffix in IMAGES | {".svg"} and (parts[0] not in PICTURE_HOMES or len(parts) < 2):
         yield "图片只放在 vp/、training/ 或 playbook/ 下"
 
 
 def check_text(text):
+    text = CHECKSUM.sub("", text)
     for label, pattern in PATTERNS:
         if pattern.search(text):
             yield f"里面有{label}"
@@ -202,21 +199,6 @@ def check_links(root, name, text, names):
     return check_targets(root, name, LINK.findall(INLINE.sub("", FENCE.sub("", text))), names)
 
 
-def check_tex(root, name, text, names):
-    """tex 里 \\href 的相对链接，和 \\includegraphics 用到的图。图不写扩展名时，要有同名的 SVG、tex 或位图。"""
-    yield from check_targets(root, name, texdoc.hrefs(text), names)
-    folder = posixpath.dirname(name)
-    for picture in texdoc.pictures(text):
-        rel = posixpath.normpath(posixpath.join(folder, picture))
-        named = (
-            [rel]
-            if posixpath.splitext(picture)[1]
-            else [rel + e for e in sorted({".svg", ".tex"} | IMAGES)]
-        )
-        if not any(n in names for n in named):
-            yield f"找不到图：{picture}"
-
-
 def scan(root):
     root = Path(root)
     names = tracked(root)
@@ -250,8 +232,6 @@ def scan(root):
                     problems += check_svg(text)
                 if name.lower().endswith(".md"):
                     problems += check_links(root, name, text, known)
-                if suffix == ".tex":
-                    problems += check_tex(root, name, text, known)
         errors += [f"{name}：{p}" for p in dict.fromkeys(problems)]
     return names, errors, notes
 

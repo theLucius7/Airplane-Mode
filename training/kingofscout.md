@@ -1,9 +1,13 @@
+---
+title: 补的 11 题有 10 题一发过，赛中主写的还没有
+role: 主码手，写对拍，计时和止损，守则第 4、5 条的执行人
+good: 12-24 的 D，式子和坐标变换都是 kingofscout 推出来的。12-27 的 B 赛后 54 分钟一发补过。
+fix: 交之前验证，被拒以后停手。
+---
+
 # kingofscout 的训练情况
 
-每场都在两天内补题，补的 11 题里 10 题一发过，推导和读代码找错都强。赛中主写的题却没有一题一发过，欠的是交之前验证，和被拒以后停手。
-
 - **数据截至**　2026-12-29 01:24（北京时间）。[回到总览](README.md) · [赛时守则](../team/rules.md) · [台账](../data/summary.md)
-- **赛时分工**　主码手，写对拍，计时和止损。守则第 4、5 条的执行人。
 - **归属**　含按写法推断的，哪些确认过见[提交是谁写的](../team/attribution.md#确认过的归属)。
 
 ## 被拒和中档题
@@ -41,19 +45,21 @@
 
 ## 欠着的题
 
-**12-27 排的清单**（3 道必做，2 道加练）
+<!-- ledger:begin todo -->
+**现在做这几道**　12-30 之前。
 
-| | 题 | 状态 |
-|---|---|---|
-| 必做 1 | [12-27 K](https://codeforces.com/gym/106550/problem/K) | 没交 |
-| 必做 2 | [25 福建 L](https://codeforces.com/gym/105977/problem/L)，结论题 | 没交 |
-| 必做 3 | [24 长春 L](https://codeforces.com/gym/105170/problem/L)，贪心加分类讨论 | 没交 |
-| 加练 4 | [24 西安 D](https://www.luogu.com.cn/problem/P10556) | 在洛谷，查不到，做完自己记 |
-| 加练 5 | [24 山东 D](https://codeforces.com/gym/105385/problem/D)，贪心 | 没交 |
+| 级别 | 题 | 怎么练 | 限时（分钟） | 现在 |
+|---|---|---|---|---|
+| 必做 1 | [12-27 K · 股票交易](https://codeforces.com/gym/106550/problem/K) | 测最小、最大、恰好相等和样例未覆盖的分支。 | 90 | 没做 |
+| 必做 2 | [25 福建 L · 众数](https://codeforces.com/gym/105977/problem/L) | 把推导的结论与小数据暴力逐项比较。 | 30 | 没做 |
+| 必做 3 | [24 长春 L · Recharge](https://codeforces.com/gym/105170/problem/L) | 先写一句贪心证明，再把随机范围开到 30 对拍。 | 30 | 没做 |
+| 加练 4 | [24 西安 D · Make Them Straight](https://www.luogu.com.cn/problem/P10556) | 先在纸上算枚举总次数，确认能跑完再写。 | 30 | 自己记 |
+| 加练 5 | [24 山东 D · Hero of the Kingdom](https://codeforces.com/gym/105385/problem/D) | 先算出贪心过程最多执行几轮。 | 30 | 没做 |
 
-**补题清单上还差 kingofscout 的 8 项**　12-27 的 K。12-24 的 D。12-19 的 D、E、G、C。12-17 的 K。12-13 的 G。另有一件：把 12-15 的 G 讲给另外两人。每道要会什么见[总览的补题清单](README.md#补题清单)。
+**补题清单上还差 kingofscout 的 8 道**　12-27 的 K；12-24 的 D；12-19 的 E、D、C、G；12-17 的 K；12-13 的 G（三个人里先做）。另外要给队友讲 12-15 G。每道要会什么见[总览的补题清单](README.md#补题清单)。
 
-**[专项题单](drills/README.md#kingofscout)**　30 题里 Codeforces 上能查的 26 题，还没有交过。第一轮 8 题排在 12-28 到 01-10。
+**[专项题单](drills/README.md#kingofscout)**　30 题过了 0 题。其中 4 题不在 Codeforces 上，做完自己记。
+<!-- ledger:end todo -->
 
 ## 平时练的
 
