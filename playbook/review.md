@@ -1,15 +1,15 @@
 # 打完一场，做复盘
 
-一场 VP 打完要交三样东西：这一场记进台账；一份复盘 `vp/<场次>/review.md`，里面有三个人各自到下一场 VP 前的清单；把新知道的事写回仓库。复盘只写这一份 Markdown，需要看排版或 PDF 时在本机用 `tools/web.py` 生成网页并导出 PDF。报告开头要让全队在十分钟内看懂主要丢分点和下一场的动作，细节和证据放后面。
+一场 VP 打完要交三样东西：这一场记进台账；一份复盘 `vp/<场次>/review.tex`，里面有三个人各自到下一场 VP 前的清单；把新知道的事写回仓库。报告开头要让全队在十分钟内看懂主要丢分点和下一场的动作，细节和证据放后面。
 
-复盘要回答哪些问题、赛后三个时间点该留什么、答案写在哪一节，见 [after-vp/](after-vp/README.md) 的第 2、5、6 节（可打印[整理单](after-vp/sheet.md)）。下面是做的顺序。
+复盘要回答哪六个问题、答案写在哪一节，见[一场 VP 打完要学会什么](after-vp/README.md#1-六个问题)。下面是做的顺序。
 
 ## 1. 读现状
 
 - [data/summary.md](../data/summary.md)：历次成绩、指标、三个人的合计和每场明细。
 - [team/rules.md](../team/rules.md)：七条守则。
 - [training/README.md](../training/README.md)：每个人的老问题和训练方向。
-- 上一场的成果：`vp/<上一场>/review.md`，重点看讲下一场的那一节和个人清单。模板里这一节叫“下一场怎么验”，前几场的报告叫“下一场先改这三件事”一类的名字。
+- 上一场的成果：`vp/<上一场>/review.tex`，重点看讲下一场的那一节和个人清单。模板里这一节叫“下一场怎么验”，前几场的报告叫“下一场先改这三件事”一类的名字。
 
 复盘要回答的第一个问题是：上次定的事，这次做到没有。
 
@@ -39,13 +39,13 @@
 
 ## 7. 写和上网页
 
-按 [report.md](report.md)：写 `review.md`，生成网页，在网页上和导出的 PDF 里逐页检查，放进 `vp/<场次>/`。
+按 [report.md](report.md)：写 `review.tex`，生成网页，编出 PDF，在网页上和 PDF 里逐页检查，放进 `vp/<场次>/`。
 
 ## 8. 写回和交代
 
 - 运行 `python3 tools/ledger.py render`，首页的成绩表、[data/summary.md](../data/summary.md) 和这一场的事实页会跟着更新。
 - 每个人的状态有新证据，按 [member-state.md](member-state.md) 更新 `training/`；下一场和补题按 [next-problems.md](next-problems.md)。
-- Lucius7 这次新定的事记进 [team/decisions.md](../team/decisions.md)。
+- Lucius7 这次新定的事记进 [team/decisions.md](../team/decisions.md)。这一场最该学会的一件，加进[一场 VP 打完要学会什么](after-vp/README.md#2-六场各自最该学会的)的表，上一场的“学会了没有”跟着改。
 - 跑完 [AGENTS.md](../AGENTS.md) 里的两条检查，开 PR。
 - 告诉 Lucius7：做了什么，哪些是推断，缺哪些材料，哪些等确认。
 

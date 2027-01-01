@@ -1,5 +1,5 @@
 // 飞行模式网页上的几个小动作。不开脚本也能读，这里只管：切换深浅色、导出 PDF、
-// 图上的提示、展开和收起折叠的内容、目录跟着滚动。
+// 把成果的 PDF 放进页面、图上的提示、展开和收起折叠的内容、目录跟着滚动。
 (() => {
   const root = document.documentElement;
 
@@ -43,13 +43,38 @@
     });
   });
 
+  // 成果有三种看法：正文、PDF、tex。显示哪一种由网址里的 #pdf、#tex 和样式表管，这里做两件事：
+  // 标出现在是哪一种；第一次看 PDF 时才把它放进页面，不看就不下载。
+  const tabs = [...document.querySelectorAll(".views a")];
+  const frame = document.querySelector("[data-pdf]");
+  const view = () => {
+    const now = location.hash === "#pdf" ? "pdf" : location.hash === "#tex" ? "tex" : "text";
+    tabs.forEach((a) => {
+      if (a.dataset.view === now) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    });
+    if (now !== "pdf" || !frame || frame.dataset.done) return;
+    frame.dataset.done = "1";
+    // 手机和平板的浏览器在页面里只显示 PDF 的第一页，或者干脆不显示，留着“打开”的按钮更好用。
+    const touch = matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (navigator.pdfViewerEnabled === false || touch) return;
+    const pdf = document.createElement("iframe");
+    pdf.src = frame.dataset.pdf + "#navpanes=0&view=FitH";
+    pdf.title = frame.dataset.title + "（PDF）";
+    frame.replaceChildren(pdf);
+  };
+  if (tabs.length) {
+    addEventListener("hashchange", view);
+    view();
+  }
+
   // 折叠的内容多于一处时，给一个全部展开的按钮。
   const folds = [...document.querySelectorAll("article details")];
   const meta = document.querySelector(".meta");
   if (folds.length > 1 && meta) {
     const all = document.createElement("button");
     all.type = "button";
-    all.className = "btn quiet";
+    all.className = "btn quiet folds";
     const label = () => (all.textContent = folds.every((d) => d.open) ? "收起全部折叠" : "展开全部折叠");
     all.addEventListener("click", () => {
       const open = !folds.every((d) => d.open);
@@ -58,7 +83,7 @@
     });
     folds.forEach((d) => d.addEventListener("toggle", label));
     label();
-    meta.insertBefore(all, meta.querySelector("span"));
+    meta.insertBefore(all, meta.querySelector(".stamp"));
   }
 
   // 图上的提示：鼠标移上去、键盘聚焦、手指点一下都能看到。第一行是数值。

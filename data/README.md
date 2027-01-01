@@ -19,11 +19,11 @@ python3 tools/ledger.py check                # 对账
 python3 tools/ledger.py render               # 重新生成各页
 ```
 
-新的一场怎么记进来，见 [playbook/facts.md](../playbook/facts.md)。`show <场次 id> --head` 只打印一行，不写文件，不需要访问 Drive。把这一行放在[复盘的开头](../templates/review.md)，台账改过就重新取。
+新的一场怎么记进来，见 [playbook/facts.md](../playbook/facts.md)。`show <场次 id> --head` 只打印一行，不写文件，不需要访问 Drive。把这一行放在[复盘的开头](../templates/review.tex)，台账改过就重新取。
 
 ## 对账查什么
 
-`check` 在 CI 里每次都跑：
+`check` 提交前跑，查这些：
 
 - 从 `submissions.csv` 重算每场的过题顺序、罚时、被拒、首交通过和最长无通过，必须等于 `contests.json` 里 `recorded` 登记的数。登记的数是和平台榜单核对过、写进复盘报告的数；两边不等，说明有一边被改错了。
 - 每条提交只进一个分组：首次通过、被拒、编译错误、过题后再交、其他，加起来等于总数。

@@ -6,8 +6,6 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 仓库里的守则、码风和数字都是我们自己的，不是通用模板。想拿去用，自己改。
 
-**网页与 PDF**：需要排好版的网页或 PDF 时，用 [tools/web.py](tools/README.md#网页和-pdf) 在本机按需生成（不再通过 GitHub Actions 自动部署），每一页都能导出 PDF。
-
 <!-- web:tiles -->
 
 ## 成绩
@@ -15,12 +13,12 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 <!-- ledger:begin results -->
 | 日期 | 比赛 | 过题，按通过先后 | 罚时 | 折合正式榜 | 这一场 |
 |---|---|---|---|---|---|
-| 12-13 | UCup 第 5 赛季第 10 站 | 6/14：F I D H J E | 1053 | 33/63，前 52% | [事实页](vp/2026-12-13-ucup-s5-stage10/README.md)、[复盘与补题提示](vp/2026-12-13-ucup-s5-stage10/review.md) |
-| 12-15 | NERC 2026 决赛镜像赛（CF 2296） | 3/13：D E F | 343 | 168/386，前 44% | [事实页](vp/2026-12-15-cf2296/README.md)、[VP 复盘与题解](vp/2026-12-15-cf2296/review.md) |
-| 12-17 | 2025 CCPC 郑州邀请赛（Gym 105941） | 7/13：D J H M G E F | 705 | 118/433，前 27%，银牌区 | [事实页](vp/2026-12-17-gym105941/README.md)、[VP 复盘](vp/2026-12-17-gym105941/review.md) |
-| 12-19 | 2024 ICPC 武汉邀请赛（Gym 105143） | 5/13：I K B F M | 777 | 46/220，前 21%，银牌区（估） | [事实页](vp/2026-12-19-gym105143/README.md)、[VP 复盘](vp/2026-12-19-gym105143/review.md)、[题解](vp/2026-12-19-gym105143/solutions.md) |
-| 12-24 | 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） | 9/13：F M J B A H L K C | 910 | 30/424，前 7%，金牌区 | [事实页](vp/2026-12-24-gym105158/README.md)、[VP 复盘](vp/2026-12-24-gym105158/review.md) |
-| 12-27 | 2026 江苏省赛、广东省赛（Gym 106550） | 5/12：C I F A L | 595 | 江苏榜 62/178，前 35%，铜牌区 | [事实页](vp/2026-12-27-gym106550/README.md)、[VP 复盘](vp/2026-12-27-gym106550/review.md) |
+| 12-13 | UCup 第 5 赛季第 10 站 | 6/14：F I D H J E | 1053 | 33/63，前 52% | [事实页](vp/2026-12-13-ucup-s5-stage10/README.md)、[复盘与补题提示](vp/2026-12-13-ucup-s5-stage10/review.tex) |
+| 12-15 | NERC 2026 决赛镜像赛（CF 2296） | 3/13：D E F | 343 | 168/386，前 44% | [事实页](vp/2026-12-15-cf2296/README.md)、[VP 复盘与题解](vp/2026-12-15-cf2296/review.tex) |
+| 12-17 | 2025 CCPC 郑州邀请赛（Gym 105941） | 7/13：D J H M G E F | 705 | 118/433，前 27%，银牌区 | [事实页](vp/2026-12-17-gym105941/README.md)、[VP 复盘](vp/2026-12-17-gym105941/review.tex) |
+| 12-19 | 2024 ICPC 武汉邀请赛（Gym 105143） | 5/13：I K B F M | 777 | 46/220，前 21%，银牌区（估） | [事实页](vp/2026-12-19-gym105143/README.md)、[VP 复盘](vp/2026-12-19-gym105143/review.tex)、[题解](vp/2026-12-19-gym105143/solutions.tex) |
+| 12-24 | 2024 CCPC 郑州邀请赛暨河南省赛（Gym 105158） | 9/13：F M J B A H L K C | 910 | 30/424，前 7%，金牌区 | [事实页](vp/2026-12-24-gym105158/README.md)、[VP 复盘](vp/2026-12-24-gym105158/review.tex) |
+| 12-27 | 2026 江苏省赛、广东省赛（Gym 106550） | 5/12：C I F A L | 595 | 江苏榜 62/178，前 35%，铜牌区 | [事实页](vp/2026-12-27-gym106550/README.md)、[VP 复盘](vp/2026-12-27-gym106550/review.tex) |
 
 12-27 同一套题还有广东榜 73/233，前 31%。
 <!-- ledger:end results -->
@@ -59,9 +57,9 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 
 ## 成果怎么看
 
-每场的复盘在 [vp/](vp/README.md) 下按场次放。每份成果只有一份 Markdown：在 GitHub 上直接看，或者用 [tools/web.py](tools/README.md#网页和-pdf) 在本机生成网页看排好版的；要 PDF，用脚本导出或在本地网页点“导出 PDF”，文件名带日期和比赛。每个场次目录里还有一页事实：成绩、每个人的明细、每一发提交。
+每场一个目录，在 [vp/](vp/README.md) 下：一页事实（成绩、每个人的明细、每一发提交）和一份复盘。复盘写成 tex，在 GitHub 上打开看到的是源文件。要看排好版的，在本机生成网页，复盘的标题下面有“正文”“PDF”“tex”三个按钮，其余每一页也能导出 PDF。命令和要装的东西见 [tools/README.md](tools/README.md#网页和-pdf)。
 
-一场 VP 打完要留下什么、学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)：每场复盘要回答的六个问题、赛后三个时间点的做法、打过的六场各一张学习单，以及一张双面打印的[整理单](playbook/after-vp/sheet.md)。
+一场 VP 打完要学会什么，见 [playbook/after-vp/](playbook/after-vp/README.md)，赛后当场填的[整理单](playbook/after-vp/sheet.md)也在那里。
 
 ## 怎么用
 
@@ -90,9 +88,7 @@ Lucius7、xiandehuangyu、imper0r，三个人的 ICPC / CCPC 队伍。我们用 
 | [training/](training/README.md) | 三个人的训练情况和方向 |
 | [playbook/](playbook/README.md) | 流程：复盘、找材料、算成绩、折合名次、逐发找原因、写报告、看状态、推题 |
 | [tools/](tools/README.md) | 脚本：台账、拉提交、折合名次、对拍、提交前检查、生成网页 |
-| `web/` | 网页的样式和脚本。内容就是上面这些目录里的 Markdown |
+| `tex/`、`web/` | 成果的 tex 版式，网页的样式和脚本。网页的内容就是上面这些目录里的 tex 和 Markdown |
 | `templates/` | 复盘的模板 |
 
-## 不在这里的东西
-
-录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接留在仓库外。复盘只写影响比赛的决定、赛时和依据。脚本会对账并检查常见的误传，需要看排版或导出 PDF 时在本机生成网页再逐页核对。
+录屏、音频、对话整理稿、逐字稿、提交的源码、题面和 Drive 的链接都留在仓库外。
