@@ -8,7 +8,7 @@ upto: 12-27
 
 # kingofscout 的训练情况
 
-- **数据截至**　2026-12-29 01:24（北京时间），补题的数到 2027-01-01。12-30 那场还没复盘，没有算进来。[回到总览](README.md) · [赛时守则](../team/rules.md) · [台账](../data/summary.md)
+- **数据截至**　2026-12-29 01:24（北京时间）。12-30 那场还没复盘，没有算进来。补题另算，截止时间在[欠着的题](#欠着的题)末尾。[回到总览](README.md) · [赛时守则](../team/rules.md) · [台账](../data/summary.md)
 - **归属**　含按写法推断的，哪些确认过见[提交是谁写的](../team/attribution.md#确认过的归属)。
 
 ## 被拒和中档题
@@ -21,7 +21,7 @@ upto: 12-27
 
 ## 做得好的
 
-- **补题快。** Codeforces 上的六场每场都在两天内补，一共 13 题。12-15 的 G 和 12-17 的 B、C，队里目前只有 kingofscout 过了。12-27 的 B 赛后 54 分钟一发补过。
+- **补题快。** Codeforces 上的六场每场都在两天内补，大多一发过。12-15 的 G 和 12-17 的 B、C，队里目前只有 kingofscout 过了。12-27 的 B 赛后 54 分钟一发补过。
 - **推导强。** 12-24 的 D，式子和坐标变换都是 kingofscout 推出来的。12-27 的 B，答案在 x 的四分之一次方量级也是 kingofscout 估出来的。
 - **读别人的代码找错快。** 12-17 不到 4 分钟看出一处 `break` 应该是 `continue`。12-27 的 4:03 问出队友那份 B 的二分不单调。
 - **12-27 的 A 做法第一发就是对的**，二分答案加区间合并，错在边界。这一场主写通过 2 题，和 12-17 一样，是自己六场里最多的。
@@ -42,7 +42,6 @@ upto: 12-27
 
 - 12-13 以来打了 2 场个人赛：12-14 的 Educational Round 197 和 12-26 的 Round 1144（Div. 2）。一共 7 题，5 题第一发过，被拒 3 发。
 - 另外做了 6 道练习，过了 5 道：Educational Round 197 的 E（被拒 2 发后过）、Round 1144 的 D、Rutgers 2024 秋季赛（Gym 105712）的 E 和 L、Gym 105698 的 D。24 昆明邀请赛的 A 交了 2 发没过。
-- 12-29 补过 12-27 的 L（一发过）和 K（被拒 4 发后过），12-31 补过 12-30 的 E（一发过）。
 
 ## 欠着的题
 
@@ -55,7 +54,7 @@ upto: 12-27
 | 2 | [12-19 D · 国际大胃王锦标赛（ICPC）](https://codeforces.com/gym/105143/problem/D) | 16% | 枚举折返点改成前后缀最值 | 60 | 没做 |
 | 3 | [25 ICPC 南昌 I · Dating Day](https://codeforces.com/gym/105911/problem/I) | 专项 | 组合数和容斥。交前造最小、最大两组数据 | 30 | 没做 |
 
-做完一道，按这个顺序补上来：[12-15 H](https://codeforces.com/contest/2296/problem/H)（9.8%）、[12-24 D](https://codeforces.com/gym/105158/problem/D)（8.7%）、[12-15 I](https://codeforces.com/contest/2296/problem/I)（6.5%）、[12-15 B](https://codeforces.com/contest/2296/problem/B)（6.2%）、[12-30 L](https://codeforces.com/gym/104396/problem/L)（5.3%）。
+做完一道，按这个顺序补上来：[12-15 H](https://codeforces.com/contest/2296/problem/H)（9.8%）、[12-24 D](https://codeforces.com/gym/105158/problem/D)（8.7%）、[12-15 I](https://codeforces.com/contest/2296/problem/I)（6.5%）、[12-15 B](https://codeforces.com/contest/2296/problem/B)（6.2%）。
 
 不急的：
 
@@ -70,7 +69,7 @@ upto: 12-27
 
 [专项题单](drills/README.md#kingofscout)一次做一道，30 题过了 0 题。其中 4 题不在 Codeforces 上，做完自己记。
 
-补题记录截至 2027-01-01。
+补题记录截至 2027-01-02 00:35。
 <!-- ledger:end queue -->
 
 ## 平时练的

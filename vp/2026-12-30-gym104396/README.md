@@ -23,7 +23,7 @@
 | [K · Similarity (Hard Version)](https://codeforces.com/gym/104396/problem/K) | 46% 中档 | 构造与交互 | 2:30 kingofscout，被拒 2 | 待确认 | 队友过 | 队友过 | 自己写 |
 | [F · Timaeus](https://codeforces.com/gym/104396/problem/F) | 40% 中档 | 计数与概率 | 2:51 Lucius7，被拒 3 | 待确认 | 自己写 | 队友过 | 队友过 |
 | [E · LCM Plus GCD](https://codeforces.com/gym/104396/problem/E) | 5.9% 中档 | 数论与数学 | 写了没交 | — | 没补 | 没补 | 12-31 补过 |
-| [L · Architect](https://codeforces.com/gym/104396/problem/L) | 5.3% 中档 | 几何 | 没交 | — | 没补 | 没补 | 没补 |
+| [L · Architect](https://codeforces.com/gym/104396/problem/L) | 5.3% 中档 | 几何 | 没交 | — | 没补 | 没补 | 01-01 补过 |
 | [G · Moving Boxes](https://codeforces.com/gym/104396/problem/G) | <1% 难 | 贪心与结论 | 没交 | — | — | — | — |
 | [B · Honkai in TAIKULA](https://codeforces.com/gym/104396/problem/B) | 0% 难 | 图论与搜索 | 写了没交 | — | 12-30 补过 | — | — |
 | [C · GG and YY's Game](https://codeforces.com/gym/104396/problem/C) | 0% 难 | 贪心与结论 | 没交 | — | — | — | — |
@@ -35,7 +35,7 @@
 |---|---|---|---|
 | Lucius7 | A 1:22、F 2:51 | 4：A 1、F 3 | B |
 | xiandehuangyu | I 0:03（一发过）、H 0:34 | 1：H 1 | — |
-| kingofscout | J 0:21（一发过）、K 2:30 | 2：K 2 | E |
+| kingofscout | J 0:21（一发过）、K 2:30 | 2：K 2 | E、L |
 
 ## 录屏里发现的
 
