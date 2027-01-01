@@ -2031,6 +2031,10 @@ button.all {
   .habits .d {
     width: auto;
   }
+  /* 手机上一行放得下 6 场 */
+  .habits .d:nth-last-child(n + 8) {
+    display: none;
+  }
   .habits td.d::after {
     content: attr(data-h);
     display: block;

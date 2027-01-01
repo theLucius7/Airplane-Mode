@@ -1,11 +1,12 @@
 ---
-// 场次列表。首页和“比赛”页用同一份
-import { contests, contestUrl } from '../lib/book';
+// 场次列表，新的在前。首页和“比赛”页用同一份
+import { contests, contestUrl, type Contest } from '../lib/book';
 import Tiles from './Tiles.astro';
+const { list = contests } = Astro.props as { list?: Contest[] };
 ---
 
 <ol class="games">
-  {[...contests].reverse().map((c) => (
+  {[...list].reverse().map((c) => (
     <li>
       <span class="when">{c.day}</span>
       <span class="name">

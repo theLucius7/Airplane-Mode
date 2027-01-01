@@ -6,8 +6,10 @@ import Gaps from '../components/Gaps.astro';
 import Key from '../components/Key.astro';
 import Next from '../components/Next.astro';
 import Base from '../layouts/Base.astro';
-import { book, caught, contests, contestUrl, latest, mark, members, memberUrl, plan } from '../lib/book';
-const ranked = contests.filter((c) => c.boards.length);
+import { book, caught, contests, contestUrl, href, latest, mark, members, memberUrl, plan } from '../lib/book';
+// 折线画最近 12 场。超过 7 场，字隔一个写一个，没写的点上去看
+const ranked = contests.filter((c) => c.boards.length).slice(-12);
+const said = (i: number) => ranked.length <= 7 || (ranked.length - 1 - i) % 2 === 0;
 const top = Math.max(60, ...ranked.map((c) => c.boards[0].percent + 10));
 const ticks = Array.from({ length: Math.floor(top / 20) + 1 }, (_, i) => i * 20);
 const points = ranked.map((c, i) => ({
@@ -83,13 +85,17 @@ const middle = `名次差在中档题，${mid.length} 道过了 ${mid.filter((q)
                 aria-label={`${c.day} ${c.name} 前 ${b.percent}%`}
                 data-tip={`${c.day} ${c.name}\n${b.name}第 ${b.rank} / ${b.teams} 名，前 ${b.percent}%${b.zone && `，${b.zone}`}\n过 ${c.solved.length}/${c.problems} 题，罚时 ${c.penalty}`}
               />
-              <span class={`lab ${place(i)}`} style={`left:${x}%;top:${y}%`}>
-                <b>前 {b.percent}%</b>
-                {b.zone.replace('（估）', '')}
-              </span>
-              <span class="x" style={`left:${x}%`}>
-                {c.day}
-              </span>
+              {said(i) && (
+                <>
+                  <span class={`lab ${place(i)}`} style={`left:${x}%;top:${y}%`}>
+                    <b>前 {b.percent}%</b>
+                    {b.zone.replace('（估）', '')}
+                  </span>
+                  <span class="x" style={`left:${x}%`}>
+                    {c.day}
+                  </span>
+                </>
+              )}
             </>
           ))}
         </div>
@@ -162,10 +168,13 @@ const middle = `名次差在中档题，${mid.length} 道过了 ${mid.filter((q)
     </section>
     <section id="成绩">
       <div class="head">
-        <h2>打过的场次</h2>
+        <h2>最近几场</h2>
         <Key />
       </div>
-      <Contests />
+      <Contests list={contests.slice(-6)} />
+      <p class="after">
+        <a href={href('/vp/')}>全部 {contests.length} 场，每场的指标和反复出现的问题</a>
+      </p>
     </section>
   </main>
 </Base>

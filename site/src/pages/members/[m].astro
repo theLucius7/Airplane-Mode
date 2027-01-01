@@ -332,38 +332,48 @@ const sections: [string, string][] = [
           </span>
         </p>
       </div>
-      <ol class="games mine">
-        {[...contests].reverse().map((c) => (
-          <li>
-            <span class="when">{c.day}</span>
-            <span class="name">
-              <a href={contestUrl(c)}>{c.name}</a>
-            </span>
-            <div class="tiles">
-              {c.list.map((q) => {
-                const wanted = q.due && q.who[m] === 'none';
-                return (
-                  <span
-                    class={`tile ${wanted ? 'due' : q.who[m]}`}
-                    title={`${q.p} ${q.name}：${wanted ? '该补还没补' : MINE[q.who[m]]}`}
-                  >
-                    {q.p}
-                  </span>
-                );
-              })}
-            </div>
-            <span class="score small">
-              {c.detailed ? (
-                <>
-                  补了 <b>{c.ups[m]}</b>/2
-                </>
-              ) : (
-                <span class="quiet">不在 Codeforces 上</span>
-              )}
-            </span>
-          </li>
-        ))}
-      </ol>
+      {[contests.slice(-8), contests.slice(0, -8)].map((games, i) => {
+        const Box = i ? 'details' : 'div';
+        return (
+          games.length > 0 && (
+            <Box class="more">
+              {i > 0 && <summary>更早的 {games.length} 场</summary>}
+              <ol class="games mine">
+                {[...games].reverse().map((c) => (
+                  <li>
+                    <span class="when">{c.day}</span>
+                    <span class="name">
+                      <a href={contestUrl(c)}>{c.name}</a>
+                    </span>
+                    <div class="tiles">
+                      {c.list.map((q) => {
+                        const wanted = q.due && q.who[m] === 'none';
+                        return (
+                          <span
+                            class={`tile ${wanted ? 'due' : q.who[m]}`}
+                            title={`${q.p} ${q.name}：${wanted ? '该补还没补' : MINE[q.who[m]]}`}
+                          >
+                            {q.p}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <span class="score small">
+                      {c.detailed ? (
+                        <>
+                          补了 <b>{c.ups[m]}</b>/2
+                        </>
+                      ) : (
+                        <span class="quiet">不在 Codeforces 上</span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </Box>
+          )
+        );
+      })}
       <p class="quiet small after">
         约定是每场补到赛时过题数加 2，只数赛中全队都没过的题。其中 5% 以上的队过了的该补，{due.all} 道补了 {due.done}{' '}
         道。

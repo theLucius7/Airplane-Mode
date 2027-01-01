@@ -1,8 +1,10 @@
 ---
-// 哪种问题在哪几场出现过。全队看一张，每个人看自己的一张
+// 哪种问题在最近几场出现过。全队看一张，每个人看自己的一张
 import { contests, rule, rules, tally, type Found } from '../lib/book';
 const { rows } = Astro.props as { rows: Found[] };
 const end = contests.length - 1;
+const from = Math.max(0, contests.length - 8);
+const shown = contests.slice(from);
 type Habit = ReturnType<typeof tally>[number];
 const recent = (h: Habit) => h.good || h.last === end;
 const all = tally(rows);
@@ -12,7 +14,7 @@ const now = (h: Habit) => {
   if (h.last < end) return `${end - h.last} 场没有再记到`;
   return h.games === 1 ? '新出现' : `第 ${h.games} 场出现`;
 };
-const partial = contests.filter((c) => c.partial);
+const partial = shown.filter((c) => c.partial);
 ---
 
 {groups.map((list, g) => {
@@ -25,7 +27,7 @@ const partial = contests.filter((c) => c.partial);
           <thead>
             <tr>
               <th>{g ? '' : '做得好的在前，问题在后'}</th>
-              {contests.map((c) => (
+              {shown.map((c) => (
                 <th class="d">{c.day}</th>
               ))}
               <th class="last">现在</th>
@@ -43,10 +45,10 @@ const partial = contests.filter((c) => c.partial);
                     </span>
                   )}
                 </td>
-                {h.by.map((n, i) => (
-                  <td class="d" data-h={contests[i].day}>
+                {h.by.slice(from).map((n, i) => (
+                  <td class="d" data-h={shown[i].day}>
                     {n ? (
-                      <span class:list={['hit', 'yes', { good: h.good }]} title={`${contests[i].day}：${n} 次`}>
+                      <span class:list={['hit', 'yes', { good: h.good }]} title={`${shown[i].day}：${n} 次`}>
                         {n}
                       </span>
                     ) : (
