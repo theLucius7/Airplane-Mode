@@ -115,7 +115,7 @@
       "source": "submissions",
       "recorded": {"solved": "C I F A L", "penalty": 595, "rejected": 11, "first_try": 1, "longest_gap": 206},
       "boards": [
-        {"name": "江苏榜", "rank": 62, "teams": 178, "final": true, "zone": "铜牌区", "note": ""},
+        {"name": "江苏榜", "rank": 62, "teams": 178, "final": true, "zone": "铜牌区", "note": "金牌线第 18 名（7 题 / 808），银牌线第 53 名（5 题 / 447）；再过一题最差第 50 名"},
         {"name": "广东榜", "rank": 73, "teams": 233, "zone": "", "note": ""}
       ],
       "screen": {"occupancy": {"minutes": 108, "kind": "累计", "problem": "B"}, "first_board_look": "1:34", "note": "B 连续最长 25 分钟"}
