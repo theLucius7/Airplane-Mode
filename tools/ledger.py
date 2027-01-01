@@ -8,6 +8,7 @@
 
 import argparse
 import csv
+from datetime import date
 import json
 from pathlib import Path
 import re
@@ -37,7 +38,6 @@ LEVELS = ("补题", "选做", "讲题", "专项")
 STOPS = ("没读", "读了没写", "写了没交", "交了没过", "过了")
 HOWS = ("独立", "看提示", "看题解")
 EVIDENCE = ("录屏", "对话", "提交", "源码", "复现", "榜单")
-DATE = r"\d{4}-\d\d-\d\d"
 TEAM = "团队"
 DOCS = {"review.md": "复盘", "hints.md": "分层提示", "long.md": "长复盘", "solutions.md": "题解"}
 STATES = {
@@ -84,6 +84,14 @@ def seconds(text):
     if not m:
         raise ValueError(f"赛时写成 h:mm:ss，读到的是“{text}”")
     return int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3] or 0)
+
+
+def is_day(text):
+    """写成 2026-12-29 这样，而且日历上真有这一天。"""
+    try:
+        return bool(re.fullmatch(r"\d{4}-\d\d-\d\d", text) and date.fromisoformat(text))
+    except ValueError:
+        return False
 
 
 def hm(minute):
@@ -422,18 +430,21 @@ class Ledger:
 
     def errors(self):
         errs, ids = [], [c["id"] for c in self.contests]
-        if not re.fullmatch(DATE + r"( \d\d:\d\d)?", self.meta["upsolves_as_of"]):
+        as_of = self.meta["upsolves_as_of"]
+        if not (is_day(as_of[:10]) and re.fullmatch(r"( \d\d:\d\d)?", as_of[10:])):
             errs.append("contests.json 的 upsolves_as_of 写成 2026-12-29 01:24 这样")
         rule = self.meta["queue"]
-        if not re.fullmatch(DATE, rule["since"]) or min(rule["now"], rule["drop_after"]) < 1:
+        if not is_day(rule["since"]) or min(rule["now"], rule["drop_after"]) < 1:
             errs.append("contests.json 的 queue：since 写日期，now 和 drop_after 写 1 以上的数")
-        if not re.fullmatch(DATE, self.meta["tasks_since"]):
+        if not is_day(self.meta["tasks_since"]):
             errs.append("contests.json 的 tasks_since 写成 2026-12-25 这样")
         if len(set(ids)) != len(ids):
             errs.append("contests.json 里有重复的场次 id")
         for c in self.contests:
-            if not c["id"].startswith(c["date"] + "-"):
-                errs.append(f"{c['id']}：id 要以 {c['date']}- 开头")
+            if not is_day(c["date"]) or not c["id"].startswith(c["date"] + "-"):
+                errs.append(f"{c['id']}：date 写成 2026-12-27 这样，id 以它开头")
+            if not all(isinstance(c[k], int) for k in ("problems", "minutes")):
+                errs.append(f"{c['id']}：problems 和 minutes 写数")
             start = c.get("start")
             if start and not (
                 re.fullmatch(r"\d\d:[0-5]\d:[0-5]\d", start["at"]) and start["basis"] in BASES[:2]
@@ -475,8 +486,8 @@ class Ledger:
                 errs.append(f"{where}：这一场没有 {u['题号']} 题")
             if u["状态"] not in ("已过", "未过") or u["计入个人"] not in ("是", "否"):
                 errs.append(f"{where}：状态写“已过”或“未过”，计入个人写“是”或“否”")
-            if (u["状态"] == "已过") != bool(re.fullmatch(r"\d{4}-\d\d-\d\d", u["通过日期"])):
-                errs.append(f"{where}：已过的题要有通过日期，未过的不填")
+            if not (is_day(u["通过日期"]) if u["状态"] == "已过" else u["通过日期"] == ""):
+                errs.append(f"{where}：已过的题要有通过日期，写成 2026-12-29 这样，未过的不填")
             if not u["通过前被拒"].isdigit():
                 errs.append(f"{where}：通过前被拒要填数字")
             if u["怎么过的"] and not (u["状态"] == "已过" and u["怎么过的"] in HOWS):
@@ -484,7 +495,8 @@ class Ledger:
         keys = [(u["场次"], u["账号"], u["题号"]) for u in self.ups]
         if len(set(keys)) != len(keys):
             errs.append("upsolves.csv 里同一场、同一账号、同一题出现了两行")
-        return errs + self.problem_errors() + self.task_errors() + self.screen_errors()
+        errs += self.problem_errors()
+        return errs or self.task_errors() + self.screen_errors()
 
     def problem_errors(self):
         errs, seen = [], set()
@@ -516,6 +528,8 @@ class Ledger:
                 if not ok:
                     errs.append(f"problems.csv 第 {i} 行：{text}")
             seen.add(key)
+        if errs:
+            return errs
         for c in self.contests:
             teams = c["boards"][0]["teams"] if c.get("boards") else 0
             for p in self.letters(c):
@@ -559,8 +573,8 @@ class Ledger:
                 (r["限时"].isdigit() or not r["限时"], "限时只写分钟数"),
                 (r["状态"] in ("", "已过", "未过"), "状态写“已过”或“未过”，没做就空着"),
                 (
-                    (r["状态"] == "已过") == bool(re.fullmatch(DATE, r["通过日期"])),
-                    "已过的题要有通过日期，别的不填",
+                    is_day(r["通过日期"]) if r["状态"] == "已过" else r["通过日期"] == "",
+                    "已过的题要有通过日期，写成 2026-12-29 这样，别的不填",
                 ),
                 (r["通过前被拒"].isdigit() or not r["通过前被拒"], "通过前被拒只写数字"),
                 (

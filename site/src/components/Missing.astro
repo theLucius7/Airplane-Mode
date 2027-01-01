@@ -1,13 +1,13 @@
 ---
 // 这一场欠缺的算法：赛中没过、5% 以上的队过了的题。再难的没什么队过，先不急
-import { getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { contestUrl, members, stuck, type Contest } from '../lib/book';
 import Status from './Status.astro';
 const { c } = Astro.props as { c: Contest };
 const [board] = c.boards;
 const known = c.list.some((q) => q.rate != null);
 const list = c.list.filter((q) => q.due).sort((a, b) => b.rate! - a.rate!);
-const hints = (await getEntry('hints', c.id))?.body ?? '';
+const hints = (await getCollection('hints')).find((e) => e.id === c.id)?.body ?? '';
 const hinted = (p: string) => new RegExp(`^## ${p}\\b`, 'm').test(hints);
 ---
 

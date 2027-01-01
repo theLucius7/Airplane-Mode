@@ -1,6 +1,6 @@
 ---
 // 一场比赛一页。数字、题目、补题来自 data/，判断来自这一场的 review.md；没写复盘时只出数据部分
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { contests, contestUrl, hm, members, memberUrl, phrases, type Contest } from '../../../lib/book';
 import { contestMarkdown, contestText } from '../../../lib/export';
 import { line } from '../../../lib/md';
@@ -15,7 +15,7 @@ import Toc from '../../../components/Toc.astro';
 export const getStaticPaths = () => contests.map((c) => ({ params: { id: c.id }, props: { c } }));
 const { c } = Astro.props as { c: Contest };
 const path = `vp/${c.id}/review.md`;
-const entry = await getEntry('reviews', c.id);
+const entry = (await getCollection('reviews')).find((e) => e.id === c.id);
 const r = entry?.data;
 const body = entry && (await render(entry));
 const own = async (name: 'hints' | 'long') =>

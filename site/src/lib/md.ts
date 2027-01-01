@@ -14,6 +14,10 @@ const processor = await createMarkdownProcessor({
 /** path 是这段字所在的文件，相对链接从它算起 */
 export const markdown = async (text: string, path: string) =>
   (await processor.render(text, { fileURL: pathToFileURL(ROOT + path) })).code;
-/** 一句话，不带段落标签 */
-export const line = async (text: string, path = 'data/README.md') =>
-  (await markdown(text, path)).trim().replace(/^<p>|<\/p>$/g, '');
+/** 一句话，不带段落标签。写错了说出是哪一句，照着到表里搜 */
+export const line = async (text: string, path = 'data/README.md') => {
+  const html = await markdown(text, path).catch((e) => {
+    throw new Error(`“${text}”这一句写错了。${e.reason ?? e.message}`);
+  });
+  return html.trim().replace(/^<p>|<\/p>$/g, '');
+};
