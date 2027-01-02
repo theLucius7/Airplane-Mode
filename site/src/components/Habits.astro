@@ -6,15 +6,24 @@ const end = contests.length - 1;
 const from = Math.max(0, contests.length - 8);
 const shown = contests.slice(from);
 type Habit = ReturnType<typeof tally>[number];
-const recent = (h: Habit) => h.good || h.last === end;
+// 最近一场要是只记了一部分，没记到的不算“没有再犯”，从上一场看全的算起
+const full = contests.findLastIndex((c, i) => i === 0 || (c.issues.length > 0 && !c.partial));
+const recent = (h: Habit) => h.good || h.last >= full;
 const all = tally(rows);
 const groups = [all.filter(recent), all.filter((h) => !recent(h))];
 const now = (h: Habit) => {
   if (h.good) return h.last === end ? '这一场做到了' : `上次是 ${contests[h.last].day}`;
-  if (h.last < end) return `${end - h.last} 场没有再记到`;
+  if (h.last < full) return `${full - h.last} 场没有再记到`;
+  if (h.last < end) return `上次是 ${contests[h.last].day}`;
   return h.games === 1 ? '新出现' : `第 ${h.games} 场出现`;
 };
-const partial = shown.filter((c) => c.partial);
+const partial = [...new Set(shown.map((c) => c.partial).filter(Boolean))].map(
+  (text) =>
+    `${shown
+      .filter((c) => c.partial === text)
+      .map((c) => c.day)
+      .join('、')} ${text}`,
+);
 ---
 
 {groups.map((list, g) => {
@@ -22,7 +31,7 @@ const partial = shown.filter((c) => c.partial);
   return (
     list.length > 0 && (
       <Box class="more">
-        {g > 0 && <summary>最近一场没有再记到的 {list.length} 种</summary>}
+        {g > 0 && <summary>{contests[full].day} 起没有再记到的 {list.length} 种</summary>}
         <table class="habits">
           <thead>
             <tr>
@@ -66,5 +75,5 @@ const partial = shown.filter((c) => c.partial);
   );
 })}
 {partial.length > 0 && (
-  <p class="quiet small after">{`${partial.map((c) => c.day).join('、')} ${partial[0].partial}，空着不代表没有。`}</p>
+  <p class="quiet small after">{partial.join('；')}。空着不代表没有。</p>
 )}
