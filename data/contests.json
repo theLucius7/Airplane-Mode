@@ -134,7 +134,8 @@
         {"name": "江苏榜", "rank": 42, "teams": 169, "final": true, "zone": "", "note": "algoux 榜单合集，没有给奖牌数；再过一题最差第 15 名"},
         {"name": "湖南榜", "rank": 50, "teams": 264, "final": true, "zone": "", "note": "algoux 榜单合集，没有给奖牌数；再过一题最差第 13 名"}
       ],
-      "screen": {"occupancy": null, "first_board_look": null, "note": "录屏还没看"}
+      "screen": {"occupancy": null, "first_board_look": null, "note": "录屏还没看"},
+      "issues_note": "录屏还没看，只记了提交和源码看得出的"
     }
   ]
 }

@@ -20,6 +20,8 @@
 
 按 [materials.md](materials.md) 找这一场的提交记录、整理好的对话、时间线和分工，并按其中的边界处理原件。选最新一场要看实际开赛日期和提交记录，文件夹的修改时间可能来自补题或同步。缺的材料影响结论时，集中问 Lucius7 能不能补。其余部分照做，在复盘的“依据和缺口”里写清。
 
+录屏或对话还没有时，先写代码、提交和榜单看得出的，材料到了再补进同一份，写法照 [12-30 那一份](../vp/2026-12-30-gym104396/review.md)：`data/contests.json` 的 `issues_note` 说明没看什么，看不出的守则写“看不出”，`next` 只写有依据的。
+
 接手别人做到一半的复盘时，先盘点已有的成品、交接说明、勘误和待确认项，把已有的结论分成可以直接用的、要复核的、还没做的，优先补缺口。有冲突的数字和归属逐项核对，队员补充的进度要保留。
 
 ## 3. 记进台账
@@ -48,7 +50,7 @@
 
 - 运行 `python3 tools/ledger.py render`，首页的成绩表、[data/summary.md](../data/summary.md)、这一场的事实页和补题清单会跟着更新。
 - 每个人的状态有新证据，按 [member-state.md](member-state.md) 更新 `training/`。
-- Lucius7 这次新定的事记进 [team/decisions.md](../team/decisions.md)。这一场最该学会的一件，加进[一场 VP 打完要学会什么](after-vp/README.md#2-六场各自最该学会的)的表，上一场的“学会了没有”跟着改。
+- Lucius7 这次新定的事记进 [team/decisions.md](../team/decisions.md)。这一场最该学会的一件，加进[一场 VP 打完要学会什么](after-vp/README.md#2-每一场最该学会的)的表，上一场的“学会了没有”跟着改。
 - 跑完 [AGENTS.md](../AGENTS.md) 里的两条检查，开 PR。
 - 告诉 Lucius7：做了什么，哪些是推断，缺哪些材料，哪些等确认。
 
