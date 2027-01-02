@@ -144,7 +144,7 @@ const sections = (
       <section id="wrong">
         <div class="head">
           <h2>被拒的 {c.rejected} 发</h2>
-          <p>{why < c.rejected ? `错因写清了的 ${why} 发，别的看长复盘。` : '每一发在交之前，都有一步能拦下来。'}</p>
+          <p>{why < c.rejected ? `错因写清了的 ${why} 发，别的${others.some(([id]) => id === 'long') ? '看长复盘' : '没有复现'}。` : '每一发在交之前，都有一步能拦下来。'}</p>
         </div>
         <Rejects c={c} />
       </section>
